@@ -19,21 +19,21 @@ const videoGallery: VideoInfo[] = [
     title: 'Our Story',
     description: 'Learn about the journey of ESET Coffee from its humble beginnings to today.',
     thumbnail: '/family-7638972_1280.jpg',
-    src: '/test.mp4'
+    src: '/esset_video.mp4'
   },
   {
     id: '2',
     title: 'Meet Our Founder',
     description: 'Get to know the visionary behind ESET Coffee and our mission.',
     thumbnail: '/coffee.jpg',
-    src: '/test.mp4'
+    src: '/esset_video.mp4'
   },
   {
     id: '3',
     title: 'Sustainable Practices',
     description: 'Discover how we’re committed to ethical and sustainable coffee production.',
     thumbnail: '/coffee.png',
-    src: '/smaplevideo.mp4'
+    src: '/esset_video.mp4'
   }
 ]
 
@@ -131,8 +131,11 @@ export default function CompanyInfo() {
               <CardContent className="p-6">
                 <h2 className="text-2xl font-bold mb-4">About ESET Coffee</h2>
                 <p className="text-gray-600 mb-4">
-                  ESET Coffee was founded in 2010 with a passion for delivering the finest, ethically sourced coffee to our customers. Our journey began in the lush coffee plantations of South America and has since expanded to include partnerships with farmers across the globe.
-                </p>
+                ESET COFFEE has run a successful business with partner company DMT exports with offices in Ethiopia and UAE in the export of oil seeds, pulses and spices since 2004 before embarking in coffee business in 2020.
+
+
+
+Since its inception ESET has exported premium and commercial grade Ethiopian Arabica green coffee to Middle East, China, UK, and USA and recently launched its ground and roasted coffee having a presence in major supermarkets and coffee shops.</p>
               </CardContent>
             </Card>
             <div className="mt-8 grid grid-cols-3 gap-4">

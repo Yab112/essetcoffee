@@ -4,6 +4,8 @@ import HappyClinet from "@/components/OurAwards";
 import Partners from "@/components/CoffeeTypes";
 import Ourfarms from "@/components/ourfarms";
 import Quickintro from "@/components/quickintro";
+import SustainabilitySection from "@/components/sustainability-section";
+import SocialActivitySection from "@/components/social-activity-section";
 export default function Home() {
   return (
     <div className="flex flex-col gap-2">
@@ -13,6 +15,8 @@ export default function Home() {
       <HappyClinet/>
       <Partners/>
       <Ourfarms/>
+      <SustainabilitySection/>
+      <SocialActivitySection/>
     </div>
   );
 }
