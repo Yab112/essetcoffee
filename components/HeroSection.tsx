@@ -3,23 +3,27 @@
 import { useEffect, useState } from 'react';
 import CountUp from 'react-countup';
 import CustomeButton from './CustomeButton';
+import Image from 'next/image';
 
 export default function Hero() {
-  const [isClient, setIsClient] = useState(false);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
 
   useEffect(() => {
-    setIsClient(true);
     setIsImageLoaded(true);
   }, []);
 
   return (
     <div className="bg-white min-h-screen mt-20 relative">
-       <img 
-        src="/coffee-2156978.png" 
-        alt="Coffee Bean" 
-        className="absolute -bottom-24 -left-3.5 w-[35%] h-auto object-cover bg-transparent z-0"
-       />
+      <div className="absolute -bottom-24 -left-3.5 w-[35%] h-auto z-0">
+        <Image 
+          src="/coffee-2156978.png" 
+          alt="Coffee Bean" 
+          layout="responsive" 
+          width={100} 
+          height={100} 
+          objectFit="contain" 
+        />
+      </div>
       <main className="container mx-auto px-4 py-12 lg:py-24 flex flex-col items-center text-center z-10">
         {/* Video Section */}
         <div className="flex flex-col lg:flex-row items-center lg:space-x-12">
@@ -33,19 +37,21 @@ export default function Hero() {
             <CustomeButton content='Explore Product' />
           </div>
           <div className="lg:w-1/2 mb-8 lg:mb-0">
-              {isImageLoaded && (
-                <img
-                  src="/esset_owner_good.jpg"
-                  alt="Background"
-                  className="rounded-lg object-cover w-full h-full"
-                />
-              )}
-        </div>
-          {/* Main Content */}
+            {isImageLoaded && (
+              <Image
+                src="/esset_owner_good.jpg"
+                alt="Background"
+                layout="responsive"
+                width={500} 
+                height={500} 
+                className="rounded-lg object-cover"
+              />
+            )}
+          </div>
         </div>
 
         {/* Counter Section */}
-        <div className="flex flex-col lg:flex-row  items-start gap-8 mt-16 align-baseline ml-10">
+        <div className="flex flex-col lg:flex-row items-start gap-8 mt-16 align-baseline ml-10">
           <div>
             <h2 className="text-6xl font-bold text-green-600">
               <CountUp end={200} duration={3} />

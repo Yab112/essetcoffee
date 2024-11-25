@@ -1,6 +1,6 @@
 'use client'
 import React, { useState } from 'react'
-import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay, addDays } from 'date-fns'
+import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay } from 'date-fns'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from "@/components/ui/button"
 
@@ -50,7 +50,7 @@ export default function Component() {
           ))}
         </div>
         <div className="grid grid-cols-7 gap-2">
-          {monthDays.map((day, dayIdx) => (
+          {monthDays.map((day) => (
             <Button
               key={day.toString()}
               variant={isSameDay(day, selectedDate) ? "default" : "ghost"}

@@ -37,7 +37,7 @@ export default function Component() {
         <div className="space-y-8">
           <div className="space-y-4">
             <h2 className="text-4xl font-bold tracking-tight">
-              We're always looking for awesome people to join us.
+              We are always looking for awesome people to join us.
             </h2>
             <p className="text-muted-foreground">
               Diam nunc lacus lacus aliquam turpis enim. Eget hac velit est euismod lacus. Est non placerat nam arcu. Cras purus nibh cursus sit eu in id.

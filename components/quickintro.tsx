@@ -1,8 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { FaYoutube, FaInstagram } from "react-icons/fa"
-import { Play, Pause, X, Maximize, Minimize, Volume2, VolumeX } from 'lucide-react'
+import { Play, Pause, Maximize, Minimize, Volume2, VolumeX } from 'lucide-react'
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 
@@ -41,11 +40,9 @@ const videoGallery: VideoInfo[] = [
 export default function CompanyInfo() {
   const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
-  const [volume, setVolume] = useState(1)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [isFullscreen, setIsFullscreen] = useState(false)
-  const [showSocials, setShowSocials] = useState(true)
   const [isClient, setIsClient] = useState(false)
   const [currentVideo, setCurrentVideo] = useState<VideoInfo>(videoGallery[0])
 
@@ -77,14 +74,6 @@ export default function CompanyInfo() {
         document.exitFullscreen()
         setIsFullscreen(false)
       }
-    }
-  }
-
-  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const volumeValue = parseFloat(e.target.value)
-    if (videoRef.current) {
-      videoRef.current.volume = volumeValue
-      setVolume(volumeValue)
     }
   }
 

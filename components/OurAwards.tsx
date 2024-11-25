@@ -46,7 +46,7 @@ const awards: AwardType[] = [
     year: 2020,
     description: "Acknowledged for maintaining the highest standards of customer satisfaction in the industry.",
     longDescription: "The 'Customer Satisfaction Excellence' award is a testament to our unwavering commitment to meeting and exceeding our clients' expectations. We've implemented comprehensive quality control measures, responsive customer support systems, and personalized service to ensure that every customer receives the best possible experience when working with our coffee export company.",
-    image: "/placeholder.svg?height=300&width=300"
+    image: "/leaf.jpeg?height=300&width=300"
   }
 ]
 

@@ -17,7 +17,7 @@ export default function Component() {
     type: "Green",
     roast: "Unroasted",
     price: 12.99,
-    image: "/placeholder.svg?height=200&width=200"
+    image: "/leag.jpeg?height=200&width=200"
   })
 
   const roastedCoffee: CoffeeProduct[] = Array(4).fill({
@@ -26,7 +26,7 @@ export default function Component() {
     type: "Roasted",
     roast: "Unroasted",
     price: 12.99,
-    image: "/placeholder.svg?height=200&width=200"
+    image: "/leaf.jpeg?height=200&width=200"
   })
 
   return (
@@ -79,7 +79,7 @@ export default function Component() {
 
       <section className="grid md:grid-cols-2 gap-8 items-center">
         <Image
-          src="/placeholder.svg?height=400&width=600"
+          src="/leaf.jpeg?height=400&width=600"
           alt="Coffee plantation workers"
           width={600}
           height={400}

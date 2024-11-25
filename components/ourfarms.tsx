@@ -113,7 +113,6 @@ const farms: FarmInfo[] = [
 ]
 
 export default function CoffeeFarms() {
-  const [selectedFarm, setSelectedFarm] = useState<FarmInfo>(farms[0])
   const [selectedImage, setSelectedImage] = useState<string>(farms[0].mainImage)
 
   return (

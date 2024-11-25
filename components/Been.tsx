@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 
 const Been = ({ backgroundColor = 'transparent', size = '40' }) => {
   return (
@@ -10,10 +11,11 @@ const Been = ({ backgroundColor = 'transparent', size = '40' }) => {
         backgroundColor: backgroundColor,
       }}
     >
-      <img
+      <Image
         src="/coffee.png"
         alt="Coffee beans"
-        className="w-full h-full object-cover"
+        layout="fill" // Ensures the image fills its parent container
+        objectFit="cover" // Mimics `object-cover` behavior
         style={{ opacity: 1 }}
       />
     </div>

@@ -15,7 +15,7 @@ export default function Header() {
   const [isOpen, setIsOpen] = useState(false)
 
   return (
-    <header className="w-full px-6 py-4 lg:py-6 flex justify-between items-center fixed z-50 backdrop-blur-2xl shadow-md">
+    <header className="w-full px-6 py-2 lg:py-2 flex justify-between items-center fixed z-50 backdrop-blur-2xl shadow-md">
       <div className="flex items-center">
         <svg className="w-10 h-10 text-green-700" viewBox="0 0 24 24" fill="currentColor">
           <path d="M2 21h18v-2H2v2zM20 8h-3V4H3c-1.1 0-2 .9-2 2v6c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2v-2c0-1.1-.9-2-2-2zm-2 0h-2V4h2v4zM2 3h14v3H2V3z"/>

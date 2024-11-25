@@ -1,5 +1,4 @@
 "use client"
-import { ReactNode } from 'react'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { FaTwitter, FaLinkedin, FaGithub } from 'react-icons/fa'

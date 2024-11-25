@@ -36,7 +36,7 @@ export default function Component() {
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <Image
-                  src="/placeholder.svg?height=40&width=40"
+                  src="/leaf.jpeg?height=40&width=40"
                   alt="ESET Coffee Logo"
                   width={40}
                   height={40}

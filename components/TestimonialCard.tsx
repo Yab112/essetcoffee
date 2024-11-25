@@ -1,5 +1,6 @@
 import React from 'react'
 import { Star } from 'lucide-react'
+import Image from 'next/image'
 
 interface TestimonialProps {
   image: string
@@ -10,7 +11,13 @@ interface TestimonialProps {
 
 const TestimonialCard: React.FC<TestimonialProps> = ({ image, name, text, location }) => (
   <div className="flex flex-col items-center p-6 bg-white rounded-lg shadow-md">
-    <img src={image} alt={name} className="w-16 h-16 rounded-full mb-4" />
+    <Image
+      src={image}
+      alt={name}
+      width={64} // equivalent to 16x4 (w-16 in Tailwind CSS)
+      height={64} // equivalent to 16x4 (h-16 in Tailwind CSS)
+      className="rounded-full mb-4"
+    />
     <div className="flex mb-2">
       {[...Array(5)].map((_, i) => (
         <Star key={i} className="w-5 h-5 fill-current text-green-500" />
