@@ -100,7 +100,7 @@ export default function CoffeeFarms() {
               {/* Farm Details on the other side */}
               <div className="lg:w-1/2 pl-4 pr-4">
                 <h3 className="text-3xl font-semibold mb-4">{farm.name}</h3>
-                <p className="text-gray-600 mb-6">{farm.description}</p>
+                <p className="text-gray-600 mb-6 border-l-4 border-green-500 p-2">{farm.description}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   
                     

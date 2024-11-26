@@ -10,7 +10,6 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import CustomeButton from './CustomeButton'
-import path from 'path'
 import Image from 'next/image'
 
 export default function Header() {

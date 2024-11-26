@@ -79,7 +79,7 @@ export default function Awards() {
       </div>
 
       <Dialog open={!!selectedAward} onOpenChange={() => setSelectedAward(null)}>
-        <DialogContent className="sm:max-w-[625px]">
+        <DialogContent className="sm:max-w-[1025px]">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold mb-2">{selectedAward?.title}</DialogTitle>
             <DialogDescription>
