@@ -69,9 +69,7 @@ export default function Awards() {
               <h3 className="text-xl font-semibold text-center mb-2">{award.title}</h3>
               <p className="text-gray-600 text-center">{award.year}</p>
               <div className="absolute bottom-2 right-2 bg-primary text-primary-foreground rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="w-4 h-4">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" width="24" height="24" strokeWidth="2"> <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path> <path d="M21 21l-6 -6"></path> <path d="M8 8l-2 2l2 2"></path> <path d="M12 8l2 2l-2 2"></path> </svg> 
               </div>
             </motion.div>
           ))}

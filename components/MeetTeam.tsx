@@ -42,7 +42,6 @@ const teamMembers: TeamMember[] = [
       linkedin: "#"
     }
   },
-  // Additional team members here...
 ];
 
 const TeamMemberCard: React.FC<{ member: TeamMember }> = ({ member }) => (

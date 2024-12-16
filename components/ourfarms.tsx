@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { MapPin, Users, Coffee, TreeDeciduous, Ruler, Scale } from 'lucide-react'
 import { FaTractor } from "react-icons/fa6";
@@ -30,21 +30,20 @@ interface FarmInfo {
 const farms: FarmInfo[] = [
   {
     id: 1,
-    name: "Finca El Paraíso",
-    location: "Antigua, Guatemala",
+    name: " sidamo bensa",
+    location: "sidamo bensa, Ethiopia",
     employees: 120,
     coffeeTypes: ["Bourbon", "Caturra", "Catuai"],
     description: "Nestled in the volcanic regions of Antigua, Finca El Paraíso has been producing exceptional coffee for over a century. The farm's rich soil and ideal microclimate contribute to the unique flavor profile of its beans.",
-    mainImage: "/farm_1.jpg?height=100&width=100",
+    mainImage: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365042/farm_8_ewws6f.jpg?height=100&width=100",
     thumbnails: [
-      "/farm_1.jpg?height=100&width=100",
-      "/farm_2.jpg?height=100&width=100",
-      "/farm_3.jpg?height=100&width=100",
-      "/hand_with_row_coffee.jpg?height=100&width=100",
-      "/hand_with_row_coffee.jpg?height=100&width=100",
-      "/hand_with_row_coffee.jpg?height=100&width=100",
-      "/hand_with_row_coffee.jpg?height=100&width=100",
-      "/hand_with_row_coffee.jpg?height=100&width=100"
+      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365042/farm_8_ewws6f.jpg?height=100&width=100",
+      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365042/farm_7_vtat8p.jpg?height=100&width=100",
+      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375935/on_farm_1_d8r2sp.webp?height=100&width=100",
+      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365041/farm_4_me4m90.jpg?height=100&width=100",
+      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365041/farm_5_juyakn.jpg?height=100&width=100",
+      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363429/DJI_0657_vbl1rd.jpg?height=100&width=100",
+      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365041/farm_4_me4m90.jpg?height=100&width=100",
     ],
     altitude: "1,500 - 1,700 meters",
     area: "150 hectares",
@@ -54,36 +53,55 @@ const farms: FarmInfo[] = [
 
 export default function CoffeeFarms() {
   const [selectedImage, setSelectedImage] = useState<string>(farms[0].mainImage)
+  const thumbnails = farms[0].thumbnails;
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const randomIndex = Math.floor(Math.random() * thumbnails.length);
+      setSelectedImage(thumbnails[randomIndex]);
+    }, 3000);
+
+    return () => clearInterval(interval); 
+  }, [thumbnails]);
+
 
   return (
     <section className="py-16 bg-stone-100">
       <div className="container mx-auto px-4">
-      <div className="flex items-center justify-center space-x-6">
-        <FaTractor className="text-9xl text-green-600 animate-bounce-truck transform hover:scale-110" />
-        <h2 className="text-4xl font-bold  border-g-8 ">Our Coffee Farm</h2>
-      </div>
-        <div className="grid  gap-12">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row items-center justify-center md:space-x-6 text-center">
+          <FaTractor className="text-5xl md:text-9xl text-green-600 animate-bounce transform hover:scale-110 mb-4 md:mb-0" />
+          <h2 className="text-2xl md:text-4xl font-bold border-b-4 border-green-600">Our Coffee Farm</h2>
+        </div>
+
+        {/* Farms Grid */}
+        <div className="grid gap-12 mt-8">
           {farms.map((farm, index) => (
-            <div key={farm.id} className={`flex flex-col lg:flex-row ${index % 2 === 0 ? "lg:flex-row-reverse" : "lg:flex-row"} items-center mb-12`}>
-              {/* Large image on the left or right depending on the farm */}
-              <div className="relative w-full lg:w-1/2 mb-6 lg:mb-0">
-                <div className="relative aspect-[16/9] rounded-lg overflow-hidden shadow-lg mb-4">
-                <Image
-                  src={selectedImage}
-                  alt={`Main image of ${farm.name}`}
-                  layout="responsive"
-                  width={800}
-                  height={600}
-                  objectFit="cover"
-                  className="transition-opacity duration-300"
-                />
+            <div
+              key={farm.id}
+              className={`flex flex-col-reverse lg:flex-row ${
+                index % 2 === 0 ? "lg:flex-row-reverse" : ""
+              } items-center gap-8`}
+            >
+              {/* Image Section */}
+              <div className="relative w-full lg:w-1/2">
+                <div className="relative aspect-[16/9] rounded-lg overflow-hidden shadow-lg">
+                  <Image
+                    src={selectedImage}
+                    alt={`Main image of ${farm.name}`}
+                    layout="responsive"
+                    width={800}
+                    height={600}
+                    objectFit="cover"
+                    className="transition-opacity duration-300"
+                  />
                 </div>
-                <div className="flex justify-center gap-4">
+                <div className="flex justify-center flex-wrap gap-4 mt-4">
                   {farm.thumbnails.map((thumb, index) => (
                     <button
                       key={index}
                       onClick={() => setSelectedImage(thumb)}
-                      className="relative w-20 h-20 rounded-md overflow-hidden focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                      className="relative w-16 sm:w-20 h-16 sm:h-20 rounded-md overflow-hidden focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                     >
                       <Image
                         src={thumb}
@@ -96,42 +114,44 @@ export default function CoffeeFarms() {
                   ))}
                 </div>
               </div>
-              
-              {/* Farm Details on the other side */}
-              <div className="lg:w-1/2 pl-4 pr-4">
-                <h3 className="text-3xl font-semibold mb-4">{farm.name}</h3>
-                <p className="text-gray-600 mb-6 border-l-4 border-green-500 p-2">{farm.description}</p>
+
+              {/* Details Section */}
+              <div className="w-full lg:w-1/2">
+                <h3 className="text-xl md:text-3xl font-semibold mb-4">{farm.name}</h3>
+                <p className="text-gray-600 mb-6 border-l-4 border-green-500 pl-4">
+                  {farm.description}
+                </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  
-                    
-                    
-                    <Dialog>
-                      <DialogTrigger>
-                        <div className="bg-white rounded-lg p-4 shadow-md flex items-center">
-                          <MapPin className="w-6 h-6 mr-3 text-green-600" />
-                          <div>
-                            <h4 className="font-semibold text-sm text-gray-500 cursor-pointer">Location</h4>
-                            <p>{farm.location}</p>
-                          </div>
+                  {/* Location */}
+                  <Dialog>
+                    <DialogTrigger>
+                      <div className="bg-white rounded-lg p-4 shadow-md flex items-center cursor-pointer hover:bg-gray-100 transition-colors duration-300 hover:text-green-400">
+                        <MapPin className="w-6 h-6 mr-3 text-green-600" />
+                        <div>
+                          <h4 className="font-semibold text-sm text-gray-500 hover:font-italic hover:text-underline">Location</h4>
+                          <p>{farm.location}</p>
                         </div>
-                      </DialogTrigger>
-                      <DialogContent>
-                        <DialogHeader>
-                          <DialogTitle>Farm Location</DialogTitle>
-                          <DialogDescription>
-                            <p className="mb-4 text-gray-700 font-medium">{farm.location}</p>
-                            <iframe
-                              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3941.2262831003777!2d38.72989407477963!3d8.951284991107004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b81007397eae5%3A0xd73492a2541ce728!2zRXNldCBDb2ZmZWUgJiBSb2FzdGVyeSB8IOGKpeGItOGJtSDhiaHhipM!5e0!3m2!1sen!2set!4v1732538628135!5m2!1sen!2set"
-                              width="100%"
-                              height="300"
-                              style={{ border: 0 }}
-                              loading="lazy"
-                              referrerPolicy="no-referrer-when-downgrade"
-                            ></iframe>
-                          </DialogDescription>
-                        </DialogHeader>
-                      </DialogContent>
-                    </Dialog>
+                      </div>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Farm Location</DialogTitle>
+                        <DialogDescription>
+                          <p className="mb-4 text-gray-700 font-medium">{farm.location}</p>
+                          <iframe
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3941.2262831003777!2d38.72989407477963!3d8.951284991107004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b81007397eae5%3A0xd73492a2541ce728!2zRXNldCBDb2ZmZWUgJiBSb2FzdGVyeSB8IOGKpeGItOGJtSDhiaHhipM!5e0!3m2!1sen!2set!4v1732538628135!5m2!1sen!2set"
+                            width="100%"
+                            height="300"
+                            style={{ border: 0 }}
+                            loading="lazy"
+                            referrerPolicy="no-referrer-when-downgrade"
+                          ></iframe>
+                        </DialogDescription>
+                      </DialogHeader>
+                    </DialogContent>
+                  </Dialog>
+
+                  {/* Other Details */}
                   <div className="bg-white rounded-lg p-4 shadow-md flex items-center">
                     <Users className="w-6 h-6 mr-3 text-green-600" />
                     <div>

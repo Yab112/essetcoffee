@@ -28,7 +28,7 @@ const coreValues = [
 
 export default function Component() {
   return (
-    <section className="bg-[#2bb144] py-24 px-4 sm:px-6 lg:px-8 min-h-[60%] my-4">
+    <section className="bg-[#0e4919] py-24 px-4 sm:px-6 lg:px-8 min-h-[60%] my-4 ">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -45,12 +45,12 @@ export default function Component() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="bg-[#FFF8E7] rounded-lg shadow-lg p-6 text-center"
+              className="bg-[#FFF8E7] rounded-lg shadow-lg p-6 text-center group hover:scale-110"
             >
               <motion.div
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
-                className="inline-block p-3 rounded-full bg-[#C8A27A] text-[#4A3728] mb-4 hover:text-white hover:bg-green-600"
+                className="inline-block p-3 rounded-full bg-[#C8A27A] text-[#4A3728] mb-4 hover:text-white group-hover:bg-green-600 "
               >
                 <value.icon size={24} className=''/>
               </motion.div>

@@ -35,19 +35,23 @@ export default function Component() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <Image
-                  src="/leaf.jpeg?height=40&width=40"
-                  alt="ESET Coffee Logo"
+              <Image
+                  src="/logo.svg"
+                  alt="Coffee beans"
+                  layout="intrinsic"
                   width={40}
                   height={40}
+                  style={{
+                    filter:
+                       "brightness(0) saturate(100%) invert(26%) sepia(77%) saturate(182%) hue-rotate(83deg) brightness(91%) contrast(86%)",
+                  }}
                 />
                 <div className="font-bold text-lg">
                   ESET<br />COFFEE
                 </div>
               </div>
-              <p className="text-gray-600 mb-4">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam dictum aliquet accumsan porta lectus ridiculus in mattis. Netus sodales in volutpat ullamcorper amet adipiscing fermentum.
-              </p>
+              <p className=" mb-4 text-sm text-gray-400">
+              ESET COFFEE has run a successful business with partner company DMT exports with offices in Ethiopia and UAE in the export of oil seeds, pulses and spices since 2004 before embarking in coffee business in 2020. Since its inception, ESET has exported premium and commercial grade Ethiopian Arabica green coffee to Middle East, China, UK, and USA and recently launched its ground and roasted coffee having a presence in major supermarkets and coffee shops. </p>
               <div className="flex gap-4">
                 <Link href="#" className="text-gray-600 hover:text-gray-900">
                   <span className="sr-only">Twitter</span>
@@ -79,18 +83,9 @@ export default function Component() {
               <h3 className="font-bold text-gray-900 mb-4">COMPANY</h3>
               <ul className="space-y-2">
                 <li><Link href="#" className="text-gray-600 hover:text-gray-900">About</Link></li>
-                <li><Link href="#" className="text-gray-600 hover:text-gray-900">Features</Link></li>
-                <li><Link href="#" className="text-gray-600 hover:text-gray-900">Works</Link></li>
-                <li><Link href="#" className="text-gray-600 hover:text-gray-900">Career</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="font-bold text-gray-900 mb-4">RESOURCES</h3>
-              <ul className="space-y-2">
-                <li><Link href="#" className="text-gray-600 hover:text-gray-900">Free eBooks</Link></li>
-                <li><Link href="#" className="text-gray-600 hover:text-gray-900">Development Tutorial</Link></li>
-                <li><Link href="#" className="text-gray-600 hover:text-gray-900">How to - Blog</Link></li>
-                <li><Link href="#" className="text-gray-600 hover:text-gray-900">Youtube Playlist</Link></li>
+                <li><Link href="#" className="text-gray-600 hover:text-gray-900">Product</Link></li>
+                <li><Link href="#" className="text-gray-600 hover:text-gray-900">Contact</Link></li>
+                <li><Link href="#" className="text-gray-600 hover:text-gray-900">Service</Link></li>
               </ul>
             </div>
             <div>

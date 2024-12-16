@@ -10,6 +10,16 @@ body {
   .text-balance {
     text-wrap: balance;
   }
+  .masonry-grid {
+    @apply flex flex-wrap; /* Ensure grid layout responsiveness */
+    column-count: 3;
+    column-gap: 16px;
+  }
+
+  .masonry-item {
+    break-inside: avoid;
+    margin-bottom: 16px;
+  }
 }
 
 @layer base {
