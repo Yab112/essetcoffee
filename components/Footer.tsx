@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Facebook, Twitter, Instagram, Linkedin, Youtube } from "lucide-react";
 
 export default function SiteFooter() {
@@ -12,7 +10,7 @@ export default function SiteFooter() {
           <div className="space-y-8">
             <div>
               <h2 className="text-3xl font-bold">
-                Don't leave just yet,<br />explore these resources!
+                Don&apos;t leave just yet,<br />explore these resources!
               </h2>
             </div>
 
