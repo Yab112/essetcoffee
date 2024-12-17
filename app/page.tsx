@@ -6,6 +6,7 @@ import Ourfarms from "@/components/ourfarms";
 import Quickintro from "@/components/quickintro";
 import SustainabilitySection from "@/components/sustainability-section";
 import SocialActivitySection from "@/components/social-activity-section";
+import { Toaster } from "react-hot-toast";
 export default function Home() {
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8">

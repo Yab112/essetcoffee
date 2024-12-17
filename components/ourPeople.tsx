@@ -1,27 +1,32 @@
-import Image from "next/image"
+import Image from "next/image";
 
 export default function Component() {
   return (
-    <div className="container mx-auto px-4 py-12">
-      <div className="grid lg:grid-cols-2 gap-8 items-start">
-        <div className="space-y-4">
-          <h2 className="text-4xl font-bold tracking-tight">Our people</h2>
-          <p className="text-muted-foreground">
-            Quasi est quaerat. Sit molestiae et. Provident ad dolorem occaecati eos iste. Soluta rerum quidem minus ut molestiae velit error quod. Excepturi quidem expedita molestias quas.
+    <div className="container mx-auto px-6 py-12">
+      <div className="grid lg:grid-cols-2 gap-8 items-center">
+        {/* Left Text Content */}
+        <div className="space-y-6">
+          <h2 className="text-4xl font-extrabold tracking-tight text-gray-900">
+          Who <span className="text-green-600">is behind our success?</span>
+          </h2>
+          <p className="text-lg text-gray-600 leading-relaxed">
+            Behind every cup of coffee lies a story of <span className="font-semibold">dedication</span> and <span className="font-semibold">craftsmanship</span>. 
+            Our team—from expert farmers to quality specialists and global partners—works together to bring you exceptional coffee from bean to brew.
           </p>
-          <p className="text-muted-foreground">
-            Anim aute id magna aliqua ad ad non deserunt sunt. Qui irure qui lorem cupidatat commodo. Elit sunt amet fugiat veniam occaecat fugiat. Quasi aperiam sit non sit neque reprehenderit.
+          <p className="text-lg text-gray-600 leading-relaxed">
+            We connect coffee-growing communities with the world, building <span className="font-semibold">trust</span>, 
+            ensuring <span className="font-semibold">quality</span>, and supporting a more <span className="font-semibold text-green-600">sustainable future</span> for all.
           </p>
         </div>
 
-        {/* Image Grid */}
+        {/* Right Image Grid */}
         <div className="grid grid-cols-12 gap-4">
-          {/* Top Right Large Image */}
+          {/* Large Top Image */}
           <div className="col-span-12 lg:col-span-8 lg:col-start-5">
-            <div className="relative aspect-[4/3] rounded-lg overflow-hidden">
+            <div className="relative aspect-[4/3] rounded-lg overflow-hidden shadow-lg">
               <Image
-                src="/coffee.jpg"
-                alt="Tea field workers harvesting tea leaves"
+                src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365042/farm_7_vtat8p.jpg"
+                alt="Coffee farmers working together"
                 fill
                 className="object-cover"
                 loading="lazy"
@@ -29,12 +34,12 @@ export default function Component() {
             </div>
           </div>
 
-          {/* Middle Left Small Image */}
+          {/* Small Left Image */}
           <div className="col-span-6 lg:col-span-4">
-            <div className="relative aspect-square rounded-lg overflow-hidden">
+            <div className="relative aspect-square rounded-lg overflow-hidden shadow-md">
               <Image
-                src="/leaf.jpeg"
-                alt="Tea field worker in traditional hat"
+                src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375935/on_farm_1_d8r2sp.webp"
+                alt="Farmer harvesting coffee beans"
                 fill
                 className="object-cover"
                 loading="lazy"
@@ -42,23 +47,20 @@ export default function Component() {
             </div>
           </div>
 
-          {/* Middle Large Image */}
+          {/* Large Bottom Image */}
           <div className="col-span-12 lg:col-span-8">
-            <div className="relative aspect-[16/9] rounded-lg overflow-hidden">
+            <div className="relative aspect-[16/9] rounded-lg overflow-hidden shadow-lg">
               <Image
-                src="/coffee.jpg"
-                alt="Tea field panorama with workers"
+                src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734354082/sset_logo_with_cups_fqkzsq.jpg"
+                alt="Quality control in coffee production"
                 fill
                 className="object-cover"
                 loading="lazy"
               />
             </div>
           </div>
-
-          {/* Bottom Right Small Image */}
-          
         </div>
       </div>
     </div>
-  )
+  );
 }

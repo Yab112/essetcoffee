@@ -1,75 +1,101 @@
-import Image from "next/image"
-import { CircleDot, Grid3X3, ListChecks, User } from "lucide-react"
+import React from 'react';
+import { Button } from "@/components/ui/button";
+import { Twitter, Facebook, Instagram, Linkedin } from 'lucide-react';
 
-import { Card } from "@/components/ui/card"
+interface TeamMember {
+  name: string;
+  position: string;
+  bio: string;
+  image: string;
+  bgColor: string;
+  socialMedia: {
+    twitter?: string;
+    facebook?: string;
+    instagram?: string;
+    linkedin?: string;
+  };
+}
 
-export default function Component() {
-  const positions = [
-    {
-      icon: <CircleDot className="w-6 h-6 text-red-500" />,
-      title: "Initial Consultation",
-      description: "Book this service to start your tax preparation process!",
-      bgColor: "bg-red-50",
+const teamMembers: TeamMember[] = [
+  {
+    name: "Esete Barega",
+    position: "Founder and Owner",
+    bio: "A mum and businesswoman, the company takes its name after 'Eset,' which means 'Value' in Amharic. Coffee had been Esete’s family livelihood on a smaller scale, and it has been her dream to make it better and bigger. The demand for quality coffee, reliable partnerships with traders and farmers, and empowering women coffee farmer families inspires her the most.",
+    image: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363400/0B3A9561_qsrrx8.jpg",
+    bgColor: "bg-green-500",
+    socialMedia: {
+      instagram: "#",
+      linkedin: "#",
     },
-    {
-      icon: <Grid3X3 className="w-6 h-6 text-indigo-500" />,
-      title: "Standard Tax Return",
-      description: "For filers with W-2, capital gains, interest and/or dividend income.",
-      bgColor: "bg-indigo-50",
+  },
+  {
+    name: "Abrham Shimeless",
+    position: "Export Manager",
+    bio: "Calm, direct, and practical with vast international trade experience. Abrham brings expertise in total coffee supply chain management, from farm, processing, storage, logistics, and export, ensuring everything happens smoothly on the ground.",
+    image: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363400/0B3A9561_qsrrx8.jpg",
+    bgColor: "bg-green-500",
+    socialMedia: {
+      linkedin: "#",
     },
-    {
-      icon: <ListChecks className="w-6 h-6 text-emerald-500" />,
-      title: "Itemized Tax Return",
-      description: "For filers not taking the standard deduction.",
-      bgColor: "bg-emerald-50",
+  },
+  {
+    name: "Etsub Dawit",
+    position: "Marketing and Events Manager",
+    bio: "Social media savvy and always multitasking, Etsub is passionate about coffee's intricate flavors. Known for her barista skills, she enjoys brewing coffee samples with her favorite V60 and engaging with attendees at exhibitions.",
+    image: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363400/0B3A9561_qsrrx8.jpg",
+    bgColor: "bg-green-800",
+    socialMedia: {
+      instagram: "#",
+      linkedin: "#",
     },
-    {
-      icon: <User className="w-6 h-6 text-purple-500" />,
-      title: "Single-Member LLC Tax Return",
-      description: "For filers who operate their own business.",
-      bgColor: "bg-purple-50",
-    },
-  ]
+  },
+];
 
+const TeamMemberCard: React.FC<{ member: TeamMember }> = ({ member }) => (
+  <div className="bg-white rounded-lg shadow-md overflow-hidden transition-transform duration-300 hover:scale-105">
+    <div className={`${member.bgColor} h-48`}>
+      <img src={member.image} alt={member.name} className="w-full h-full object-cover mix-blend-overlay" />
+    </div>
+    <div className="p-4">
+      <h3 className="text-xl font-semibold text-green-800">{member.name}</h3>
+      <p className="text-sm text-green-600">{member.position}</p>
+      <p className="mt-2 text-sm text-gray-600">{member.bio}</p>
+      <div className="mt-4 flex space-x-2">
+        {member.socialMedia.instagram && (
+          <a
+            href={member.socialMedia.instagram}
+            className="text-green-500 hover:text-green-700"
+            aria-label="Instagram Profile"
+          >
+            <Instagram size={20} />
+          </a>
+        )}
+        {member.socialMedia.linkedin && (
+          <a
+            href={member.socialMedia.linkedin}
+            className="text-green-500 hover:text-green-700"
+            aria-label="LinkedIn Profile"
+          >
+            <Linkedin size={20} />
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+);
+
+export default function MeetOurTeam() {
   return (
-    <div className="container mx-auto px-4 py-16">
-      <div className="grid lg:grid-cols-2 gap-12 items-start">
-        <div className="space-y-8">
-          <div className="space-y-4">
-            <h2 className="text-4xl font-bold tracking-tight">
-              We are always looking for awesome people to join us.
-            </h2>
-            <p className="text-muted-foreground">
-              Diam nunc lacus lacus aliquam turpis enim. Eget hac velit est euismod lacus. Est non placerat nam arcu. Cras purus nibh cursus sit eu in id.
-            </p>
-          </div>
-          <div className="relative aspect-square w-full max-w-md rounded-lg overflow-hidden">
-            <Image
-              src="/coffee.jpg"
-              alt="Tea field worker in traditional hat"
-              fill
-              className="object-cover"
-              loading="lazy"
-            />
-          </div>
-        </div>
-        
-        <div className="grid gap-4">
-          {positions.map((position, index) => (
-            <Card key={index} className="p-6">
-              <div className="flex items-start gap-4">
-                <div className={`${position.bgColor} p-3 rounded-lg`}>
-                  {position.icon}
-                </div>
-                <div className="space-y-1">
-                  <h3 className="font-semibold">{position.title}</h3>
-                  <p className="text-sm text-muted-foreground">{position.description}</p>
-                </div>
-              </div>
-            </Card>
+    <div className="py-12 px-4 sm:px-6 lg:px-8 overflow-hidden relative">
+      <div className="absolute top-0 left-0 w-full  transform -skew-y-6"></div>
+      <div className="max-w-7xl mx-auto relative z-10">
+        <h2 className="text-3xl font-extrabold text-green-900 text-center mb-12">Meet Our Team</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          {teamMembers.map((member, index) => (
+            <TeamMemberCard key={index} member={member} />
           ))}
         </div>
       </div>
     </div>
-  )
+  );
 }

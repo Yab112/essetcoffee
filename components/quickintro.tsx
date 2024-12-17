@@ -20,7 +20,7 @@ const videoGallery: VideoInfo[] = [
     id: '1',
     title: 'Our Story',
     description: 'Learn about the journey of ESET Coffee from its humble beginnings to today.',
-    thumbnail: '/coffee.jpg',
+    thumbnail: 'https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363424/0B3A9200_ncjxb6.jpg',
     src: '',
     isYouTube: true,
     youtubeId: 'DOGY5_Rz1eM'
@@ -29,7 +29,7 @@ const videoGallery: VideoInfo[] = [
     id: '2',
     title: 'Meet Our Founder',
     description: 'Get to know the visionary behind ESET Coffee and our mission.',
-    thumbnail: '/coffee.jpg',
+    thumbnail: 'https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363426/photo_2024-11-24_14-13-51_azw2o2.jpg',
     src: '',
     isYouTube: true,
     youtubeId: 'hhw3A2haAFA'
@@ -38,7 +38,7 @@ const videoGallery: VideoInfo[] = [
     id: '3',
     title: 'Sustainable Practices',
     description: 'Discover how we’re committed to ethical and sustainable coffee production.',
-    thumbnail: '/coffee.png',
+    thumbnail: 'https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363426/DJI_0694_cul5sh.jpg',
     src: '',
     isYouTube: true,
     youtubeId: 'hhw3A2haAFA'

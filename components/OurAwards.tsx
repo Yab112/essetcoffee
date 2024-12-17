@@ -22,7 +22,7 @@ const awards: AwardType[] = [
     year: 2023,
     description: "Recognized for outstanding quality and service in coffee exportation.",
     longDescription: "Our commitment to delivering the finest coffee beans to our global customers has earned us the prestigious 'Best Coffee Exporter' award. This recognition highlights our dedication to maintaining the highest standards of quality, from carefully selecting the best coffee plantations to ensuring optimal roasting and packaging processes.",
-    image: "/newCoffee.jpg"
+    image: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365042/farm_7_vtat8p.jpg"
   },
   {
     id: 2,
@@ -30,7 +30,7 @@ const awards: AwardType[] = [
     year: 2022,
     description: "Awarded for commitment to sustainable and ethical coffee trading practices.",
     longDescription: "The 'Sustainable Trade Award' acknowledges our efforts in promoting environmentally friendly and socially responsible coffee production. We've implemented fair trade practices, supported local communities, and invested in sustainable farming techniques to ensure the long-term viability of coffee production while minimizing our environmental impact.",
-    image: "/newCoffee.jpg"
+    image: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365042/farm_7_vtat8p.jpg"
   },
   {
     id: 3,
@@ -38,7 +38,7 @@ const awards: AwardType[] = [
     year: 2021,
     description: "Honored for introducing innovative methods in coffee processing and exportation.",
     longDescription: "Our 'Innovation in Coffee' award recognizes our groundbreaking approaches to coffee processing and exportation. We've developed new techniques for enhancing flavor profiles, improved packaging solutions for maintaining freshness during long-distance transportation, and implemented cutting-edge tracking systems to ensure transparency throughout the supply chain.",
-    image: "/newCoffee.jpg"
+    image: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365042/farm_7_vtat8p.jpg"
   },
   {
     id: 4,

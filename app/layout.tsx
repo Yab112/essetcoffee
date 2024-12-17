@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import Footer from "../components/Footer";
 import Header from "@/components/header";
+import { Toaster } from "react-hot-toast";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -16,10 +17,49 @@ const geistMono = localFont({
   weight: "100 900",
 });
 
-export const metadata: Metadata = {
-  title: "essetcoffee",
-  description: "essetcoffee is a major coffee distributor across in the world based in ethiopia",
-};
+export const metadata = {
+  title: {
+    default: "EssetCoffee",
+    template: `%s | EssetCoffee`,
+  },
+  description: "Explore the finest Ethiopian coffee with EssetCoffee. We bring the rich, authentic flavors of Ethiopia's coffee beans straight to your cup.",
+  keywords: [
+    "EssetCoffee",
+    "Ethiopian coffee exporter",
+    "Buy Ethiopian coffee",
+    "EssetCoffee Ethiopia",
+    "Coffee exporting company",
+    "Ethopian coffee",
+    "Premium coffee beans"
+  ],
+  authors: [
+    {
+      name: "Yabibal Eshetie",
+      url: "https://essetcoffee.com",
+    },
+  ],
+  creator: "Yabibal Eshetie",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "white" },
+    { media: "(prefers-color-scheme: dark)", color: "black" },
+  ],
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "https://essetcoffee.com",
+    title: "EssetCoffee",
+    description: "Explore the finest Ethiopian coffee with EssetCoffee. We bring the rich, authentic flavors of Ethiopia's coffee beans straight to your cup.",
+    siteName: "EssetCoffee",
+    images: "https://essetcoffee.com/portfolio.png",
+  },
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon-16x16.png",
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: "https://essetcoffee.com/site.webmanifest",
+}
+
 
 export default function RootLayout({
   children
@@ -34,6 +74,7 @@ export default function RootLayout({
       >
         <Header/>
         <main className="flex-grow">
+         <Toaster position="top-center" reverseOrder={false} /> 
           {children}
         </main>
         <Footer/>

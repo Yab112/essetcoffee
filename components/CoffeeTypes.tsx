@@ -2,12 +2,16 @@
 import React, { useRef, useEffect, useState } from 'react';
 
 const coffeeTypes = [
-  { name: 'Arabica', description: 'Smooth, sweet taste with hints of chocolate and nuts' },
-  { name: 'Robusta', description: 'Strong, full-bodied coffee with a distinctive earthy flavor' },
-  { name: 'Colombian', description: 'Well-balanced with a rich, mild flavor' },
-  { name: 'Ethiopian', description: 'Fruity and floral notes with a wine-like quality' },
-  { name: 'Brazilian', description: 'Low acidity with a nutty, chocolate-like flavor' },
+  { name: 'Sidama', description: 'Complex floral and citrus aroma, medium and smooth body' },
+  { name: 'Yirgachefe', description: 'Medium body, herbal notes, citrusy' },
+  { name: 'Limmu', description: 'Delicate, earthy, chocolate and floral' },
+  { name: 'Guji', description: 'Balanced body with floral notes and rich citrus flavour' },
+  { name: 'Jimma', description: 'Fruity with cocoa and tea notes' },
+  { name: 'Harrar', description: 'Bold and full bodied, fruity, creamy' },
+  { name: 'Nekempti', description: 'Bold and full bodied, fruity, creamy' },
+  { name: 'Kaffa', description: 'Delicate coffee with sweet flavours and chocolate aromas' },
 ];
+
 
 export default function InfiniteScrollCards() {
   const scrollRef = useRef<HTMLDivElement>(null);

@@ -5,6 +5,8 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Textarea } from "../../components/ui/textarea";
+import toast from "react-hot-toast";
+import { set } from "date-fns";
 
 export default function Component() {
   const [formData, setFormData] = useState({
@@ -15,6 +17,7 @@ export default function Component() {
     message: "",
   });
   const [isImageLoaded, setIsImageLoaded] = useState(false);
+  const [loading,setloading] = useState(false);
   const sectionRef = useRef(null);
 
   useEffect(() => {
@@ -43,10 +46,47 @@ export default function Component() {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
+    const toastId = toast.loading("Sending your message...");
+    try {
+      setloading(true);
+      const response = await fetch("/api/Email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          email: formData.email,
+          subject: formData.subject,
+          message: formData.message,
+        }),
+      });
+  
+      if (response.ok) {
+        setloading(false)
+        toast.success("Email sent successfully!", { id: toastId });
+        setFormData({
+          firstName: "",
+          lastName: "",
+          email: "",
+          subject: "",
+          message: "",
+        });
+      } else {
+        setloading(false)
+        const errorText = await response.text();
+        toast.error(`Failed to send email: ${errorText}`, { id: toastId });
+      }
+    } catch (error) {
+      setloading(false)
+      console.error("Error sending email:", error);
+      toast.error("Something went wrong. Please try again later.", { id: toastId });
+    }
   };
+  
 
   return (
     <div className="flex flex-col lg:flex-row min-h-screen max-w-7xl mx-auto  py-32 lg:space-x-8">
@@ -57,7 +97,7 @@ export default function Component() {
       >
         {isImageLoaded && (
           <Image
-            src="/esset_owner_good.jpg"
+            src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734354076/esset_owner_good_icqncw.webp"
             alt="Background"
             fill
             quality={100}
@@ -126,10 +166,16 @@ export default function Component() {
           />
           <Button
             type="submit"
-            className="w-full text-white bg-green-500 hover:bg-green-600"
+            disabled={loading}
+            className={`w-full text-white ${
+              loading
+                ? "bg-gray-400 cursor-not-allowed"
+                : "bg-green-500 hover:bg-green-600"
+            }`}
           >
-            Send
+            {loading ? "Sending..." : "Send"}
           </Button>
+
         </form>
       </div>
     </div>
