@@ -157,8 +157,8 @@ export default function SocialActivitySection() {
                         src={imgSrc}
                         alt={activity.alt}
                         className="rounded-md border border-gray-300 w-full"
-                        width={300}
-                        height={300} 
+                        width={200}
+                        height={200} 
                       />
                     </div>
                   ))}

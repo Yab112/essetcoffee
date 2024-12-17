@@ -105,11 +105,10 @@ export default function Component() {
         )}
         <div className="absolute inset-0 flex flex-col justify-center items-center p-8 lg:p-12 text-center">
           <h1 className="text-3xl lg:text-4xl font-bold text-white mb-4">
-            Let&apos;s Talk
+          Drop Us a Message
           </h1>
           <p className="text-base lg:text-lg text-white backdrop-blur-xl">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc
-            imperdiet vel porttitor pretium volutpat.
+          We’d love to hear from you! Use the form below to send us your inquiries, and one of our representatives will get back to you as soon as possible.
           </p>
         </div>
       </div>
