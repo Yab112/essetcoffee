@@ -30,7 +30,13 @@ export const metadata = {
     "EssetCoffee Ethiopia",
     "Coffee exporting company",
     "Ethopian coffee",
-    "Premium coffee beans"
+    "Premium coffee beans",
+    "coffee beans",
+    "Ethiopian coffee",
+    "Ethiopian coffee beans",
+    "Ethiopian coffee exporter",
+    "Ethiopian coffee supplier",
+    "Ethiopian coffee company",
   ],
   authors: [
     {
@@ -49,8 +55,8 @@ export const metadata = {
     url: "https://essetcoffee.com",
     title: "EssetCoffee",
     description: "Explore the finest Ethiopian coffee with EssetCoffee. We bring the rich, authentic flavors of Ethiopia's coffee beans straight to your cup.",
-    siteName: "EssetCoffee",
-    images: "https://essetcoffee.com/portfolio.png",
+    siteName: "EssetCoffee",  
+    images: "/esset_coffee.png",
   },
   icons: {
     icon: "/favicon.ico",

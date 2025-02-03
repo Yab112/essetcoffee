@@ -22,6 +22,10 @@ export default function Header() {
     <header className="max-w-full w-full px-4 sm:px-6 py-2 lg:py-2 flex justify-between items-center fixed z-50 backdrop-blur-2xl shadow-sm bg-transparent">
       {/* Logo Section */}
       <div className="flex items-center">
+      <Link
+          href="/"
+          className="text-gray-900 hover:text-green-700 relative group text-lg"
+        >
         <Image
           src="/logo.svg"
           alt="Coffee beans"
@@ -33,6 +37,7 @@ export default function Header() {
               "brightness(0) saturate(100%) invert(26%) sepia(77%) saturate(182%) hue-rotate(83deg) brightness(91%) contrast(86%)",
           }}
         />
+        </Link>
       </div>
 
       {/* Desktop Navigation */}

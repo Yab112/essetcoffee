@@ -32,7 +32,7 @@ const videoGallery: VideoInfo[] = [
     thumbnail: 'https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363426/photo_2024-11-24_14-13-51_azw2o2.jpg',
     src: '',
     isYouTube: true,
-    youtubeId: 'hhw3A2haAFA'
+    youtubeId: 'sTVav857b7s?si=loGtU1wB5L7W41IM'
   },
   {
     id: '3',

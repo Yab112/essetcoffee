@@ -1,8 +1,15 @@
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import Image from 'next/image'
-import { MapPin, Users, Coffee, TreeDeciduous, Ruler, Scale } from 'lucide-react'
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import {
+  MapPin,
+  Users,
+  Coffee,
+  TreeDeciduous,
+  Ruler,
+  Scale,
+} from "lucide-react";
 import { FaTractor } from "react-icons/fa6";
 import {
   Dialog,
@@ -11,20 +18,20 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 
 interface FarmInfo {
-  id: number
-  name: string
-  location: string
-  employees: number
-  coffeeTypes: string[]
-  description: string
-  mainImage: string
-  thumbnails: string[]
-  altitude: string
-  area: string
-  annualProduction: string
+  id: number;
+  name: string;
+  location: string;
+  employees: number;
+  coffeeTypes: string[];
+  description: string;
+  mainImage: string;
+  thumbnails: string[];
+  altitude: string;
+  area: string;
+  annualProduction: string;
 }
 
 const farms: FarmInfo[] = [
@@ -34,8 +41,10 @@ const farms: FarmInfo[] = [
     location: "sidamo bensa, Ethiopia",
     employees: 120,
     coffeeTypes: ["Bourbon", "Caturra", "Catuai"],
-    description: "Nestled in the volcanic regions of Antigua, Finca El Paraíso has been producing exceptional coffee for over a century. The farm's rich soil and ideal microclimate contribute to the unique flavor profile of its beans.",
-    mainImage: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365042/farm_8_ewws6f.jpg?height=100&width=100",
+    description:
+      "Nestled in the volcanic regions of Antigua, Finca El Paraíso has been producing exceptional coffee for over a century. The farm's rich soil and ideal microclimate contribute to the unique flavor profile of its beans.",
+    mainImage:
+      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365042/farm_8_ewws6f.jpg?height=100&width=100",
     thumbnails: [
       "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365042/farm_8_ewws6f.jpg?height=100&width=100",
       "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365042/farm_7_vtat8p.jpg?height=100&width=100",
@@ -47,12 +56,14 @@ const farms: FarmInfo[] = [
     ],
     altitude: "1,500 - 1,700 meters",
     area: "150 hectares",
-    annualProduction: "80,000 kg"
-  }
-]
+    annualProduction: "80,000 kg",
+  },
+];
 
 export default function CoffeeFarms() {
-  const [selectedImage, setSelectedImage] = useState<string>(farms[0].mainImage)
+  const [selectedImage, setSelectedImage] = useState<string>(
+    farms[0].mainImage
+  );
   const thumbnails = farms[0].thumbnails;
 
   useEffect(() => {
@@ -61,9 +72,8 @@ export default function CoffeeFarms() {
       setSelectedImage(thumbnails[randomIndex]);
     }, 3000);
 
-    return () => clearInterval(interval); 
+    return () => clearInterval(interval);
   }, [thumbnails]);
-
 
   return (
     <section className="py-16 bg-stone-100">
@@ -71,7 +81,9 @@ export default function CoffeeFarms() {
         {/* Header */}
         <div className="flex flex-col md:flex-row items-center justify-center md:space-x-6 text-center">
           <FaTractor className="text-5xl md:text-9xl text-green-600 animate-bounce transform hover:scale-110 mb-4 md:mb-0" />
-          <h2 className="text-2xl md:text-4xl font-bold border-b-4 border-green-600">Our Coffee Farm</h2>
+          <h2 className="text-2xl md:text-4xl font-bold border-b-4 border-green-600">
+            Our Coffee Farm
+          </h2>
         </div>
 
         {/* Farms Grid */}
@@ -117,7 +129,9 @@ export default function CoffeeFarms() {
 
               {/* Details Section */}
               <div className="w-full lg:w-1/2">
-                <h3 className="text-xl md:text-3xl font-semibold mb-4">{farm.name}</h3>
+                <h3 className="text-xl md:text-3xl font-semibold mb-4">
+                  {farm.name}
+                </h3>
                 <p className="text-gray-600 mb-6 border-l-4 border-green-500 pl-4">
                   {farm.description}
                 </p>
@@ -128,7 +142,9 @@ export default function CoffeeFarms() {
                       <div className="bg-white rounded-lg p-4 shadow-md flex items-center cursor-pointer hover:bg-gray-100 transition-colors duration-300 hover:text-green-400">
                         <MapPin className="w-6 h-6 mr-3 text-green-600" />
                         <div>
-                          <h4 className="font-semibold text-sm text-gray-500 hover:font-italic hover:text-underline">Location</h4>
+                          <h4 className="font-semibold text-sm text-gray-500 hover:font-italic hover:text-underline">
+                            Location
+                          </h4>
                           <p>{farm.location}</p>
                         </div>
                       </div>
@@ -137,15 +153,17 @@ export default function CoffeeFarms() {
                       <DialogHeader>
                         <DialogTitle>Farm Location</DialogTitle>
                         <DialogDescription>
-                          <p className="mb-4 text-gray-700 font-medium">{farm.location}</p>
-                          <iframe
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3941.2262831003777!2d38.72989407477963!3d8.951284991107004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b81007397eae5%3A0xd73492a2541ce728!2zRXNldCBDb2ZmZWUgJiBSb2FzdGVyeSB8IOGKpeGItOGJtSDhiaHhipM!5e0!3m2!1sen!2set!4v1732538628135!5m2!1sen!2set"
-                            width="100%"
-                            height="300"
+                          <p className="mb-4 text-gray-700 font-medium">
+                            {farm.location}
+                          </p>
+                            <iframe
+                            src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d4843.493159291527!2d38.835081700002725!3d6.5157678052575765!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zNsKwMzAnNTYuOCJOIDM4wrA1MCcwNi4zIkU!5e1!3m2!1sen!2set!4v1738580467511!5m2!1sen!2set"
+                            width = '400'
+                            height="450"
                             style={{ border: 0 }}
                             loading="lazy"
                             referrerPolicy="no-referrer-when-downgrade"
-                          ></iframe>
+                            ></iframe>
                         </DialogDescription>
                       </DialogHeader>
                     </DialogContent>
@@ -155,35 +173,45 @@ export default function CoffeeFarms() {
                   <div className="bg-white rounded-lg p-4 shadow-md flex items-center">
                     <Users className="w-6 h-6 mr-3 text-green-600" />
                     <div>
-                      <h4 className="font-semibold text-sm text-gray-500">Employees</h4>
+                      <h4 className="font-semibold text-sm text-gray-500">
+                        Employees
+                      </h4>
                       <p>{farm.employees}</p>
                     </div>
                   </div>
                   <div className="bg-white rounded-lg p-4 shadow-md flex items-center">
                     <Coffee className="w-6 h-6 mr-3 text-green-600" />
                     <div>
-                      <h4 className="font-semibold text-sm text-gray-500">Coffee Types</h4>
+                      <h4 className="font-semibold text-sm text-gray-500">
+                        Coffee Types
+                      </h4>
                       <p>{farm.coffeeTypes.join(", ")}</p>
                     </div>
                   </div>
                   <div className="bg-white rounded-lg p-4 shadow-md flex items-center">
                     <TreeDeciduous className="w-6 h-6 mr-3 text-green-600" />
                     <div>
-                      <h4 className="font-semibold text-sm text-gray-500">Altitude</h4>
+                      <h4 className="font-semibold text-sm text-gray-500">
+                        Altitude
+                      </h4>
                       <p>{farm.altitude}</p>
                     </div>
                   </div>
                   <div className="bg-white rounded-lg p-4 shadow-md flex items-center">
                     <Ruler className="w-6 h-6 mr-3 text-green-600" />
                     <div>
-                      <h4 className="font-semibold text-sm text-gray-500">Area</h4>
+                      <h4 className="font-semibold text-sm text-gray-500">
+                        Area
+                      </h4>
                       <p>{farm.area}</p>
                     </div>
                   </div>
                   <div className="bg-white rounded-lg p-4 shadow-md flex items-center">
                     <Scale className="w-6 h-6 mr-3 text-green-600" />
                     <div>
-                      <h4 className="font-semibold text-sm text-gray-500">Annual Production</h4>
+                      <h4 className="font-semibold text-sm text-gray-500">
+                        Annual Production
+                      </h4>
                       <p>{farm.annualProduction}</p>
                     </div>
                   </div>
@@ -194,5 +222,5 @@ export default function CoffeeFarms() {
         </div>
       </div>
     </section>
-  )
+  );
 }
