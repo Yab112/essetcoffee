@@ -8,7 +8,7 @@ import SustainabilitySection from "@/components/sustainability-section";
 import SocialActivitySection from "@/components/social-activity-section";
 export default function Home() {
   return (
-  <div className="w-full px-4 sm:px-6 lg:px-8">
+  <div className="w-screen sm:px-6 lg:px-8">
   <div className="flex flex-col gap-4 sm:gap-6">
     <HeroSection />
     <Quickintro />

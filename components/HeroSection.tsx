@@ -23,7 +23,7 @@ export default function Home() {
             <p className="mt-6 text-xl text-gray-200 backdrop-blur-lg rounded-lg">
               From sun-kissed plantations to your cup, we bring the world finest coffee to global markets, ensuring quality and sustainability in every step.
             </p>
-            <div className="mt-10 flex flex-col sm:flex-row gap-4 ml-[40%]">
+            <div className="mt-10 flex flex-col sm:flex-row gap-4 ">
               <Link href="/product">
                 <button className="bg-green-700 hover:bg-green-800 text-white font-bold py-2 px-6  rounded-md">
                   Explore Our Products

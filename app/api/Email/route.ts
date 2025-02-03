@@ -15,7 +15,7 @@ export async function POST(req: Request) {
 
     await resend.emails.send({
       from: "Contact Form <onboarding@resend.dev>",
-      to: "Marketing@esetcoffee.com",
+      to: "esetebarega@gmail.com", 
       subject: `Contact Form: ${subject}`,
       replyTo: email,
       text: `Message from ${firstName} ${lastName}:\n\n${message}`,

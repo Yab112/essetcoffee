@@ -19,7 +19,7 @@ export default function Header() {
   };
 
   return (
-    <header className="max-w-full w-full px-4 sm:px-6 py-2 lg:py-2 flex justify-between items-center fixed z-50 backdrop-blur-2xl shadow-sm bg-white/80">
+    <header className="max-w-full w-full px-4 sm:px-6 py-2 lg:py-2 flex justify-between items-center fixed z-50 backdrop-blur-2xl shadow-sm bg-transparent">
       {/* Logo Section */}
       <div className="flex items-center">
         <Image
