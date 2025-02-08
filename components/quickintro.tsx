@@ -208,12 +208,6 @@ export default function CompanyInfo() {
                 </motion.div>
               ))}
             </motion.div>
-            <div>
-              <h3 className="text-2xl font-bold text-green-900 mt-8 mb-4">
-                {currentVideo.title}
-              </h3>
-              <p className="text-gray-700">{currentVideo.description}</p>
-            </div>
           </motion.div>
           <motion.div
             initial={{ opacity: 0, x: 50 }}
@@ -223,7 +217,7 @@ export default function CompanyInfo() {
           >
             <div
               ref={videoContainerRef}
-              className="relative rounded-lg overflow-hidden w-full h-64 sm:h-96 md:h-[30rem] lg:h-[40rem]"
+              className="relative rounded-lg overflow-hidden w-full h-64 sm:h-96 md:h-[30rem] lg:h-[35rem]"
             >
               {currentVideo.isYouTube ? (
                 <iframe
