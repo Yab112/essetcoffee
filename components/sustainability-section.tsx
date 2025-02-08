@@ -30,7 +30,7 @@ const SustainabilitySection = () => {
     <section className="py-4 sm:py-36 bg-green-10 h-auto lg:mb-0 mb-40 items-center">
       <div className="container mx-auto px-4">
         <motion.h2
-          className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold text-center mb-12 text-white"
+          className="text-3xl sm:text-5xl md:text-6xl lg:text-6xl xl:text-6xl font-bold text-center mb-12 text-white"
           style={{
             backgroundImage:
               "url('https://res.cloudinary.com/dqho0rsp3/image/upload/v1734354081/coffee_h24lye.jpg?height=1080&width=1920')",
