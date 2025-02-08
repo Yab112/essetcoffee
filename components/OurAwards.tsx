@@ -47,21 +47,52 @@ export default function Awards() {
             <motion.div
               key={award.id}
               className="bg-white rounded-lg overflow-hidden transition-all duration-300"
-              whileHover={{ scale: 1.001 }}
+              initial={{ scale: 0.8, opacity: 0 }}
+              whileInView={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.3 }}
             >
-              <div className="relative w-full h-96">
+              <motion.div
+                className="relative w-full h-96"
+                whileHover={{
+                  scale: 1.05,
+                  transition: { duration: 0.3 },
+                }}
+              >
                 <Image
                   src={award.image}
                   alt={award.title}
                   fill
                   className="object-cover"
                 />
-              </div>
+              </motion.div>
               <div className="p-6">
-                <h3 className="text-2xl font-semibold mb-2 text-green-400/90">{award.title}</h3>
-                <p className="text-gray-500 mb-2">Year: {award.year}</p>
-                <p className="text-gray-700 mb-4">{award.description}</p>
-                <p className="text-gray-600">{award.longDescription}</p>
+                <h3 className="text-2xl font-semibold mb-2 text-green-400/90">
+                  {award.title}
+                </h3>
+                <motion.p
+                  className="text-gray-500 mb-2"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  Year: {award.year}
+                </motion.p>
+                <motion.p
+                  className="text-gray-700 mb-4"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.1 }}
+                >
+                  {award.description}
+                </motion.p>
+                <motion.p
+                  className="text-gray-600"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.2 }}
+                >
+                  {award.longDescription}
+                </motion.p>
               </div>
             </motion.div>
           ))}

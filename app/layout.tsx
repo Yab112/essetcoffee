@@ -76,10 +76,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} d-flex flex-col min-h-screen gap-10`}
+        className={`${geistSans.variable} ${geistMono.variable} d-flex flex-col min-h-screen gap-10 sm:px-1  `}
       >
         <Header/>
-        <main className="flex-grow">
+        <main className="flex-grow ">
          <Toaster position="top-center" reverseOrder={false} /> 
           {children}
         </main>

@@ -1,180 +1,187 @@
-"use client";
+"use client"
 
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { Card, CardContent } from "@/components/ui/card";
-import { Check, Circle } from "lucide-react";
-import { cn } from "@/lib/utils";
+import * as React from "react"
+import Image from "next/image"
+import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { cn } from "@/lib/utils"
 
-const activities = [
+interface ImageData {
+  src: string
+  alt: string
+}
+
+interface SectionData {
+  title: string
+  description: string
+  images: ImageData[]
+  className?: string
+}
+
+const sections: SectionData[] = [
   {
     title: "Supporting Women Coffee Farmers",
     description:
       "We are dedicated to empowering women coffee farmers by providing them with essential knowledge, skills, and resources to enhance their farming practices and grow their businesses. Our support includes training programs, access to funding, and creating platforms for their voices to be heard in the coffee industry.",
-    image: [
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363413/0B3A9806_zvxkgz.jpg?height=200&width=300",
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363427/0B3A9151_vvivyf.jpg?height=200&width=300",
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363427/0B3A9853_o998dr.jpg?height=200&width=300",
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375936/women_2_kwf2cx.webp?height=200&width=300",
+    images: [
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363413/0B3A9806_zvxkgz.jpg",
+        alt: "Woman coffee farmer in the field",
+      },
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363427/0B3A9151_vvivyf.jpg",
+        alt: "Woman coffee farmer portrait",
+      },
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363427/0B3A9853_o998dr.jpg",
+        alt: "Coffee processing demonstration",
+      },
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375936/women_2_kwf2cx.webp",
+        alt: "Group of women farmers",
+      },
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363413/0B3A9806_zvxkgz.jpg",
+        alt: "Woman coffee farmer in the field",
+      },
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363427/0B3A9151_vvivyf.jpg",
+        alt: "Woman coffee farmer portrait",
+      },
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363413/0B3A9806_zvxkgz.jpg",
+        alt: "Women coffee farmers meeting",
+      },
     ],
-    alt: "Female coffee farmers receiving training and support",
+    className: "md:grid-cols-2 md:grid-rows-2 row-span-2",
   },
   {
     title: "Cultural Festivals",
     description:
       "Celebrating and preserving local traditions through vibrant cultural festivals that bring communities together.",
-    image: [
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363396/0B3A9964_qxvxx5.jpg?height=200&width=300",
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375938/women_1_orektv.webp",
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375943/community_5_jeluj0.webp",
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375967/community_4_uwitmk.webp",
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375962/community_1_il7umn.webp",
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375961/community_2_zubv2s.webp",
+    images: [
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363396/0B3A9964_qxvxx5.jpg",
+        alt: "Cultural festival celebration 1",
+      },
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375938/women_1_orektv.webp",
+        alt: "Cultural festival celebration 2",
+      },
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375943/community_5_jeluj0.webp",
+        alt: "Cultural festival celebration 3",
+      },
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375967/community_4_uwitmk.webp",
+        alt: "Cultural festival celebration 4",
+      },
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363396/0B3A9964_qxvxx5.jpg",
+        alt: "Cultural festival celebration 1",
+      },
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363396/0B3A9964_qxvxx5.jpg",
+        alt: "Cultural festival celebration 2",
+      },
     ],
-    alt: "Colorful cultural festival with traditional performances",
+    className: "md:col-span-1",
   },
   {
     title: "Health and Wellness Programs",
     description:
       "Providing essential health services and wellness education to farming families, ensuring their well-being.",
-    image: [
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375987/community_3_r4cvm5.webp?height=200&width=300",
+    images: [
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375987/community_3_r4cvm5.webp",
+        alt: "Community health gathering",
+      },
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375987/community_3_r4cvm5.webp",
+        alt: "Community health gathering",
+      },
     ],
-    alt: "Health check-up being conducted for a farming family",
+    className: "md:col-span-1",
   },
   {
     title: "Environmental Conservation",
     description:
       "Implementing sustainable practices and conservation projects to protect the local ecosystem and biodiversity.",
-    image: ["https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365041/farm_5_juyakn.jpg?height=200&width=300"],
-    alt: "Volunteers planting trees for environmental conservation",
+    images: [
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365041/farm_5_juyakn.jpg",
+        alt: "Environmental conservation project",
+      },
+      {
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365041/farm_5_juyakn.jpg",
+        alt: "Environmental conservation project",
+      },
+    ],
+    className: "md:col-span-1",
   },
-];
+]
 
-export default function SocialActivitySection() {
-  const [activeStep, setActiveStep] = useState(0);
-  const sectionRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  useEffect(() => {
-    const observers = sectionRefs.current.map((ref, index) => {
-      if (!ref) return null;
-
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) {
-            setActiveStep(index);
-          }
-        },
-        { threshold: 0.5 } // Trigger when 50% of the element is visible
-      );
-
-      observer.observe(ref);
-      return observer;
-    });
-
-    return () => {
-      observers.forEach((observer) => observer?.disconnect());
-    };
-  }, []);
+export default function SocialImpact() {
+  const [selectedImage, setSelectedImage] = React.useState<ImageData | null>(null)
 
   return (
-    <section className="py-12 bg-muted">
-      <div className="container mx-auto px-4">
-        <h2 className="text-4xl font-bold text-center mb-8">
-          Our Social Impact
-        </h2>
-        <div className="grid md:grid-cols-[240px_1fr] gap-8">
-          {/* Vertical Stepper */}
-          <div className="relative flex flex-col gap-1 md:sticky md:top-64 md:self-start">
-            {activities.map((activity, index) => (
-              <div key={index} className="flex items-start gap-4">
-                <div className="relative">
-                  <div
-                    className={cn(
-                      "w-8 h-8 rounded-full border-2 flex items-center justify-center",
-                      index <= activeStep
-                        ? "border-green-500 bg-green-500 text-white"
-                        : "border-gray-300 bg-white"
-                    )}
-                  >
-                    {index < activeStep ? (
-                      <Check className="w-5 h-5" />
-                    ) : index === activeStep ? (
-                      <Circle className="w-3 h-3 fill-current" />
-                    ) : (
-                      <span className="text-gray-500">{index + 1}</span>
-                    )}
-                  </div>
-                  {index < activities.length - 1 && (
-                    <div
-                      className={cn(
-                        "absolute top-8 left-1/2 w-0.5 h-12 -translate-x-1/2",
-                        index < activeStep ? "bg-green-500" : "bg-gray-300"
-                      )}
-                    />
-                  )}
-                </div>
-                <span
-                  className={cn(
-                    "py-1.5 px-3 rounded-md transition-colors",
-                    index === activeStep
-                      ? "text-green-500 font-medium"
-                      : "text-gray-600"
-                  )}
-                >
-                  {activity.title}
-                </span>
-              </div>
-            ))}
-          </div>
+    <div className="mx-auto p-6 space-y-8">
+      <h1 className="text-4xl font-bold text-center text-green-600 mb-12">Our Social Impact</h1>
 
-          {/* Content Area */}
-          <div className="space-y-16">
-            {activities.map((activity, index) => (
-              <Card
-                key={index}
-                className="p-6"
-                ref={(el) => {
-                  sectionRefs.current[index] = el;
-                }}
-              >
-                <div
-                  className="flex flex-wrap"
-                  style={{
-                    columnCount: 3,
-                    columnGap: "16px",
-                  }}
-                >
-                  {activity.image.map((imgSrc, i) => (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {sections.map((section, index) => (
+          <Card key={index} className={cn("overflow-hidden", section.className)}>
+            <CardHeader>
+              <CardTitle className="text-center text-2xl font-bold text-green-900">{section.title}</CardTitle>
+              <CardDescription>{section.description}</CardDescription>
+            </CardHeader>
+            <CardContent>
+
+              <ScrollArea className="w-full whitespace-nowrap rounded-md border border-green-600">
+                <div className="flex w-max space-x-4 p-4">
+                  {section.images.map((image, imageIndex) => (
                     <div
-                      key={i}
-                      className="mb-4"
-                      style={{
-                        breakInside: "avoid",
-                      }}
+                      key={imageIndex}
+                      className={cn(
+                      "relative aspect-square w-[200px] flex-none cursor-pointer overflow-hidden rounded-lg",
+                      section.title === "Supporting Women Coffee Farmers" ? "h-[400px] w-[300] rounded-lg m-8" : "h-[200px]"
+                      )}
+                      onClick={() => setSelectedImage(image)}
                     >
                       <Image
-                        src={imgSrc}
-                        alt={activity.alt}
-                        className="rounded-md border border-gray-300 w-full"
-                        width={200}
-                        height={200} 
+                      src={image.src || "/placeholder.svg"}
+                      alt={image.alt}
+                      fill
+                      className="object-cover transition-transform hover:scale-105"
                       />
                     </div>
                   ))}
+                  {
+                    section.title === "Supporting Women Coffee Farmers"
+                  }
                 </div>
-
-                <CardContent className="p-0">
-                  <h3 className="text-xl font-semibold mb-2">
-                    {activity.title}
-                  </h3>
-                  <p className="text-gray-600">{activity.description}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
+                <ScrollBar orientation="horizontal" />
+              </ScrollArea>
+            </CardContent>
+          </Card>
+        ))}
       </div>
-    </section>
-  );
+
+      <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>
+        <DialogContent className="max-w-3xl">
+          {selectedImage && (
+            <div className="relative aspect-square w-full">
+              <Image
+                src={selectedImage.src || "/placeholder.svg"}
+                alt={selectedImage.alt}
+                fill
+                className="object-contain w-full h-full"
+              />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
 }

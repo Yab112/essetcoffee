@@ -19,7 +19,7 @@ export default function Header() {
   };
 
   return (
-    <header className="max-w-full w-full px-4 sm:px-6 py-2 lg:py-2 flex justify-between items-center fixed z-50 backdrop-blur-2xl shadow-sm bg-transparent">
+    <header className="max-w-full w-full  sm:px-6 py-2 lg:py-2 flex justify-between items-center fixed z-50 backdrop-blur-xl  bg-transparent">
       {/* Logo Section */}
       <div className="flex items-center">
       <Link
@@ -34,7 +34,7 @@ export default function Header() {
           height={40}
           style={{
             filter:
-              "brightness(0) saturate(100%) invert(26%) sepia(77%) saturate(182%) hue-rotate(83deg) brightness(91%) contrast(86%)",
+              "brightness(100) saturate(100%) invert(26%) sepia(77%) saturate(182%) hue-rotate(83deg) brightness(91%) contrast(86%)",
           }}
         />
         </Link>
@@ -76,40 +76,44 @@ export default function Header() {
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
         <SheetTrigger asChild>
           <Button variant="outline" size="icon" className="md:hidden">
-            <Menu className="h-6 w-6" />
-            <span className="sr-only">Toggle menu</span>
+        <Menu className="h-6 w-6" />
+        <span className="sr-only">Toggle menu</span>
           </Button>
         </SheetTrigger>
         <SheetContent side="right" className="backdrop-blur-lg py-6">
           <nav className="flex flex-col space-y-4 text-center">
-            <Link
-              href="/"
-              className="text-gray-700 hover:text-green-700 text-lg"
-              onClick={handleNavigation}
-            >
-              Home
-            </Link>
-            <Link
-              href="/about"
-              className="text-gray-700 hover:text-green-700 text-lg"
-              onClick={handleNavigation}
-            >
-              About
-            </Link>
-            <Link
-              href="/product"
-              className="text-gray-700 hover:text-green-700 text-lg"
-              onClick={handleNavigation}
-            >
-              Product
-            </Link>
-            <Link
-              href="/contact"
-              className="text-gray-700 hover:text-green-700 text-lg"
-              onClick={handleNavigation}
-            >
-              Contact
-            </Link>
+        <Link
+          href="/"
+          className="text-gray-700 hover:text-green-700 text-lg"
+          onClick={handleNavigation}
+        >
+          Home
+          <span className="block h-[2px] bg-green-700 scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
+        </Link>
+        <Link
+          href="/about"
+          className="text-gray-700 hover:text-green-700 text-lg"
+          onClick={handleNavigation}
+        >
+          About
+          <span className="block h-[2px] bg-green-700 scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
+        </Link>
+        <Link
+          href="/product"
+          className="text-gray-700 hover:text-green-700 text-lg"
+          onClick={handleNavigation}
+        >
+          Product
+          <span className="block h-[2px] bg-green-700 scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
+        </Link>
+        <Link
+          href="/contact"
+          className="text-gray-700 hover:text-green-700 text-lg"
+          onClick={handleNavigation}
+        >
+          Contact
+          <span className="block h-[2px] bg-green-700 scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
+        </Link>
           </nav>
         </SheetContent>
       </Sheet>

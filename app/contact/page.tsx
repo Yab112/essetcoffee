@@ -16,10 +16,11 @@ export default function Component() {
     message: "",
   });
   const [isImageLoaded, setIsImageLoaded] = useState(false);
-  const [loading,setloading] = useState(false);
+  const [loading, setloading] = useState(false);
   const sectionRef = useRef(null);
 
   useEffect(() => {
+    if (!sectionRef.current) return;
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -29,13 +30,12 @@ export default function Component() {
           }
         });
       },
-      { threshold: 0.1 } 
+      { threshold: 0.1 }
     );
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
+
+    observer.observe(sectionRef.current);
     return () => observer.disconnect();
-  }, []);
+  }, [sectionRef]);
 
   const handleChange = (e: { target: { name: string; value: string } }) => {
     const { name, value } = e.target;
@@ -63,9 +63,9 @@ export default function Component() {
           message: formData.message,
         }),
       });
-  
+
       if (response.ok) {
-        setloading(false)
+        setloading(false);
         toast.success("Email sent successfully!", { id: toastId });
         setFormData({
           firstName: "",
@@ -75,17 +75,18 @@ export default function Component() {
           message: "",
         });
       } else {
-        setloading(false)
+        setloading(false);
         const errorText = await response.text();
         toast.error(`Failed to send email: ${errorText}`, { id: toastId });
       }
     } catch (error) {
-      setloading(false)
+      setloading(false);
       console.error("Error sending email:", error);
-      toast.error("Something went wrong. Please try again later.", { id: toastId });
+      toast.error("Something went wrong. Please try again later.", {
+        id: toastId,
+      });
     }
   };
-  
 
   return (
     <div className="flex flex-col lg:flex-row min-h-screen max-w-7xl mx-auto  py-32 lg:space-x-8">
@@ -103,12 +104,15 @@ export default function Component() {
             className="rounded-lg object-cover"
           />
         )}
+
         <div className="absolute inset-0 flex flex-col justify-center items-center p-8 lg:p-12 text-center">
           <h1 className="text-3xl lg:text-4xl font-bold text-white mb-4">
-          Drop Us a Message
+            Drop Us a Message
           </h1>
           <p className="text-base lg:text-lg text-white backdrop-blur-xl">
-          We’d love to hear from you! Use the form below to send us your inquiries, and one of our representatives will get back to you as soon as possible.
+            We’d love to hear from you! Use the form below to send us your
+            inquiries, and one of our representatives will get back to you as
+            soon as possible.
           </p>
         </div>
       </div>
@@ -173,7 +177,6 @@ export default function Component() {
           >
             {loading ? "Sending..." : "Send"}
           </Button>
-
         </form>
       </div>
     </div>

@@ -2,15 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import {
-  MapPin,
-  Users,
-  Coffee,
-  TreeDeciduous,
-  Ruler,
-  Scale,
-} from "lucide-react";
+import { MapPin, Users, Coffee } from "lucide-react";
 import { FaTractor } from "react-icons/fa6";
+import { motion } from "framer-motion"; // Import motion from framer-motion
 import {
   Dialog,
   DialogContent,
@@ -37,10 +31,10 @@ interface FarmInfo {
 const farms: FarmInfo[] = [
   {
     id: 1,
-    name: " sidamo bensa",
+    name: "sidamo bensa",
     location: "sidamo bensa, Ethiopia",
     employees: 120,
-    coffeeTypes: ["Bourbon", "Caturra", "Catuai"],
+    coffeeTypes: ["sidamo"],
     description:
       "Nestled in the volcanic regions of Antigua, Finca El Paraíso has been producing exceptional coffee for over a century. The farm's rich soil and ideal microclimate contribute to the unique flavor profile of its beans.",
     mainImage:
@@ -79,25 +73,40 @@ export default function CoffeeFarms() {
     <section className="py-16 bg-stone-100">
       <div className="container mx-auto px-4">
         {/* Header */}
-        <div className="flex flex-col md:flex-row items-center justify-center md:space-x-6 text-center">
+        <motion.div
+          className="flex flex-col md:flex-row items-center justify-center md:space-x-6 text-center"
+          initial={{ opacity: 0, y: -50 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+        >
           <FaTractor className="text-5xl md:text-9xl text-green-600 animate-bounce transform hover:scale-110 mb-4 md:mb-0" />
           <h2 className="text-2xl md:text-4xl font-bold border-b-4 border-green-600">
             Our Coffee Farm
           </h2>
-        </div>
+        </motion.div>
 
         {/* Farms Grid */}
         <div className="grid gap-12 mt-8">
           {farms.map((farm, index) => (
-            <div
+            <motion.div
               key={farm.id}
               className={`flex flex-col-reverse lg:flex-row ${
                 index % 2 === 0 ? "lg:flex-row-reverse" : ""
               } items-center gap-8`}
+              initial={{ opacity: 0, x: -2 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: false }}
+              transition={{ duration: 0.6 }}
             >
               {/* Image Section */}
               <div className="relative w-full lg:w-1/2">
-                <div className="relative aspect-[16/9] rounded-lg overflow-hidden shadow-lg">
+                <motion.div
+                  className="relative aspect-[16/9] rounded-lg overflow-hidden "
+                  initial={{ opacity: 0, y: 50 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  whileHover={{ scale: 1.05 }}
+                  transition={{ duration: 0.8 }}
+                >
                   <Image
                     src={selectedImage}
                     alt={`Main image of ${farm.name}`}
@@ -107,13 +116,27 @@ export default function CoffeeFarms() {
                     objectFit="cover"
                     className="transition-opacity duration-300"
                   />
-                </div>
-                <div className="flex justify-center flex-wrap gap-4 mt-4">
+                </motion.div>
+                <motion.div
+                  className="flex justify-center flex-wrap gap-4 mt-4"
+                  initial="hidden"
+                  animate="visible"
+                  variants={{
+                    visible: { transition: { staggerChildren: 0.2 } }, // Delay each item by 0.2s
+                    hidden: {},
+                  }}
+                >
                   {farm.thumbnails.map((thumb, index) => (
-                    <button
+                    <motion.button
                       key={index}
                       onClick={() => setSelectedImage(thumb)}
                       className="relative w-16 sm:w-20 h-16 sm:h-20 rounded-md overflow-hidden focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      whileHover={{ scale: 3,zIndex: 10, rotate: 360, borderRadius: "50%", boxShadow: "0 0 0 4px rgba(0, 255, 0, 0.7)" }}
+                      viewport={{ once: false }}
+                      transition={{ duration: 0.8, delay: index * 0.2 }} 
+                      
                     >
                       <Image
                         src={thumb}
@@ -122,13 +145,18 @@ export default function CoffeeFarms() {
                         objectFit="cover"
                         className="transition-opacity duration-300"
                       />
-                    </button>
+                    </motion.button>
                   ))}
-                </div>
+                </motion.div>
               </div>
 
-              {/* Details Section */}
-              <div className="w-full lg:w-1/2">
+              {/* Description Section */}
+              <motion.div
+                className="w-full lg:w-1/2"
+                initial={{ opacity: 0, y: -50 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8 }}
+              >
                 <h3 className="text-xl md:text-3xl font-semibold mb-4">
                   {farm.name}
                 </h3>
@@ -139,7 +167,10 @@ export default function CoffeeFarms() {
                   {/* Location */}
                   <Dialog>
                     <DialogTrigger>
-                      <div className="bg-white rounded-lg p-4 shadow-md flex items-center cursor-pointer hover:bg-gray-100 transition-colors duration-300 hover:text-green-400">
+                      <motion.div
+                        className="bg-white rounded-lg p-4 shadow-md flex items-center cursor-pointer hover:bg-gray-100 transition-colors duration-300 hover:text-green-400"
+                        whileHover={{ scale: 1.01,transformBox: "fill-box", transformOrigin: "center", rotate: [0, 0, -5, 0] }}
+                      >
                         <MapPin className="w-6 h-6 mr-3 text-green-600" />
                         <div>
                           <h4 className="font-semibold text-sm text-gray-500 hover:font-italic hover:text-underline">
@@ -147,7 +178,7 @@ export default function CoffeeFarms() {
                           </h4>
                           <p>{farm.location}</p>
                         </div>
-                      </div>
+                      </motion.div>
                     </DialogTrigger>
                     <DialogContent>
                       <DialogHeader>
@@ -156,21 +187,26 @@ export default function CoffeeFarms() {
                           <p className="mb-4 text-gray-700 font-medium">
                             {farm.location}
                           </p>
-                            <iframe
+                          <iframe
                             src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d4843.493159291527!2d38.835081700002725!3d6.5157678052575765!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zNsKwMzAnNTYuOCJOIDM4wrA1MCcwNi4zIkU!5e1!3m2!1sen!2set!4v1738580467511!5m2!1sen!2set"
-                            width = '400'
+                            width="400"
                             height="450"
                             style={{ border: 0 }}
                             loading="lazy"
                             referrerPolicy="no-referrer-when-downgrade"
-                            ></iframe>
+                          ></iframe>
                         </DialogDescription>
                       </DialogHeader>
                     </DialogContent>
                   </Dialog>
 
                   {/* Other Details */}
-                  <div className="bg-white rounded-lg p-4 shadow-md flex items-center">
+                  <motion.div
+                    className="bg-white rounded-lg p-4 shadow-md flex items-center"
+                    whileInView={{ opacity: 1 }}
+                     whileHover={{ scale: 1.01,transformBox: "fill-box", transformOrigin: "center", boxShadow: "0 0 0 4px rgba(0, 255, 0, 0.7)" }}
+                    transition={{ duration: 0.8 }}
+                  >
                     <Users className="w-6 h-6 mr-3 text-green-600" />
                     <div>
                       <h4 className="font-semibold text-sm text-gray-500">
@@ -178,8 +214,41 @@ export default function CoffeeFarms() {
                       </h4>
                       <p>{farm.employees}</p>
                     </div>
-                  </div>
-                  <div className="bg-white rounded-lg p-4 shadow-md flex items-center">
+                  </motion.div>
+                  <motion.div
+                    className="bg-white rounded-lg p-4 shadow-md flex items-center"
+                    whileInView={{ opacity: 1 }}
+                     whileHover={{ scale: 1.01,transformBox: "fill-box", transformOrigin: "center", rotate: [0, 0, -5, 0] }}
+                    transition={{ duration: 0.8 }}
+                  >
+                    <Users className="w-6 h-6 mr-3 text-green-600" />
+                    <div>
+                      <h4 className="font-semibold text-sm text-gray-500">
+                        Altitude
+                      </h4>
+                      <p>{farm.altitude}</p>
+                    </div>
+                  </motion.div>
+                  <motion.div
+                    className="bg-white rounded-lg p-4 shadow-md flex items-center"
+                    whileInView={{ opacity: 1 }}
+                     whileHover={{ scale: 1.01,transformBox: "fill-box", transformOrigin: "center", rotate: [0, 0, -5, 0] }}
+                    transition={{ duration: 0.8 }}
+                  >
+                    <Users className="w-6 h-6 mr-3 text-green-600" />
+                    <div>
+                      <h4 className="font-semibold text-sm text-gray-500">
+                        Farm Area
+                      </h4>
+                      <p>{farm.area}</p>
+                    </div>
+                  </motion.div>
+                  <motion.div
+                    className="bg-white rounded-lg p-4 shadow-md flex items-center"
+                    whileInView={{ opacity: 1 }}
+                    whileHover={{ scale: 1.01,transformBox: "fill-box", transformOrigin: "center", rotate: [0, 0, -5, 0] }} 
+                    transition={{ duration: 0.8,delay: 0.4 }}
+                  >
                     <Coffee className="w-6 h-6 mr-3 text-green-600" />
                     <div>
                       <h4 className="font-semibold text-sm text-gray-500">
@@ -187,37 +256,10 @@ export default function CoffeeFarms() {
                       </h4>
                       <p>{farm.coffeeTypes.join(", ")}</p>
                     </div>
-                  </div>
-                  <div className="bg-white rounded-lg p-4 shadow-md flex items-center">
-                    <TreeDeciduous className="w-6 h-6 mr-3 text-green-600" />
-                    <div>
-                      <h4 className="font-semibold text-sm text-gray-500">
-                        Altitude
-                      </h4>
-                      <p>{farm.altitude}</p>
-                    </div>
-                  </div>
-                  <div className="bg-white rounded-lg p-4 shadow-md flex items-center">
-                    <Ruler className="w-6 h-6 mr-3 text-green-600" />
-                    <div>
-                      <h4 className="font-semibold text-sm text-gray-500">
-                        Area
-                      </h4>
-                      <p>{farm.area}</p>
-                    </div>
-                  </div>
-                  <div className="bg-white rounded-lg p-4 shadow-md flex items-center">
-                    <Scale className="w-6 h-6 mr-3 text-green-600" />
-                    <div>
-                      <h4 className="font-semibold text-sm text-gray-500">
-                        Annual Production
-                      </h4>
-                      <p>{farm.annualProduction}</p>
-                    </div>
-                  </div>
+                  </motion.div>
                 </div>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
           ))}
         </div>
       </div>

@@ -14,8 +14,8 @@ const TestimonialCard: React.FC<TestimonialProps> = ({ image, name, text, locati
     <Image
       src={image}
       alt={name}
-      width={64} // equivalent to 16x4 (w-16 in Tailwind CSS)
-      height={64} // equivalent to 16x4 (h-16 in Tailwind CSS)
+      width={64} 
+      height={64} 
       className="rounded-full mb-4"
     />
     <div className="flex mb-2">
