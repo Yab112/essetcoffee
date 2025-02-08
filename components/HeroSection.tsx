@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link'; 
 import { motion } from 'framer-motion';
-import Earth from '@/components/ui/globe';
+// import Earth from '@/components/ui/globe';
 
 export default function Home() {
   const sentence = {

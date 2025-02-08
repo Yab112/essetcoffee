@@ -1,17 +1,8 @@
 "use client";
-import Image from "next/image";
-import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import CoffeeCard from "@/components/CoffeeCard";
 import { Coffee, Flower } from "lucide-react";
 
-interface CoffeeProduct {
-  id: number;
-  name: string;
-  roast: "roasted" | "unroasted";
-  image: string;
-  description: string;
-}
 
 const coffeeTypes = [
   {

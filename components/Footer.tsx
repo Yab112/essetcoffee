@@ -1,5 +1,7 @@
+"use client";
 import Link from "next/link";
 import { Facebook, Twitter, Instagram, Linkedin, Youtube } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function SiteFooter() {
   return (
@@ -100,10 +102,14 @@ export default function SiteFooter() {
       </div>
 
       {/* Positioned Coffee Plant Image */}
-      <img
+      <motion.img
         src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734436308/Pngtree_coffee_plant_and_branches_17778787_xuayxw.png"
         alt="coffee tree"
         className="absolute right-0 bottom-0 h-[400px] w-auto md:h-[700px] opacity-70 pointer-events-none"
+        initial={{ opacity: 0}}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6 }}
+        whileHover={{ scale: 1.05 }}
       />
 
       {/* Copyright */}

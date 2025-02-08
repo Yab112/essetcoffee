@@ -4,8 +4,6 @@ import { useState, useEffect, useRef } from "react";
 import {
   Play,
   Pause,
-  Maximize,
-  Minimize,
   Volume2,
   VolumeX,
 } from "lucide-react";
