@@ -94,20 +94,20 @@ export default function Footer() {
           </div>
         </div>
       </div>
-      <div className="hidden md:flex absolute -bottom-12 right-0 w-full h-24 justify-end items-end mr-12">
-        <Image
-          src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734436308/Pngtree_coffee_plant_and_branches_17778787_xuayxw.png"
-          alt="Decorative coffee plant"
-          width={800}
-          height={300}
-          className="object-contain md:w-1/2 md:h-auto"
-        />
-      </div>
       <div className="hidden md:flex absolute -bottom-12 -right-32 w-full h-24 justify-end items-end mr-12">
         <Image
           src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734436308/Pngtree_coffee_plant_and_branches_17778787_xuayxw.png"
           alt="Decorative coffee plant"
           width={600}
+          height={300}
+          className="object-contain md:w-1/2 md:h-auto"
+        />
+      </div>
+      <div className="hidden md:flex absolute -bottom-12 -right-48 w-full h-24 justify-end items-end mr-12">
+        <Image
+          src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734436308/Pngtree_coffee_plant_and_branches_17778787_xuayxw.png"
+          alt="Decorative coffee plant"
+          width={500}
           height={300}
           className="object-contain md:w-1/3 md:h-auto"
         />
