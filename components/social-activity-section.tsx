@@ -136,7 +136,7 @@ export default function SocialImpact() {
 
   return (
     <div className="mx-auto p-6 space-y-8 relative">
-      <h1 className="text-4xl sm:text-9xl font-bold text-center text-green-600 mb-12">
+      <h1 className="text-4xl sm:text-6xl font-bold text-center text-green-600 mb-12">
         {["Our", "Social", "Impact"].map((word, index) => (
           <motion.span
             key={index}

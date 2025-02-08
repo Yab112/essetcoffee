@@ -178,7 +178,7 @@ export default function CompanyInfo() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5 }}
                   whileHover={{ scale: 1.05, rotate: 1 }}
-                  className="min-w-[250px] sm:min-w-[300px] md:min-w-[350px] lg:min-w-[400px] h-auto flex items-center"
+                  className="min-w-[250px] sm:min-w-[300px] md:min-w-[300px] lg:min-w-[300px] h-auto flex items-center"
                 >
                   <Card
                     className="cursor-pointer transition-shadow w-full"
@@ -223,7 +223,7 @@ export default function CompanyInfo() {
           >
             <div
               ref={videoContainerRef}
-              className="relative rounded-lg overflow-hidden w-full h-64 sm:h-96 md:h-[40rem] lg:h-[50rem]"
+              className="relative rounded-lg overflow-hidden w-full h-64 sm:h-96 md:h-[30rem] lg:h-[40rem]"
             >
               {currentVideo.isYouTube ? (
                 <iframe

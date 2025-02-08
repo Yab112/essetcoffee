@@ -41,7 +41,7 @@ export default function Component() {
           className="text-center mb-12"
         >
             <motion.h2
-            className="text-3xl sm:text-8xl font-extrabold text-[#fff]"
+            className="text-3xl sm:text-7xl font-extrabold text-[#fff]"
             initial={{ opacity: 0, scale: 0.5 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6 }}
