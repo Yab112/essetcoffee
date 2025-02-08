@@ -36,7 +36,7 @@ export default function Home() {
         <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between h-full">
           <div className="max-w-4xl">
             <motion.h1
-              className="text-2xl font-extrabold tracking-tight text-green sm:text-white sm:mt-12 sm:text-7xl lg:text-9xl border-r-4 border-green-700 pr-4 mt-32"
+              className="text-2xl font-extrabold tracking-tight text-green sm:text-white sm:mt-12 sm:text-7xl lg:text-8xl border-r-4 border-green-700 pr-4 mt-32"
               style={{
                 WebkitTextStroke: "4px green",
                 backgroundColor: "white",
