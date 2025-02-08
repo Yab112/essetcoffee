@@ -40,9 +40,14 @@ export default function Component() {
           transition={{ duration: 0.4 }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl font-extrabold text-[#fff] sm:text-4xl">
+            <motion.h2
+            className="text-3xl sm:text-8xl font-extrabold text-[#fff]"
+            initial={{ opacity: 0, scale: 0.5 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6 }}
+            >
             Our Core Values
-          </h2>
+            </motion.h2>
         </motion.div>
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {coreValues.map((value, index) => {

@@ -32,7 +32,7 @@ export default function CoffeeCard({ coffee, className }: CoffeeCardProps) {
 
   return (
     <Card
-      className={`max-w-md overflow-hidden group transition-all duration-300 
+      className={` overflow-hidden group transition-all duration-300 
         hover:shadow-[0_0_15px_rgba(34,197,94,0.3)] relative ${className}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}

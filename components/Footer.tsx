@@ -1,123 +1,116 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { Facebook, Twitter, Instagram, Linkedin, Youtube } from "lucide-react";
 import { motion } from "framer-motion";
 
-export default function SiteFooter() {
+export default function Footer() {
   return (
-    <footer className="relative w-full bg-[rgb(38,152,97)] text-white overflow-hidden ">
-      <div className="container mx-auto px-4 py-12 relative z-10">
-        <div className="grid gap-12 md:grid-cols-2">
-          {/* Left Section */}
-          <div className="space-y-8">
-            <div>
-              <h2 className="text-3xl font-bold">
-                Don&apos;t leave just yet,<br />explore these resources!
-              </h2>
-            </div>
-
-            <div className="grid gap-8 sm:grid-cols-2">
-              <div className="space-y-4">
-                <h3 className="text-xl font-semibold">EssetCoffee</h3>
-                <ul className="space-y-2">
-                  {[["Home","/#"],["About","/about"], ["Contact us","/contact"], ["products",'/product']].map(
-                    (item) => (
-                      <li key={item[0]}>
-                        <Link href={item[1]} className="hover:underline">
-                          {item[0]}
-                        </Link>
-                      </li>
-                    )
-                  )}
-                </ul>
-              </div>
-
-              <div className="space-y-4">
-                <h3 className="text-xl font-semibold">Product</h3>
-                <ul className="space-y-2">
-                  {[
-                    "Features",
-                    "Pricing",
-                    "Case studies",
-                    "Reviews",
-                    "Updates",
-                  ].map((item) => (
-                    <li key={item}>
-                      <Link href="#" className="hover:underline">
-                        {item}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+    <footer className="relative bg-[#0B7A2D] text-white px-4 py-8 overflow-hidden">
+      <div className="container mx-auto px-6 lg:px-8">
+        <div className="max-w-8xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl"
+          >
+            {/* Logo Section */}
+            <div className="flex flex-col items-center md:items-start">
+              <Link href="/" className="text-lg">
+                <Image
+                  src="/logo.svg"
+                  alt="Coffee beans"
+                  width={140}
+                  height={140}
+                  style={{
+                    filter:
+                      "brightness(100) saturate(100%) invert(26%) sepia(77%) saturate(182%) hue-rotate(83deg) brightness(91%) contrast(86%)",
+                  }}
+                />
+              </Link>
+              <div className="flex gap-4 mt-4">
+                {[Facebook, Twitter, Instagram, Linkedin, Youtube].map(
+                  (Icon, i) => (
+                    <Link key={i} href="#" className="hover:opacity-80">
+                      <Icon className="w-5 h-5" />
+                    </Link>
+                  )
+                )}
               </div>
             </div>
-          </div>
-
-          {/* Right Section */}
-          <div className="space-y-8 backdrop-blur-sm h-40 rounded-lg p-4 mb-12 sm:mb-2">
-            <div className="space-y-4">
-              <h2 className="text-3xl font-bold">Support</h2>
-              <p>
-                Have questions?{" "}
-                <Link href="#" className="underline">
-                  Get in touch
-                </Link>{" "}
-                or check out our{" "}
-                <Link href="#" className="underline">
-                  Help Center
-                </Link>
-                .
-              </p>
-              <p className="space-y-2">
-                You can also text our management team at{" "}
-                <Link href="tel:+251 946 888 888" className="underline">
-                  (61) 756-4686
-                </Link>{" "}
-                or email us at{" "}
-                <Link href="mailto:esetecoffee@gmail.com" className="underline">
-                  contact@aditama.com
-                </Link>
-              </p>
+            {/* Quick Links Section */}
+            <div className="text-center md:text-left">
+              <h2 className="text-2xl font-semibold mb-4">Quick Links</h2>
+              <nav className="flex flex-col gap-2">
+                {["Home", "About", "Contact", "Products"].map((link) => (
+                  <Link
+                    key={link}
+                    href={`/${link.toLowerCase()}`}
+                    className="hover:underline"
+                  >
+                    {link}
+                  </Link>
+                ))}
+              </nav>
             </div>
-
-            <div className="flex gap-4">
-              <Link href="https://facebook.com/esetcoffeeroasting" className="hover:opacity-80">
-                <Facebook className="h-6 w-6" />
-              </Link>
-              <Link href="https://www.instagram.com/esetcoffee" className="hover:opacity-80">
-                <Twitter className="h-6 w-6" />
-              </Link>
-              <Link href="#" className="hover:opacity-80">
-                <Instagram className="h-6 w-6" />
-              </Link>
-              <Link href="#" className="hover:opacity-80">
-                <Linkedin className="h-6 w-6" />
-              </Link>
-              <Link href="#" className="hover:opacity-80">
-                <Youtube className="h-6 w-6" />
-              </Link>  
+            {/* Support Section */}
+            <div className="text-center md:text-left">
+              <h2 className="text-2xl font-semibold mb-4">Support</h2>
+              <div className="space-y-2">
+                <p>
+                  Have questions?{" "}
+                  <Link href="/contact" className="underline">
+                    Get in touch
+                  </Link>{" "}
+                  or visit our{" "}
+                  <Link href="/help" className="underline">
+                    Help Center
+                  </Link>
+                </p>
+                <p>
+                  Call us:{" "}
+                  <a href="tel:(61) 756-4686" className="hover:underline">
+                    (61) 756-4686
+                  </a>
+                </p>
+                <p>
+                  Email:{" "}
+                  <a
+                    href="mailto:contact@aditama.com"
+                    className="hover:underline"
+                  >
+                    contact@aditama.com
+                  </a>
+                </p>
+              </div>
+              
             </div>
+            
+          </motion.div>
+          {/* Copyright */}
+          <div className="text-center mt-8">
+            <p>© 2024 — all rights reserved</p>
           </div>
         </div>
       </div>
-
-      {/* Positioned Coffee Plant Image */}
-      <motion.img
-        src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734436308/Pngtree_coffee_plant_and_branches_17778787_xuayxw.png"
-        alt="coffee tree"
-        className="absolute right-0 bottom-0 h-[400px] w-auto md:h-[700px] opacity-70 pointer-events-none"
-        initial={{ opacity: 0}}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6 }}
-        whileHover={{ scale: 1.05 }}
-      />
-
-      {/* Copyright */}
-      <div className="container mx-auto px-4 py-4 text-center text-sm relative z-10">
-        © 2024 — all right{" "}
-        <Link href="#" className="hover:underline">
-          reserved
-        </Link>
+      <div className="hidden md:flex absolute -bottom-12 right-0 w-full h-24 justify-end items-end mr-12">
+        <Image
+          src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734436308/Pngtree_coffee_plant_and_branches_17778787_xuayxw.png"
+          alt="Decorative coffee plant"
+          width={800}
+          height={300}
+          className="object-contain md:w-1/2 md:h-auto"
+        />
+      </div>
+      <div className="hidden md:flex absolute -bottom-12 -right-32 w-full h-24 justify-end items-end mr-12">
+        <Image
+          src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734436308/Pngtree_coffee_plant_and_branches_17778787_xuayxw.png"
+          alt="Decorative coffee plant"
+          width={600}
+          height={300}
+          className="object-contain md:w-1/3 md:h-auto"
+        />
       </div>
     </footer>
   );

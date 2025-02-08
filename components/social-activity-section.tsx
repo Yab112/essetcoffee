@@ -1,22 +1,29 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import Image from "next/image"
-import { Dialog, DialogContent } from "@/components/ui/dialog"
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { cn } from "@/lib/utils"
+import * as React from "react";
+import Image from "next/image";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
 
 interface ImageData {
-  src: string
-  alt: string
+  src: string;
+  alt: string;
 }
 
 interface SectionData {
-  title: string
-  description: string
-  images: ImageData[]
-  className?: string
+  title: string;
+  description: string;
+  images: ImageData[];
+  className?: string;
 }
 
 const sections: SectionData[] = [
@@ -120,46 +127,68 @@ const sections: SectionData[] = [
     ],
     className: "md:col-span-1",
   },
-]
+];
 
 export default function SocialImpact() {
-  const [selectedImage, setSelectedImage] = React.useState<ImageData | null>(null)
+  const [selectedImage, setSelectedImage] = React.useState<ImageData | null>(
+    null
+  );
 
   return (
-    <div className="mx-auto p-6 space-y-8">
-      <h1 className="text-4xl font-bold text-center text-green-600 mb-12">Our Social Impact</h1>
+    <div className="mx-auto p-6 space-y-8 relative">
+      <h1 className="text-4xl sm:text-9xl font-bold text-center text-green-600 mb-12">
+        {["Our", "Social", "Impact"].map((word, index) => (
+          <motion.span
+            key={index}
+            className={cn(
+              "inline-block mx-2",
+              word === "Social" &&
+                "text-white bg-green-800 scale-105 p-4 rounded-lg"
+            )}
+            initial={{ opacity: 0, y: 50 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: index * 0.3 }}
+          >
+            {word}
+          </motion.span>
+        ))}
+      </h1>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {sections.map((section, index) => (
-          <Card key={index} className={cn("overflow-hidden", section.className)}>
+          <Card
+            key={index}
+            className={cn("overflow-hidden", section.className)}
+          >
             <CardHeader>
-              <CardTitle className="text-center text-2xl font-bold text-green-900">{section.title}</CardTitle>
+              <CardTitle className="text-center text-2xl font-bold text-green-900">
+                {section.title}
+              </CardTitle>
               <CardDescription>{section.description}</CardDescription>
             </CardHeader>
             <CardContent>
-
               <ScrollArea className="w-full whitespace-nowrap rounded-md border border-green-600">
                 <div className="flex w-max space-x-4 p-4">
                   {section.images.map((image, imageIndex) => (
                     <div
                       key={imageIndex}
                       className={cn(
-                      "relative aspect-square w-[200px] flex-none cursor-pointer overflow-hidden rounded-lg",
-                      section.title === "Supporting Women Coffee Farmers" ? "h-[400px] w-[300] rounded-lg m-8" : "h-[200px]"
+                        "relative aspect-square w-[200px] flex-none cursor-pointer overflow-hidden rounded-lg",
+                        section.title === "Supporting Women Coffee Farmers"
+                          ? "h-[400px] w-[300] rounded-lg m-8"
+                          : "h-[200px]"
                       )}
                       onClick={() => setSelectedImage(image)}
                     >
                       <Image
-                      src={image.src || "/placeholder.svg"}
-                      alt={image.alt}
-                      fill
-                      className="object-cover transition-transform hover:scale-105"
+                        src={image.src || "/placeholder.svg"}
+                        alt={image.alt}
+                        fill
+                        className="object-cover transition-transform hover:scale-105"
                       />
                     </div>
                   ))}
-                  {
-                    section.title === "Supporting Women Coffee Farmers"
-                  }
+                  {section.title === "Supporting Women Coffee Farmers"}
                 </div>
                 <ScrollBar orientation="horizontal" />
               </ScrollArea>
@@ -168,7 +197,10 @@ export default function SocialImpact() {
         ))}
       </div>
 
-      <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>
+      <Dialog
+        open={!!selectedImage}
+        onOpenChange={() => setSelectedImage(null)}
+      >
         <DialogContent className="max-w-3xl">
           {selectedImage && (
             <div className="relative aspect-square w-full">
@@ -183,5 +215,5 @@ export default function SocialImpact() {
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }

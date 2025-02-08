@@ -24,7 +24,7 @@ export default function Header() {
       <div className="flex items-center">
       <Link
           href="/"
-          className="text-gray-900 hover:text-green-700 relative group text-lg"
+          className="text-gray-900 hover:text-green-700 relative group text-lg ml-2 sm:ml-4"
         >
         <Image
           src="/logo.svg"
@@ -73,18 +73,18 @@ export default function Header() {
       </nav>
 
       {/* Mobile Navigation */}
-      <Sheet open={isOpen} onOpenChange={setIsOpen}>
+      <Sheet open={isOpen} onOpenChange={setIsOpen} >
         <SheetTrigger asChild>
-          <Button variant="outline" size="icon" className="md:hidden">
-        <Menu className="h-6 w-6" />
+          <Button variant="outline" size="icon" className="md:hidden mr-2 bg-green-400">
+        <Menu className="h-6 w-6 text-green-700 " />
         <span className="sr-only">Toggle menu</span>
           </Button>
         </SheetTrigger>
-        <SheetContent side="right" className="backdrop-blur-lg py-6">
+        <SheetContent side="right" className="bg-gradient-to-t from-green-400 to-green-500 py-6">
           <nav className="flex flex-col space-y-4 text-center">
         <Link
           href="/"
-          className="text-gray-700 hover:text-green-700 text-lg"
+          className="text-gray-700 hover:text-green-700 text-lg border-b-2 border-green-700"
           onClick={handleNavigation}
         >
           Home

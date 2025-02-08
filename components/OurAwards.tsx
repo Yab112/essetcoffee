@@ -41,7 +41,7 @@ export default function Awards() {
   return (
     <section className="py-24 bg-green-50/30">
       <div className="container mx-auto px-6 lg:px-8">
-        <h2 className="text-4xl font-bold text-center mb-12">Activities</h2>
+        <h2 className="text-4xl sm:text-7xl font-bold text-center mb-12 text-green-950 p-4 rounded-md  bg-green-300">Activities</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
           {awards.map((award) => (
             <motion.div

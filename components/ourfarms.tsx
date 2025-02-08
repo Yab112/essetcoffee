@@ -80,7 +80,7 @@ export default function CoffeeFarms() {
           transition={{ duration: 0.8 }}
         >
           <FaTractor className="text-5xl md:text-9xl text-green-600 animate-bounce transform hover:scale-110 mb-4 md:mb-0" />
-          <h2 className="text-2xl md:text-4xl font-bold border-b-4 border-green-600">
+          <h2 className="text-4xl md:text-4xl font-bold border-b-4 border-green-600 text-green-500">
             Our Coffee Farm
           </h2>
         </motion.div>
