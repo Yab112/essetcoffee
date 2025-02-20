@@ -59,7 +59,7 @@ export const metadata = {
     images: "/esset_coffee.png",
   },
   icons: {
-    icon: "/favicon.ico",
+    icon: "/new-logo.png",
     shortcut: "/favicon-16x16.png",
     apple: "/apple-touch-icon.png",
   },

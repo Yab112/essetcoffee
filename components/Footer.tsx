@@ -19,7 +19,7 @@ export default function Footer() {
             <div className="flex flex-col items-center md:items-start">
               <Link href="/" className="text-lg">
                 <Image
-                  src="/logo.svg"
+                  src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1740035593/new-logo_itc70z.png"
                   alt="Coffee beans"
                   width={140}
                   height={140}

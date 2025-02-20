@@ -105,7 +105,7 @@ const sections: SectionData[] = [
         alt: "Community health gathering",
       },
       {
-        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375987/community_3_r4cvm5.webp",
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363396/0B3A9964_qxvxx5.jpg",
         alt: "Community health gathering",
       },
     ],
@@ -121,8 +121,16 @@ const sections: SectionData[] = [
         alt: "Environmental conservation project",
       },
       {
-        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365041/farm_5_juyakn.jpg",
+        src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734525029/book_covers/1734525029878-farm_7.jpg",
         alt: "Environmental conservation project",
+      },
+      {
+        src:"https://res.cloudinary.com/dqho0rsp3/image/upload/v1734374527/farm_4_qap5bn.jpg",
+        alt:"enviromental conservation project"
+      },
+      {
+        src:"https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363402/0B3A9056_t66wzh.jpg",
+        alt:"enviromental conservation project"
       },
     ],
     className: "md:col-span-1",
