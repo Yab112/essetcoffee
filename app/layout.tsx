@@ -45,7 +45,7 @@ export const metadata = {
     siteName: siteConfig.name,
     images: [
       {
-        url: `${siteConfig.url}/default-og-image.png`, // Default OG image
+        url: `${siteConfig.url}/esset_coffee.png`, 
         width: 1200,
         height: 630,
         alt: "Esset Coffee Exporter Preview",
