@@ -4,6 +4,7 @@ import Header from "@/components/header";
 import { Toaster } from "react-hot-toast";
 import { siteConfig } from "@/config/site";
 import Script from "next/script";
+import { Metadata } from "next";
 
 // Viewport settings (now separate)
 export const viewport = {
@@ -13,13 +14,15 @@ export const viewport = {
   ],
 };
 
+
 // Metadata settings (without themeColor)
-export const metadata = {
+export const metadata:Metadata = {
   title: {
     default: siteConfig.name,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  metadataBase: new URL(siteConfig.url), 
   keywords: [
     "EssetCoffee",
     "Ethiopian coffee exporter",
@@ -36,6 +39,16 @@ export const metadata = {
   ],
   authors: [{ name: "Yabibal Eshetie", url: siteConfig.url }],
   creator: "Yabibal Eshetie",
+
+  twitter :{
+    card: 'summary_large_image',
+    site:'esetcoffee.com',
+    creator:'@YabibalE',
+    description: "Explore the finest Ethiopian coffee with EssetCoffee. We bring the rich, authentic flavors of Ethiopia's coffee beans straight to your cup",
+    images: [new URL('/mvcoffee.jpg', siteConfig.url).href]
+
+  },
+
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -45,7 +58,7 @@ export const metadata = {
     siteName: siteConfig.name,
     images: [
       {
-        url: `${siteConfig.url}/esset_coffee.png`, 
+        url: new URL('/mvcoffee.jpg', siteConfig.url).href,
         width: 1200,
         height: 630,
         alt: "Esset Coffee Exporter Preview",

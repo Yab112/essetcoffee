@@ -8,8 +8,8 @@ const CalendlyWidget = () => {
   }, []);
 
   return (
-    <div className="min-h-screen w-full bg-green-50 py-8 px-2 sm:px-6 lg:px-8 ">
-        <div className="h-[600px] w-full p-4 sm:h-[700px] sm:p-6 md:p-8">
+    <div className="min-h-screen w-screen bg-green-50 py-8 px-2 sm:px-6 lg:px-8 ">
+        <div className="h-[600px] w-full p-4 sm:h-[700px] sm:p-6 md:p-8 my-12 sm:my-2">
           <InlineWidget
             url={process.env.NEXT_PUBLIC_CALENDLY_URL}
             styles={{

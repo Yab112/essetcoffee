@@ -96,6 +96,7 @@ export default function Header() {
               { href: "/about", label: "About" },
               { href: "/product", label: "Product" },
               { href: "/contact", label: "Contact" },
+              {href:"/arrangemeeting",label:"arangemeeting"}
             ].map(({ href, label }) => (
               <Link
                 key={href}
@@ -107,13 +108,6 @@ export default function Header() {
                 <span className="absolute left-1/2 bottom-0 h-[3px] w-0 bg-yellow-400 transition-all duration-300 ease-in-out transform -translate-x-1/2 group-hover:w-full rounded-full"></span>
               </Link>
             ))}
-
-            <Link
-              href="/arrangemeeting"
-              className="bg-blue-600 text-white font-semibold px-5 py-3 rounded-lg shadow-md transition-transform hover:bg-blue-700 hover:scale-105"
-            >
-              Schedule Meeting
-            </Link>
           </nav>
         </SheetContent>
       </Sheet>
