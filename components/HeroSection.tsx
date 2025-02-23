@@ -35,26 +35,33 @@ export default function Home() {
         </div>
         <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between h-full">
           <div className="max-w-4xl">
-            <motion.h1
-              className="text-2xl font-extrabold tracking-tight text-green sm:text-white sm:mt-12 sm:text-7xl lg:text-8xl border-r-4 border-green-700 pr-4 mt-32"
-              style={{
-                WebkitTextStroke: "4px green",
-                backgroundColor: "white",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}
-              variants={sentence}
-              initial="hidden"
-              animate="visible"
-            >
-              {"Exporting Excellence in Every Bean"
-                .split("")
-                .map((char, index) => (
-                  <motion.span key={index} variants={letter}>
-                    {char}
-                  </motion.span>
-                ))}
-            </motion.h1>
+          <motion.h1
+  className="text-4xl font-extrabold tracking-tight text-green sm:text-8xl sm:mt-12 lg:text-8xl border-r-4 border-green-700 pr-4 mt-32"
+  style={{
+    WebkitTextStroke: "4px green", // Keep the green stroke on larger screens
+    backgroundColor: "white",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+  }}
+  variants={sentence}
+  initial="hidden"
+  animate="visible"
+>
+  {"Exporting Excellence in Every Bean"
+    .split("")
+    .map((char, index) => (
+      <motion.span
+        key={index}
+        variants={letter}
+        style={{
+          WebkitTextStroke: "none", // Disable stroke on small screens
+        }}
+      >
+        {char}
+      </motion.span>
+    ))}
+</motion.h1>
+
             <p className="mt-6 text-xl text-gray-200 backdrop-blur-lg rounded-lg">
               From sun-kissed plantations to your cup, we bring the world`&apos;`s finest
               coffee to global markets, ensuring quality and sustainability in

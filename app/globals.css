@@ -78,6 +78,28 @@ body {
   }
 }
 
+@layer utilities {
+  /* Custom scrollbar */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 2px; /* Adjust the width */
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: #fff; /* Light gray background */
+    border-radius: 10px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #10b981; /* Green scrollbar */
+    border-radius: 10px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #059669; /* Darker green on hover */
+  }
+}
+
+
 
 
 
