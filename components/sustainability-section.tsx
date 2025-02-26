@@ -30,14 +30,9 @@ const SustainabilitySection = () => {
     <section className="py-4 sm:py-36 bg-green-10 h-auto lg:mb-0 mb-40 items-center">
       <div className="container mx-auto px-4">
         <motion.h2
-          className="text-3xl sm:text-5xl md:text-6xl lg:text-6xl xl:text-6xl font-bold text-center mb-12 text-white"
+          className="text-3xl sm:text-5xl md:text-6xl lg:text-6xl xl:text-6xl font-bold text-center mb-12"
           style={{
-            backgroundImage:
-              "url('https://res.cloudinary.com/dqho0rsp3/image/upload/v1734354081/coffee_h24lye.jpg?height=1080&width=1920')",
-            WebkitTextStroke: "4px green",
-            backgroundColor: "white",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
+            color: "green", // Green text on small screens
           }}
           initial="hidden"
           animate="visible"
@@ -47,24 +42,50 @@ const SustainabilitySection = () => {
             visible: {
               opacity: 1,
               transition: {
-          staggerChildren: 0.1,
-          delayChildren: 0.1,
-          staggerDirection: -1,
+                staggerChildren: 0.1,
+                delayChildren: 0.1,
+                staggerDirection: -1,
               },
             },
           }}
         >
-          {Array.from("Sustainability & Ethical Practices").map((char, index) => (
-            <motion.span
-              key={index}
-              variants={{
-          hidden: { opacity: 0, y: 50 },
-          visible: { opacity: 1, y: 0 },
-              }}
-            >
-              {char}
-            </motion.span>
-          ))}
+          <span className="hidden sm:inline"
+                style={{
+                  WebkitTextStroke: "4px green",
+                  WebkitBackgroundClip: "text",
+                  backgroundColor: "white",
+                  WebkitTextFillColor: "transparent",
+                }}
+              >
+            {Array.from("Sustainability & Ethical Practices").map(
+              (char, index) => (
+                <motion.span
+                  key={index}
+                  variants={{
+                    hidden: { opacity: 0, y: 50 },
+                    visible: { opacity: 1, y: 0 },
+                  }}
+                >
+                  {char}
+                </motion.span>
+              )
+            )}
+          </span>
+          <span className="sm:hidden">
+          {Array.from("Sustainability & Ethical Practices").map(
+              (char, index) => (
+                <motion.span
+                  key={index}
+                  variants={{
+                    hidden: { opacity: 0, y: 50 },
+                    visible: { opacity: 1, y: 0 },
+                  }}
+                >
+                  {char}
+                </motion.span>
+              )
+            )}
+              </span>
         </motion.h2>
 
         <div className="grid md:grid-cols-2 gap-8 justify-center items-start">

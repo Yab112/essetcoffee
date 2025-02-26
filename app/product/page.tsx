@@ -160,7 +160,22 @@ export default function Component() {
   return (
     <div className="w-auto mx-auto  py-32">
       <section className="mb-12">
-        <h2 className="border border-green-400 text-3xl  sm:text-8xl lg:text-8xl xl:text:9xl mb-6 text-center bg-green-500 p-12 font-bold text-white" style={{backgroundImage: "url('https://res.cloudinary.com/dqho0rsp3/image/upload/v1734354081/coffee_h24lye.jpg?height=1080&width=1920')", WebkitTextStroke: "4px green", backgroundColor: "white", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent"}}>
+        <h2
+          className="border border-green-400 text-3xl hidden sm:block  sm:text-8xl lg:text-8xl xl:text:9xl mb-6 text-center bg-green-500 p-12 font-bold text-white"
+          style={{
+            backgroundImage:
+              "url('https://res.cloudinary.com/dqho0rsp3/image/upload/v1734354081/coffee_h24lye.jpg?height=1080&width=1920')",
+            WebkitTextStroke: "4px green",
+            backgroundColor: "white",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+          }}
+        >
+          Products We Export
+        </h2>
+        <h2
+          className="border border-green-400 text-3xl sm:hidden   sm:text-8xl lg:text-8xl xl:text:9xl mb-6 text-center bg-green-500 p-12 font-bold text-white"
+        >
           Products We Export
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-2 px-12 lg:px-24">

@@ -4,21 +4,6 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 
 export default function Home() {
-  const sentence = {
-    hidden: { opacity: 1 },
-    visible: {
-      opacity: 1,
-      transition: {
-        delay: 0.5,
-        staggerChildren: 0.08,
-      },
-    },
-  };
-
-  const letter = {
-    hidden: { opacity: 0, y: 50 },
-    visible: { opacity: 1, y: 0 },
-  };
 
   return (
     <main>
@@ -35,37 +20,32 @@ export default function Home() {
         </div>
         <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between h-full">
           <div className="max-w-4xl">
-          <motion.h1
-  className="text-4xl font-extrabold tracking-tight text-green sm:text-8xl sm:mt-12 lg:text-8xl border-r-4 border-green-700 pr-4 mt-32"
-  style={{
-    WebkitTextStroke: "4px green", // Keep the green stroke on larger screens
-    backgroundColor: "white",
-    WebkitBackgroundClip: "text",
-    WebkitTextFillColor: "transparent",
-  }}
-  variants={sentence}
-  initial="hidden"
-  animate="visible"
->
-  {"Exporting Excellence in Every Bean"
-    .split("")
-    .map((char, index) => (
-      <motion.span
-        key={index}
-        variants={letter}
-        style={{
-          WebkitTextStroke: "none", // Disable stroke on small screens
-        }}
-      >
-        {char}
-      </motion.span>
-    ))}
-</motion.h1>
+            <motion.h1
+              className="text-4xl font-extrabold tracking-tight sm:text-8xl sm:mt-12 lg:text-8xl border-r-4 border-green-700 pr-4 mt-32"
+              style={{
+                color: "green", 
+                WebkitTextStroke: "none", 
+              }}
+            >
+                <span className="hidden sm:inline"
+                  style={{
+                    WebkitTextStroke: "4px green",
+                    WebkitBackgroundClip: "text",
+                    backgroundColor: "white",
+                    WebkitTextFillColor: "transparent",
+                  }}
+                >
+                Exporting Excellence in Every Bean
+              </span>
+              <span className="sm:hidden">
+                Exporting Excellence in Every Bean
+              </span>
+            </motion.h1>
 
             <p className="mt-6 text-xl text-gray-200 backdrop-blur-lg rounded-lg">
-              From sun-kissed plantations to your cup, we bring the world`&apos;`s finest
-              coffee to global markets, ensuring quality and sustainability in
-              every step.
+              From sun-kissed plantations to your cup, we bring the world`&apos;`s
+              finest coffee to global markets, ensuring quality and
+              sustainability in every step.
             </p>
 
             <div className="mt-10 flex flex-col sm:flex-row gap-4">
@@ -80,8 +60,6 @@ export default function Home() {
               </Link>
             </div>
           </div>
-
-          {/* Packaging Image */}
         </div>
       </section>
     </main>
