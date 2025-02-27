@@ -20,14 +20,14 @@ export default function Header() {
       <div className="flex items-center">
         <Link
           href="/"
-          className="text-gray-900 hover:text-green-700 relative group text-lg ml-2 sm:ml-4"
+          className="text-white hover:text-green-700 relative group text-lg ml-2 sm:ml-4"
         >
           <Image
-            src="/logo.svg"
+            src="/esset_new_logo.png"
             alt="Coffee beans"
             layout="intrinsic"
-            width={40}
-            height={40}
+            width={50}
+            height={50}
             style={{
               filter:
                 "brightness(100) saturate(100%) invert(26%) sepia(77%) saturate(182%) hue-rotate(83deg) brightness(91%) contrast(86%)",
@@ -40,7 +40,7 @@ export default function Header() {
       <nav className="hidden md:flex space-x-8">
         <Link
           href="/"
-          className="text-gray-900 hover:text-green-700 relative group text-lg"
+          className="text-green-900 hover:text-green-700 relative group text-lg"
         >
           Home
           <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-green-700 group-hover:w-full transition-all duration-300"></span>
