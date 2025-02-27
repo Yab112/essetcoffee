@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { Facebook, Instagram, Youtube } from "lucide-react";
+import { Facebook, Instagram, Youtube, Linkedin, Github } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface SocialLink {
@@ -22,11 +22,6 @@ export default function Footer() {
       url: "https://www.instagram.com/esetcoffee?igsh=MWRyNHhvemlwOXR0eQ==",
       Icon: Instagram,
     },
-    // {
-    //   name: "LinkedIn",
-    //   url: "https://www.linkedin.com/in/yourprofile",
-    //   Icon: Linkedin,
-    // },
     {
       name: "YouTube",
       url: "https://youtube.com/@esetecoffee?feature=shared",
@@ -110,10 +105,6 @@ export default function Footer() {
                   <Link href="/contact" className="underline">
                     Get in touch
                   </Link>{" "}
-                  or visit our{" "}
-                  {/* <Link href="/help" className="underline">
-                    Help Center
-                  </Link> */}
                 </p>
                 <p>
                   Call us:{" "}
@@ -121,7 +112,6 @@ export default function Footer() {
                     +251 90 662 6262
                   </a>
                 </p>
-
                 <p>
                   Email:{" "}
                   <a
@@ -134,12 +124,54 @@ export default function Footer() {
               </div>
             </div>
           </motion.div>
+
+          {/* Developed By Section */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="text-center mt-12 bg-green-400 text-black py-4 rounded-lg shadow-md"
+          >
+            <p className="text-lg font-semibold">
+              Developed by{" "}
+              <Link
+                href="https://www.linkedin.com/in/yabibal-eshetie-262097333/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#0B7A2D] font-bold underline"
+              >
+                Yabibal Eshetie
+              </Link>
+            </p>
+            <div className="flex justify-center gap-4 mt-2">
+              <Link
+                href="https://github.com/Yab112"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:opacity-80"
+                aria-label="GitHub"
+              >
+                <Github className="text-[#0B7A2D]"/> 
+              </Link>
+              <Link
+                href="https://www.linkedin.com/in/yabibal-eshetie-262097333/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:opacity-80"
+                aria-label="LinkedIn"
+              >
+                <Linkedin className="w-6 h-6 text-[#0B7A2D]" />
+              </Link>
+            </div>
+          </motion.div>
+
           {/* Copyright */}
           <div className="text-center mt-8">
             <p>© 2024 — all rights reserved</p>
           </div>
         </div>
       </div>
+
       <div className="hidden md:flex absolute -bottom-12 -right-32 w-full h-24 justify-end items-end mr-12">
         <Image
           src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734436308/Pngtree_coffee_plant_and_branches_17778787_xuayxw.png"
