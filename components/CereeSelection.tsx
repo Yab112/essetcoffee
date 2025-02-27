@@ -26,19 +26,18 @@ const teamMembers: TeamMember[] = [
       "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363400/0B3A9561_qsrrx8.jpg",
     bgColor: "bg-green-500",
     socialMedia: {
-      instagram: "#",
-      linkedin: "#",
+      instagram: "https://www.tiktok.com/@__eset_coffe__?_t=ZM-8uGgRCuCf49&_r=1",
     },
   },
   {
-    name: "Abrham Shimeless",
+    name: "Tewodros Barega",
     position: "Export Manager",
     bio: "Calm, direct, and practical with vast international trade experience. Abrham brings expertise in total coffee supply chain management, from farm, processing, storage, logistics, and export, ensuring everything happens smoothly on the ground.",
     image:
       "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363400/0B3A9561_qsrrx8.jpg",
     bgColor: "bg-green-500",
     socialMedia: {
-      linkedin: "#",
+      linkedin: "",
     },
   },
   {
@@ -46,11 +45,10 @@ const teamMembers: TeamMember[] = [
     position: "Marketing and Events Manager",
     bio: "Social media savvy and always multitasking, Etsub is passionate about coffee's intricate flavors. Known for her barista skills, she enjoys brewing coffee samples with her favorite V60 and engaging with attendees at exhibitions.",
     image:
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363400/0B3A9561_qsrrx8.jpg",
+      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1740667563/1c563b5c-c5cc-4302-89d8-470ad28740e8.png",
     bgColor: "bg-green-800",
     socialMedia: {
-      instagram: "#",
-      linkedin: "#",
+      instagram: "https://www.instagram.com/dav_etsub?igsh=MXBtYnZzeXIyYTl0Ng==",
     },
   },
 ];
@@ -61,7 +59,7 @@ const TeamMemberCard: React.FC<{ member: TeamMember }> = ({ member }) => (
       <motion.img
         src={member.image}
         alt={member.name}
-        className="w-full h-full object-cover mix-blend-overlay"
+        className="w-full h-full object-cover "
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         whileHover={{ scale: 1.1 }}

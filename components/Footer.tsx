@@ -1,10 +1,39 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { Facebook, Twitter, Instagram, Linkedin, Youtube } from "lucide-react";
+import { Facebook, Instagram, Youtube } from "lucide-react";
 import { motion } from "framer-motion";
 
+interface SocialLink {
+  name: string;
+  url: string;
+  Icon: React.ElementType;
+}
+
 export default function Footer() {
+  const socialLinks: SocialLink[] = [
+    {
+      name: "Facebook",
+      url: "https://www.facebook.com/esetcoffeeroasting/",
+      Icon: Facebook,
+    },
+    {
+      name: "Instagram",
+      url: "https://www.instagram.com/esetcoffee?igsh=MWRyNHhvemlwOXR0eQ==",
+      Icon: Instagram,
+    },
+    // {
+    //   name: "LinkedIn",
+    //   url: "https://www.linkedin.com/in/yourprofile",
+    //   Icon: Linkedin,
+    // },
+    {
+      name: "YouTube",
+      url: "https://youtube.com/@esetecoffee?feature=shared",
+      Icon: Youtube,
+    },
+  ];
+
   return (
     <footer className="relative bg-[#0B7A2D] text-white px-4 py-8 overflow-hidden">
       <div className="container mx-auto px-6 lg:px-8">
@@ -26,14 +55,35 @@ export default function Footer() {
                   className="filter brightness-100 contrast-100"
                 />
               </Link>
-              <div className="flex gap-4 mt-4">
-                {[Facebook, Twitter, Instagram, Linkedin, Youtube].map(
-                  (Icon, i) => (
-                    <Link key={i} href="#" className="hover:opacity-80">
-                      <Icon className="w-5 h-5" />
-                    </Link>
-                  )
-                )}
+              <div className="flex items-center gap-4 mt-4">
+                {socialLinks.map(({ name, url, Icon }) => (
+                  <Link
+                    key={name}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:opacity-80"
+                    aria-label={name}
+                  >
+                    <Icon className="w-6 h-6 text-white" />
+                  </Link>
+                ))}
+
+                <Link
+                  href="https://www.tiktok.com/@__eset_coffe__?_t=ZM-8uGgRCuCf49&_r=1"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:opacity-80"
+                  aria-label="TikTok"
+                >
+                  <Image
+                    src="/tiktok.svg"
+                    alt="TikTok"
+                    width={24}
+                    height={24}
+                    className="w-6 h-6 filter brightness-0 invert"
+                  />
+                </Link>
               </div>
             </div>
             {/* Quick Links Section */}
@@ -61,20 +111,21 @@ export default function Footer() {
                     Get in touch
                   </Link>{" "}
                   or visit our{" "}
-                  <Link href="/help" className="underline">
+                  {/* <Link href="/help" className="underline">
                     Help Center
-                  </Link>
+                  </Link> */}
                 </p>
                 <p>
                   Call us:{" "}
-                  <a href="tel:(61) 756-4686" className="hover:underline">
-                    (61) 756-4686
+                  <a href="tel:+251906626262" className="hover:underline">
+                    +251 90 662 6262
                   </a>
                 </p>
+
                 <p>
                   Email:{" "}
                   <a
-                    href="mailto:contact@aditama.com"
+                    href="mailto:esetecoffee@gmail.com"
                     className="hover:underline"
                   >
                     contact@aditama.com
