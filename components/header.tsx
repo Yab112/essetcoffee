@@ -1,116 +1,101 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, MouseEvent } from "react";
 import Link from "next/link";
 import { Menu } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import Image from "next/image";
 
 export default function Header() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState<boolean>(false);
 
-  const handleNavigation = () => {
+  const handleNavigation = (): void => {
     setIsOpen(false);
   };
 
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent): void => {
+      const target = event.target as HTMLElement;
+      if (isOpen && !target.closest(".sidebar")) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside as unknown as EventListener);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside as unknown as EventListener);
+    };
+  }, [isOpen]);
+
   return (
-    <header className="max-w-full w-full  sm:px-6 py-2 lg:py-2 flex justify-between items-center fixed z-50 backdrop-blur-xl  bg-transparent">
+    <header className="max-w-full w-full sm:px-6 py-3 lg:py-4 flex justify-between items-center fixed z-50 backdrop-blur-xl bg-white/10 shadow-lg border-b border-white/20">
       {/* Logo Section */}
       <div className="flex items-center">
-        <Link
-          href="/"
-          className="text-white hover:text-green-700 relative group text-lg ml-2 sm:ml-4"
-        >
+        <Link href="/" className="ml-2 sm:ml-4">
           <Image
-            src="/esset_new_logo.png"
-            alt="Coffee beans"
-            layout="intrinsic"
+            src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1740642793/esset_new_logo_krxggu.png"
+            alt="Logo"
             width={50}
             height={50}
-            style={{
-              filter:
-                "brightness(100) saturate(100%) invert(26%) sepia(77%) saturate(182%) hue-rotate(83deg) brightness(91%) contrast(86%)",
-            }}
+            className="filter brightness-100 contrast-100"
           />
         </Link>
       </div>
 
       {/* Desktop Navigation */}
       <nav className="hidden md:flex space-x-8">
-        <Link
-          href="/"
-          className="text-green-900 hover:text-green-700 relative group text-lg"
-        >
-          Home
-          <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-green-700 group-hover:w-full transition-all duration-300"></span>
-        </Link>
-        <Link
-          href="/about"
-          className="text-gray-900 hover:text-green-700 relative group text-lg"
-        >
-          About
-          <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-green-700 group-hover:w-full transition-all duration-300"></span>
-        </Link>
-        <Link
-          href="/product"
-          className="text-gray-900 hover:text-green-700 relative group text-lg"
-        >
-          Product
-          <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-green-700 group-hover:w-full transition-all duration-300"></span>
-        </Link>
-        <Link
-          href="/contact"
-          className="text-gray-900 hover:text-green-700 relative group text-lg"
-        >
-          Contact
-          <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-green-700 group-hover:w-full transition-all duration-300"></span>
-        </Link>
+        {[
+          { href: "/", label: "Home" },
+          { href: "/about", label: "About" },
+          { href: "/product", label: "Product" },
+          { href: "/contact", label: "Contact" },
+        ].map(({ href, label }) => (
+          <Link
+            key={href}
+            href={href}
+            className="relative text-lg font-medium transition-all duration-300 hover:text-green-400 px-2 py-1"
+          >
+            {label}
+            <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-green-500 group-hover:w-full transition-all duration-300"></span>
+          </Link>
+        ))}
         <Link
           href="/arrangemeeting"
-          className="bg-amber-500 text-white px-4 py-1 rounded-lg hover:bg-amber-900 transition-colors"
+          className="px-4 py-2 text-white bg-gradient-to-r from-green-500 to-green-700 rounded-xl shadow-md hover:scale-105 transition-transform"
         >
           Schedule Meeting
         </Link>
       </nav>
 
       {/* Mobile Navigation */}
-      <Sheet open={isOpen} onOpenChange={setIsOpen}>
-        <SheetTrigger asChild>
-          <Button
-            variant="outline"
-            size="icon"
-            className="md:hidden mr-2 bg-green-400"
-          >
-            <Menu className="h-6 w-6 text-green-700 " />
-            <span className="sr-only">Toggle menu</span>
-          </Button>
-        </SheetTrigger>
-        <SheetContent
-          side="right"
-          className="bg-gradient-to-b from-green-700 to-green-600 py-8 px-6 shadow-lg"
-        >
-          <nav className="flex flex-col space-y-6 text-center">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="md:hidden mr-2 p-2 rounded-lg bg-green-500 hover:bg-green-600 transition"
+      >
+        <Menu className="h-6 w-6 text-white" />
+      </button>
+
+      {isOpen && (
+        <div className="absolute top-16 right-0 w-64 backdrop-blur-xl bg-white/10 p-6 rounded-lg shadow-lg border border-white/20 sidebar">
+          <nav className="flex flex-col space-y-4 text-center">
             {[
               { href: "/", label: "Home" },
               { href: "/about", label: "About" },
               { href: "/product", label: "Product" },
               { href: "/contact", label: "Contact" },
-              {href:"/arrangemeeting",label:"arangemeeting"}
+              { href: "/arrangemeeting", label: "Arrange Meeting" },
             ].map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
-                className="relative text-white text-lg font-medium py-3 transition-all duration-300 hover:text-yellow-400"
                 onClick={handleNavigation}
+                className="text-white text-lg font-medium py-2 px-4 rounded-lg bg-gradient-to-r from-green-500 to-green-700 shadow-md hover:scale-105 transition-transform"
               >
                 {label}
-                <span className="absolute left-1/2 bottom-0 h-[3px] w-0 bg-yellow-400 transition-all duration-300 ease-in-out transform -translate-x-1/2 group-hover:w-full rounded-full"></span>
               </Link>
             ))}
           </nav>
-        </SheetContent>
-      </Sheet>
+        </div>
+      )}
     </header>
   );
 }
