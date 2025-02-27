@@ -1,12 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import {
-  Play,
-  Pause,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import { Play, Pause, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
@@ -142,13 +137,13 @@ export default function CompanyInfo() {
             transition={{ duration: 0.5 }}
             whileInView={{ scale: 1.05 }}
           >
-            <Card className="bg-gradient-to-tr from-green-900 to-green-900 mb-8">
+            <Card className="bg-gradient-to-tr from-green-700 via-green-500 to-green-900 shadow-lg shadow-green-900/50 mb-8 rounded-xl border border-green-300">
               <CardContent className="p-6">
-                <h2 className="text-3xl md:text-5xl font-bold mb-4 text-center text-white">
+                <h2 className="text-3xl md:text-5xl font-bold mb-4 text-center text-white drop-shadow-lg">
                   ESET Coffee
                 </h2>
                 <motion.p
-                  className="text-gray-100 mb-4 mx-4 md:mx-12 border-l border-y-white p-2"
+                  className="text-gray-100 mb-4 mx-4 md:mx-12 border-l-4 border-white p-4 bg-green-800/30 rounded-lg"
                   whileInView={{ opacity: 1, y: 0 }}
                   initial={{ opacity: 0, y: 10 }}
                   transition={{ duration: 0.6 }}
@@ -169,7 +164,7 @@ export default function CompanyInfo() {
               whileInView={{ opacity: 1, scale: 1 }}
               initial={{ opacity: 0, scale: 0.9 }}
               transition={{ duration: 0.5 }}
-              style={{WebkitScrollSnapType: 'x mandatory'}}
+              style={{ WebkitScrollSnapType: "x mandatory" }}
             >
               {videoGallery.map((video) => (
                 <motion.div
@@ -223,7 +218,9 @@ export default function CompanyInfo() {
                 <iframe
                   src={`https://www.youtube.com/embed/${
                     currentVideo.youtubeId
-                  }??autoplay=${isPlaying ? 1 : 0}&rel=0&modestbranding=3&showinfo=0&controls=1&disablekb=0&iv_load_policy=3`}
+                  }??autoplay=${
+                    isPlaying ? 1 : 0
+                  }&rel=0&modestbranding=3&showinfo=0&controls=1&disablekb=0&iv_load_policy=3`}
                   className="absolute top-0 left-0 w-full h-full"
                   frameBorder="0"
                   allow="autoplay; encrypted-media"
@@ -261,7 +258,6 @@ export default function CompanyInfo() {
                   </Button>
                 </div>
               )}
-
 
               {!currentVideo.isYouTube && (
                 <Button

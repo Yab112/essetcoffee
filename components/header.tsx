@@ -75,7 +75,7 @@ export default function Header() {
       </button>
 
       {isOpen && (
-        <div className="absolute top-16 right-0 w-64 backdrop-blur-xl bg-white/10 p-6 rounded-lg shadow-lg border border-white/20 sidebar">
+        <div className="absolute top-16 right-0 w-64 backdrop-blur-lg bg-white/10 p-6 rounded-lg shadow-lg border border-white/20 sidebar">
           <nav className="flex flex-col space-y-4 text-center">
             {[
               { href: "/", label: "Home" },
