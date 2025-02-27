@@ -26,7 +26,7 @@ const teamMembers: TeamMember[] = [
       "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363400/0B3A9561_qsrrx8.jpg",
     bgColor: "bg-green-500",
     socialMedia: {
-      instagram: "https://www.tiktok.com/@__eset_coffe__?_t=ZM-8uGgRCuCf49&_r=1",
+      instagram: "https://www.instagram.com/esatebarega?igsh=MTl6ODJkYmdyYmNzeQ==",
     },
   },
   {
