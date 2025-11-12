@@ -43,8 +43,8 @@ export default function Footer() {
             <div className="flex flex-col items-center md:items-start">
               <Link href="/" className="text-lg">
                 <Image
-                  src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1740642793/esset_new_logo_krxggu.png"
-                  alt="Logo"
+                  src="/new-logo.png"
+                  alt="EssetCoffee Logo"
                   width={150}
                   height={150}
                   className="filter brightness-100 contrast-100"

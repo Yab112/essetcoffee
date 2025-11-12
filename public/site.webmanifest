@@ -1,0 +1,17 @@
+{
+  "name": "EssetCoffee - Premium Ethiopian Coffee Exporter",
+  "short_name": "EssetCoffee",
+  "description": "Explore the finest Ethiopian coffee with EssetCoffee. We bring the rich, authentic flavors of Ethiopia's coffee beans straight to your cup",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#16a34a",
+  "icons": [
+    {
+      "src": "/new-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

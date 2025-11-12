@@ -5,8 +5,43 @@ import Link from "next/link";
 import { Menu } from "lucide-react";
 import Image from "next/image";
 
+interface NavLink {
+  href: string;
+  label: string;
+  image: string;
+  description: string;
+}
+
+const navLinks: NavLink[] = [
+  {
+    href: "/",
+    label: "Home",
+    image: "/mvcoffee.jpg",
+    description: "Discover EssetCoffee - Premium Ethiopian coffee exporter bringing authentic flavors to your cup",
+  },
+  {
+    href: "/about",
+    label: "About",
+    image: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734354076/esset_owner_good_icqncw.webp",
+    description: "Learn about our mission, values, and the passionate team behind EssetCoffee",
+  },
+  {
+    href: "/product",
+    label: "Product",
+    image: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363412/0B3A9528_hipguz.jpg",
+    description: "Explore our premium coffee varieties: Yirgacheffe, Sidamo, Harrar, and more",
+  },
+  {
+    href: "/contact",
+    label: "Contact",
+    image: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734354076/esset_owner_good_icqncw.webp",
+    description: "Get in touch with us for inquiries, partnerships, or to schedule a meeting",
+  },
+];
+
 export default function Header() {
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [hoveredLink, setHoveredLink] = useState<string | null>(null);
 
   const handleNavigation = (): void => {
     setIsOpen(false);
@@ -29,34 +64,56 @@ export default function Header() {
   return (
     <header className="max-w-full w-full sm:px-6 py-3 lg:py-4 flex justify-between items-center fixed z-50 backdrop-blur-xl bg-white/10 shadow-lg border-b border-white/20">
       {/* Logo Section */}
-      <div className="flex items-center">
-        <Link href="/" className="ml-2 sm:ml-4">
+      <div className="flex items-center gap-2 sm:gap-3">
+        <Link href="/" className="ml-2 sm:ml-4 flex items-center gap-2 sm:gap-3">
           <Image
-            src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1740642793/esset_new_logo_krxggu.png"
-            alt="Logo"
+            src="/new-logo.png"
+            alt="EssetCoffee Logo"
             width={50}
             height={50}
             className="filter brightness-100 contrast-100"
           />
+          <span className="text-xl sm:text-2xl font-bold text-white">EssetCoffee</span>
         </Link>
       </div>
 
       {/* Desktop Navigation */}
-      <nav className="hidden md:flex space-x-8">
-        {[
-          { href: "/", label: "Home" },
-          { href: "/about", label: "About" },
-          { href: "/product", label: "Product" },
-          { href: "/contact", label: "Contact" },
-        ].map(({ href, label }) => (
-          <Link
+      <nav className="hidden md:flex space-x-8 relative">
+        {navLinks.map(({ href, label, image, description }) => (
+          <div
             key={href}
-            href={href}
-            className="relative text-lg font-medium transition-all duration-300 hover:text-green-400 px-2 py-1"
+            className="relative group"
+            onMouseEnter={() => setHoveredLink(href)}
+            onMouseLeave={() => setHoveredLink(null)}
           >
-            {label}
-            <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-green-500 group-hover:w-full transition-all duration-300"></span>
-          </Link>
+            <Link
+              href={href}
+              title={description}
+              className="relative text-lg font-medium transition-all duration-300 hover:text-green-400 px-2 py-1 block"
+            >
+              {label}
+              <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-green-500 group-hover:w-full transition-all duration-300"></span>
+            </Link>
+            
+            {/* Hover Preview Card */}
+            {hoveredLink === href && (
+              <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 w-80 bg-white rounded-lg shadow-2xl overflow-hidden z-50 border border-green-200 animate-[fadeIn_0.2s_ease-in-out]">
+                <div className="relative h-48 w-full">
+                  <Image
+                    src={image}
+                    alt={label}
+                    fill
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                </div>
+                <div className="p-4">
+                  <h3 className="font-semibold text-lg text-gray-900 mb-2">{label}</h3>
+                  <p className="text-sm text-gray-600">{description}</p>
+                </div>
+              </div>
+            )}
+          </div>
         ))}
         <Link
           href="/arrangemeeting"

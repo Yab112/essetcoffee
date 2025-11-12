@@ -41,7 +41,7 @@ export default function Awards() {
   return (
     <section className="relative py-24 bg-green-50/30">
       {/* Background with overlay */}
-      <div className="absolute inset-0 bg-[url('/coffee-texture.jpg')] bg-cover bg-center opacity-10"></div>
+      <div className="absolute inset-0 bg-[url('/coffee-texture.png')] bg-cover bg-center opacity-10"></div>
 
       <div className="container mx-auto px-6 lg:px-8 relative z-10">
         {/* Title */}

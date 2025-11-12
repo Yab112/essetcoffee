@@ -14,15 +14,17 @@ export const viewport = {
   ],
 };
 
-
 // Metadata settings (without themeColor)
-export const metadata:Metadata = {
+export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+
   title: {
     default: siteConfig.name,
     template: `%s | ${siteConfig.name}`,
   },
+
   description: siteConfig.description,
-  metadataBase: new URL(siteConfig.url), 
+
   keywords: [
     "EssetCoffee",
     "Ethiopian coffee exporter",
@@ -37,51 +39,112 @@ export const metadata:Metadata = {
     "Ethiopian coffee supplier",
     "Ethiopian coffee company",
   ],
+
   authors: [{ name: "Yabibal Eshetie", url: siteConfig.url }],
   creator: "Yabibal Eshetie",
+  publisher: "EssetCoffee",
 
-  twitter :{
-    card: 'summary_large_image',
-    site:'esetcoffee.com',
-    creator:'@YabibalE',
-    description: "Explore the finest Ethiopian coffee with EssetCoffee. We bring the rich, authentic flavors of Ethiopia's coffee beans straight to your cup",
-    images: [new URL('/mvcoffee.jpg', siteConfig.url).href]
-
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
 
   openGraph: {
     type: "website",
     locale: "en_US",
     url: siteConfig.url,
+    siteName: siteConfig.name,
     title: siteConfig.name,
     description: siteConfig.description,
-    siteName: siteConfig.name,
     images: [
       {
-        url: new URL('/mvcoffee.jpg', siteConfig.url).href,
+        url: new URL("/mvcoffee.jpg", siteConfig.url).href,
         width: 1200,
         height: 630,
-        alt: "Esset Coffee Exporter Preview",
+        alt: "EssetCoffee - Premium Ethiopian Coffee Exporter",
+        type: "image/jpeg",
       },
     ],
   },
-  icons: {
-    icon: "/new-logo.png",
-    shortcut: "/favicon-16x16.png",
-    apple: "/apple-touch-icon.png",
+
+  twitter: {
+    card: "summary_large_image",
+    site: "@YabibalE",
+    creator: "@YabibalE",
+    title: siteConfig.name,
+    description: siteConfig.description,
+    images: [new URL("/mvcoffee.jpg", siteConfig.url).href],
   },
-  manifest: "https://essetcoffee.com/site.webmanifest",
+
+  icons: {
+    icon: [{ url: "/new-logo.png", sizes: "any" }],
+    shortcut: "/new-logo.png",
+    apple: "/new-logo.png",
+  },
+
+  manifest: new URL("/site.webmanifest", siteConfig.url).href,
+
+  alternates: {
+    canonical: siteConfig.url,
+  },
+
+  category: "Coffee Export",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: siteConfig.name,
+    description: siteConfig.description,
+    url: siteConfig.url,
+    logo: new URL("/new-logo.png", siteConfig.url).href,
+    sameAs: [
+      siteConfig.links.github,
+      // Add your social media links here when available
+    ],
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "Customer Service",
+      // Add contact information if available
+    },
+    areaServed: {
+      "@type": "Country",
+      name: "Global",
+    },
+    knowsAbout: [
+      "Ethiopian Coffee",
+      "Coffee Export",
+      "Premium Coffee Beans",
+      "Coffee Trading",
+    ],
+  };
+
   return (
     <html lang="en">
-      <Script
-        src="https://datafa.st/js/script.js"
-        data-website-id="6722a5915dec9a6cf3c88dd1"
-        strategy="afterInteractive"
-      />
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
       <body className="d-flex flex-col min-h-screen gap-10 sm:px-1">
+        <Script
+          src="https://datafa.st/js/script.js"
+          data-website-id="6722a5915dec9a6cf3c88dd1"
+          strategy="afterInteractive"
+        />
         <Header />
         <main className="flex-grow">
           <Toaster position="top-center" reverseOrder={false} />
