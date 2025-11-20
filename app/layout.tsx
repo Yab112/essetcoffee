@@ -1,6 +1,6 @@
 import "./globals.css";
 import Footer from "../components/Footer";
-import Header from "@/components/header";
+import ConditionalHeader from "@/components/ConditionalHeader";
 import { Toaster } from "react-hot-toast";
 import { siteConfig } from "@/config/site";
 import Script from "next/script";
@@ -84,9 +84,13 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: [{ url: "/new-logo.png", sizes: "any" }],
-    shortcut: "/new-logo.png",
-    apple: "/new-logo.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
   },
 
   manifest: new URL("/site.webmanifest", siteConfig.url).href,
@@ -109,7 +113,7 @@ export default function RootLayout({
     name: siteConfig.name,
     description: siteConfig.description,
     url: siteConfig.url,
-    logo: new URL("/new-logo.png", siteConfig.url).href,
+    logo: new URL("/esset_new_logo.png", siteConfig.url).href,
     sameAs: [
       siteConfig.links.github,
       // Add your social media links here when available
@@ -139,14 +143,14 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="d-flex flex-col min-h-screen gap-10 sm:px-1">
+      <body className="d-flex flex-col min-h-screen w-full overflow-x-hidden">
         <Script
           src="https://datafa.st/js/script.js"
           data-website-id="6722a5915dec9a6cf3c88dd1"
           strategy="afterInteractive"
         />
-        <Header />
-        <main className="flex-grow">
+        <ConditionalHeader />
+        <main className="flex-grow w-full">
           <Toaster position="top-center" reverseOrder={false} />
           {children}
         </main>
