@@ -1,6 +1,5 @@
 "use client"
 import Image from 'next/image'
-import { motion } from 'framer-motion'
 import { FaTwitter, FaLinkedin, FaGithub } from 'react-icons/fa'
 
 interface MeetTeamStructProps {
@@ -23,24 +22,10 @@ export default function MeetTeamStruct({
   socialLinks
 }: MeetTeamStructProps) {
   return (
-    <motion.div 
-      className="max-w-sm mx-auto bg-white rounded-lg overflow-hidden shadow-lg"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-    >
+    <div className="max-w-sm mx-auto bg-white rounded-lg overflow-hidden shadow-lg">
       <div className="relative">
-        <motion.div 
-          className="absolute inset-0 border-8 border-green-500 rounded-lg"
-          initial={{ scale: 0.9 }}
-          animate={{ scale: 1 }}
-          transition={{ delay: 0.2, duration: 0.3 }}
-        ></motion.div>
-        <motion.div 
-          className="relative z-10 aspect-[3/4] overflow-hidden rounded-lg"
-          whileHover={{ scale: 1.05 }}
-          transition={{ type: "spring", stiffness: 300, damping: 10 }}
-        >
+        <div className="absolute inset-0 border-8 border-green-500 rounded-lg"></div>
+        <div className="relative z-10 aspect-[3/4] overflow-hidden rounded-lg hover:scale-105 transition-transform">
           <Image
             src={imageSrc}
             alt={name}
@@ -48,14 +33,9 @@ export default function MeetTeamStruct({
             objectFit="cover"
             className="rounded-lg"
           />
-        </motion.div>
+        </div>
       </div>
-      <motion.div 
-        className="p-6"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.4, duration: 0.3 }}
-      >
+      <div className="p-6">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-2xl font-semibold text-green-700">{name}</h2>
           <div className="flex space-x-2">
@@ -78,7 +58,7 @@ export default function MeetTeamStruct({
         </div>
         <p className="text-green-600 mb-4">{title}</p>
         <p className="text-green-800">{description}</p>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   )
 }

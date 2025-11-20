@@ -2,24 +2,21 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { ChevronDown, Mountain } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { motion } from "framer-motion";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 export interface CoffeeVariety {
-    name: string;
-    image: string;
-    description: string;
-    altitude: { min: number; max: number };
-    types: string[];
-    flavorProfiles: { name: string; level: number; icon: React.ElementType }[];
-    details: { title: string; description: string }[];
-  }
-
-  
+  id: number;
+  name: string;
+  image: string;
+  description: string;
+  altitude: { min: number; max: number };
+  types: string[];
+  grade?: string;
+  processing?: string;
+  flavorProfiles: { name: string; level: number; icon: React.ElementType }[];
+  details: { title: string; description: string }[];
+}
 
 interface CoffeeCardProps {
   coffee: CoffeeVariety;
@@ -28,105 +25,105 @@ interface CoffeeCardProps {
 
 export default function CoffeeCard({ coffee, className }: CoffeeCardProps) {
   const [isOpen, setIsOpen] = React.useState(false);
-  const [isHovered, setIsHovered] = React.useState(false);
 
   return (
-    <Card
-      className={` overflow-hidden group transition-all duration-300 
-        hover:shadow-[0_0_15px_rgba(34,197,94,0.3)] relative ${className}`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+    <motion.div
+      whileHover={{ y: -5 }}
+      className={`bg-white rounded-lg border border-gray-200 hover:border-gray-300 transition-all overflow-hidden ${className}`}
     >
-      {/* Decorative green gradient border effect */}
-      <div className="absolute inset-0 bg-gradient-to-r from-green-500/20 via-emerald-500/20 to-green-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
-      {/* Coffee Image */}
-      <div className="relative h-48 overflow-hidden">
+      {/* Image */}
+      <div className="relative h-64 overflow-hidden">
         <Image
           src={coffee.image || "/placeholder.svg"}
           alt={`${coffee.name} coffee`}
           fill
-          className="object-cover group-hover:scale-110 transition-transform duration-500"
+          className="object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent" />
-        <div className="absolute bottom-4 left-4 right-4">
-          <h2 className="text-2xl font-bold text-white mb-2 group-hover:text-green-300 transition-colors">
-            {coffee.name}
-          </h2>
-          <div className="flex gap-2">
-            {coffee.types.map((type) => (
-              <Badge
-                key={type}
-                variant="secondary"
-                className="bg-green-500/80 hover:bg-green-600 transition-colors duration-300 border border-green-400/20"
-              >
-                {type}
-              </Badge>
-            ))}
-          </div>
-        </div>
       </div>
 
-      {/* Coffee Details */}
-      <CardContent className="p-6 relative z-10 bg-white dark:bg-gray-950">
-        <div className="space-y-4">
-          <p className="text-muted-foreground leading-relaxed">{coffee.description}</p>
+      {/* Content */}
+      <div className="p-6">
+        {/* Header */}
+        <div className="mb-4 pb-4 border-b border-gray-100">
+          <h3 className="text-2xl font-bold text-gray-900 mb-2">{coffee.name}</h3>
+          <p className="text-gray-600 text-sm">{coffee.description}</p>
+        </div>
 
-          {/* Growing Altitude */}
-          <div className="flex items-center gap-2 text-sm p-3 rounded-lg bg-green-50 dark:bg-green-950/30 border border-green-100 dark:border-green-900">
-            <Mountain className="h-4 w-4 text-green-600 dark:text-green-400" />
-            <span className="text-green-700 dark:text-green-300">Growing Altitude:</span>
-            <span className="font-medium text-green-800 dark:text-green-200">
-              {coffee.altitude.min}-{coffee.altitude.max}m
-            </span>
+        {/* Info Grid */}
+        <div className="grid grid-cols-2 gap-4 mb-6 text-sm">
+          <div>
+            <p className="text-gray-500 text-xs uppercase tracking-wide mb-1">Type</p>
+            <p className="font-medium text-gray-900">{coffee.types.join(", ")}</p>
           </div>
+          {coffee.grade && (
+            <div>
+              <p className="text-gray-500 text-xs uppercase tracking-wide mb-1">Grade</p>
+              <p className="font-medium text-gray-900">{coffee.grade}</p>
+            </div>
+          )}
+          <div>
+            <p className="text-gray-500 text-xs uppercase tracking-wide mb-1">Altitude</p>
+            <p className="font-medium text-gray-900">{coffee.altitude.min}-{coffee.altitude.max}m</p>
+          </div>
+          {coffee.processing && (
+            <div>
+              <p className="text-gray-500 text-xs uppercase tracking-wide mb-1">Processing</p>
+              <p className="font-medium text-gray-900">{coffee.processing}</p>
+            </div>
+          )}
+        </div>
 
-          {/* Flavor Profiles */}
-          <div className="space-y-3">
-            {coffee.flavorProfiles.map((profile) => (
-              <div key={profile.name} className="space-y-1">
-                <div className="flex items-center justify-between text-sm">
-                  <div className="flex items-center gap-2">
-                    <profile.icon className="h-4 w-4 text-green-600 dark:text-green-400" />
-                    <span className="text-green-700 dark:text-green-300">{profile.name}</span>
+        {/* Flavor Profile Graph */}
+        <div className="mb-6">
+          <p className="text-xs uppercase tracking-wide text-gray-500 mb-4">Flavor Profile</p>
+          <div className="flex items-end justify-between gap-2 h-32 border-b border-l border-gray-200 pl-2 pb-2">
+            {coffee.flavorProfiles.map((profile, index) => (
+              <div key={profile.name} className="flex-1 flex flex-col items-center justify-end gap-2">
+                <motion.div
+                  initial={{ height: 0 }}
+                  whileInView={{ height: `${profile.level}%` }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, delay: index * 0.1 }}
+                  className="w-full bg-gray-900 relative group"
+                  style={{ minHeight: '8px' }}
+                >
+                  {/* Tooltip on hover */}
+                  <div className="absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-900 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
+                    {profile.level}%
                   </div>
-                  <span className="font-medium text-green-800 dark:text-green-200">{profile.level}%</span>
-                </div>
-                <div className="h-2 rounded-full bg-green-100 dark:bg-green-950 overflow-hidden">
-                  <motion.div
-                    className="h-full bg-green-500 dark:bg-green-400 transition-all duration-500 ease-out"
-                    style={{
-                      width: isHovered ? `${profile.level}%` : "0%",
-                    }}
-                  />
-                </div>
+                </motion.div>
+                <p className="text-xs text-gray-600 capitalize text-center">{profile.name}</p>
               </div>
             ))}
           </div>
-
-          {/* Expandable Details */}
-          <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-            <CollapsibleTrigger asChild>
-              <Button
-                variant="ghost"
-                className="w-full justify-between hover:bg-green-50 dark:hover:bg-green-950/50"
-                size="sm"
-              >
-                More Details
-                <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
-              </Button>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="space-y-2">
-              {coffee.details.map((detail, index) => (
-                <div key={index} className="mt-2">
-                  <h3 className="font-medium text-green-700 dark:text-green-300">{detail.title}</h3>
-                  <p className="text-sm text-muted-foreground mt-1">{detail.description}</p>
-                </div>
-              ))}
-            </CollapsibleContent>
-          </Collapsible>
         </div>
-      </CardContent>
-    </Card>
+
+        {/* Expandable Details */}
+        <div>
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="w-full flex items-center justify-between text-sm py-2 text-gray-900 hover:text-gray-600 transition-colors"
+          >
+            <span className="font-medium">Export Details</span>
+            <ChevronDown
+              className={`w-4 h-4 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+            />
+          </button>
+
+          <motion.div
+            initial={false}
+            animate={{ height: isOpen ? "auto" : 0 }}
+            transition={{ duration: 0.3 }}
+            className="overflow-hidden"
+          >
+            <div className="pt-3 pb-2 text-sm text-gray-600 leading-relaxed">
+              {coffee.details.map((detail, index) => (
+                <p key={index}>{detail.description}</p>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </motion.div>
   );
 }

@@ -8,7 +8,7 @@ import SustainabilitySection from "@/components/sustainability-section";
 import SocialActivitySection from "@/components/social-activity-section";
 export default function Home() {
   return (
-    <div className="flex flex-col gap-8 sm:gap-6">
+    <div className="flex flex-col gap-8 sm:gap-6 w-full">
       <HeroSection />
       <Quickintro />
       <CoreValues />

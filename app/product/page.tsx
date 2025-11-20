@@ -1,6 +1,7 @@
 "use client";
-import { motion } from "framer-motion";
+import { useState } from "react";
 import CoffeeCard from "@/components/CoffeeCard";
+import { motion } from "framer-motion";
 import {
   Coffee,
   Flower,
@@ -10,8 +11,15 @@ import {
   Gift,
   Trees,
   Zap,
+  Award,
+  Package,
+  Globe,
+  CheckCircle,
+  TrendingUp,
+  Leaf,
 } from "lucide-react";
 import { FaLemon } from "react-icons/fa";
+import Image from "next/image";
 
 const coffeeTypes = [
   {
@@ -19,18 +27,20 @@ const coffeeTypes = [
     name: "Yirgacheffe",
     description: "Delicate, floral, and tea-like with citrus notes.",
     image:
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363412/0B3A9528_hipguz.jpg?height=200&width=200",
+      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363412/0B3A9528_hipguz.jpg",
     altitude: { min: 1500, max: 2200 },
     types: ["Arabica"],
+    grade: "Grade 1-2",
+    processing: "Washed & Natural",
     flavorProfiles: [
-      { name: "floral", level: 3, icon: Flower },
-      { name: "citrus", level: 2, icon: Coffee },
+      { name: "floral", level: 90, icon: Flower },
+      { name: "citrus", level: 85, icon: Coffee },
     ],
     details: [
       {
-        title: "Details",
+        title: "Export Details",
         description:
-          "Yirgacheffe coffee is known for its delicate and floral aroma, with notes that remind one of tea. It has a bright citrus acidity, making it a refreshing coffee choice. This coffee is usually grown at high altitudes, which contributes to its complex flavor profile. Yirgacheffe is best known for its light, nuanced flavors that highlight its Ethiopian origins.",
+          "Yirgacheffe coffee is known for its delicate and floral aroma, with notes that remind one of tea. It has a bright citrus acidity, making it a refreshing coffee choice. This coffee is usually grown at high altitudes, which contributes to its complex flavor profile. Yirgacheffe is best known for its light, nuanced flavors that highlight its Ethiopian origins. Available in specialty grade (Grade 1-2) with full traceability and international certifications.",
       },
     ],
   },
@@ -39,18 +49,20 @@ const coffeeTypes = [
     name: "Sidamo",
     description: "Rich, full body with a complex sweet flavor.",
     image:
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363412/0B3A9528_hipguz.jpg?height=200&width=200",
+      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363412/0B3A9528_hipguz.jpg",
     altitude: { min: 1500, max: 2220 },
     types: ["Arabica"],
+    grade: "Grade 1-3",
+    processing: "Washed & Natural",
     flavorProfiles: [
-      { name: "floral", level: 4, icon: Flower },
-      { name: "citrus", level: 3, icon: Coffee },
+      { name: "floral", level: 85, icon: Flower },
+      { name: "citrus", level: 80, icon: Coffee },
     ],
     details: [
       {
-        title: "Details",
+        title: "Export Details",
         description:
-          "Sidamo coffee is a full-bodied and flavorful coffee from Ethiopia, offering a complex sweetness with balanced acidity. Grown at higher altitudes, Sidamo beans tend to have fruity and floral notes, making it one of the more versatile and popular coffee varieties. It has a smooth mouthfeel and can be brewed into both light and darker roasts.",
+          "Sidamo coffee is a full-bodied and flavorful coffee from Ethiopia, offering a complex sweetness with balanced acidity. Grown at higher altitudes, Sidamo beans tend to have fruity and floral notes, making it one of the more versatile and popular coffee varieties. It has a smooth mouthfeel and can be brewed into both light and darker roasts. Ideal for specialty and commercial markets worldwide.",
       },
     ],
   },
@@ -59,18 +71,20 @@ const coffeeTypes = [
     name: "Harrar",
     description: "Bold, winey, and chocolatey with a strong aroma.",
     image:
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363412/0B3A9528_hipguz.jpg?height=200&width=200",
+      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363412/0B3A9528_hipguz.jpg",
     altitude: { min: 1400, max: 2100 },
     types: ["Arabica"],
+    grade: "Grade 4-5",
+    processing: "Natural (Dry)",
     flavorProfiles: [
-      { name: "chocolate", level: 4, icon: BarChart },
-      { name: "winey", level: 3, icon: Wine },
+      { name: "chocolate", level: 90, icon: BarChart },
+      { name: "winey", level: 85, icon: Wine },
     ],
     details: [
       {
-        title: "Details",
+        title: "Export Details",
         description:
-          "Harrar coffee is bold and robust, with an earthy, winey, and slightly chocolatey flavor profile. This coffee is typically grown in Ethiopia's highlands, where the unique terroir imparts rich, complex flavors. Harrar coffees often have a strong, exotic aroma and an aftertaste that lingers. Its full-bodied nature and distinctive notes make it a favorite for those who enjoy bold coffees.",
+          "Harrar coffee is bold and robust, with an earthy, winey, and slightly chocolatey flavor profile. This coffee is typically grown in Ethiopia's highlands, where the unique terroir imparts rich, complex flavors. Harrar coffees often have a strong, exotic aroma and an aftertaste that lingers. Its full-bodied nature and distinctive notes make it a favorite for those who enjoy bold coffees. Perfect for espresso blends and dark roast lovers.",
       },
     ],
   },
@@ -79,18 +93,20 @@ const coffeeTypes = [
     name: "Limu",
     description: "Fruity, floral, and balanced acidity.",
     image:
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363412/0B3A9528_hipguz.jpg?height=200&width=200",
+      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363412/0B3A9528_hipguz.jpg",
     altitude: { min: 1600, max: 1900 },
     types: ["Arabica"],
+    grade: "Grade 2-3",
+    processing: "Washed",
     flavorProfiles: [
-      { name: "fruity", level: 3, icon: Apple },
-      { name: "floral", level: 2, icon: Flower },
+      { name: "fruity", level: 85, icon: Apple },
+      { name: "floral", level: 75, icon: Flower },
     ],
     details: [
       {
-        title: "Details",
+        title: "Export Details",
         description:
-          "Limu coffee is known for its vibrant fruity flavor and balanced acidity, along with floral undertones. Grown at moderate altitudes in Ethiopia, it has a smooth and refreshing taste, often described as sweet and bright. Limu is ideal for those who enjoy coffee with a rich yet smooth texture, combining fruity sweetness and delicate floral notes.",
+          "Limu coffee is known for its vibrant fruity flavor and balanced acidity, along with floral undertones. Grown at moderate altitudes in Ethiopia, it has a smooth and refreshing taste, often described as sweet and bright. Limu is ideal for those who enjoy coffee with a rich yet smooth texture, combining fruity sweetness and delicate floral notes. Excellent for filter coffee and light roasts.",
       },
     ],
   },
@@ -99,38 +115,42 @@ const coffeeTypes = [
     name: "Guji",
     description: "Sweet, caramel-like, with floral and fruity notes.",
     image:
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363412/0B3A9528_hipguz.jpg?height=200&width=200",
+      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363412/0B3A9528_hipguz.jpg",
     altitude: { min: 1500, max: 2300 },
     types: ["Arabica"],
+    grade: "Grade 1-2",
+    processing: "Natural & Washed",
     flavorProfiles: [
-      { name: "sweet", level: 4, icon: Coffee },
-      { name: "caramel", level: 3, icon: Gift },
+      { name: "sweet", level: 90, icon: Coffee },
+      { name: "caramel", level: 85, icon: Gift },
     ],
     details: [
       {
-        title: "Details",
+        title: "Export Details",
         description:
-          "Guji coffee is famous for its sweet, caramel-like flavor with fruity and floral undertones. Grown in the southern region of Ethiopia, Guji beans have a smooth, full-bodied texture with vibrant acidity. It offers a unique flavor profile that combines the richness of caramel with the refreshing sweetness of fruit, making it an excellent choice for those who love complex, sweet coffees",
+          "Guji coffee is famous for its sweet, caramel-like flavor with fruity and floral undertones. Grown in the southern region of Ethiopia, Guji beans have a smooth, full-bodied texture with vibrant acidity. It offers a unique flavor profile that combines the richness of caramel with the refreshing sweetness of fruit, making it an excellent choice for those who love complex, sweet coffees. Highly sought after in specialty coffee markets.",
       },
     ],
   },
   {
     id: 6,
-    name: "Jimma (Djimmah)",
+    name: "Jimma",
     description: "Earthy, slightly bitter, and full-bodied.",
     image:
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363412/0B3A9528_hipguz.jpg?height=200&width=200",
+      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363412/0B3A9528_hipguz.jpg",
     altitude: { min: 1400, max: 2000 },
     types: ["Arabica"],
+    grade: "Grade 4-5",
+    processing: "Natural & Washed",
     flavorProfiles: [
-      { name: "earthy", level: 3, icon: Trees },
-      { name: "bold", level: 2, icon: Zap },
+      { name: "earthy", level: 80, icon: Trees },
+      { name: "bold", level: 75, icon: Zap },
     ],
     details: [
       {
-        title: "Details",
+        title: "Export Details",
         description:
-          "Jimma coffee is earthy, slightly bitter, and full-bodied, often with an intense aroma. It is typically grown at lower altitudes compared to other Ethiopian coffees, giving it a more grounded flavor. The bitterness balances the coffee’s bold flavor, making it a great choice for people who enjoy a strong, full-bodied brew with earthy tones.e",
+          "Jimma coffee is earthy, slightly bitter, and full-bodied, often with an intense aroma. It is typically grown at lower altitudes compared to other Ethiopian coffees, giving it a more grounded flavor. The bitterness balances the coffee's bold flavor, making it a great choice for people who enjoy a strong, full-bodied brew with earthy tones. Ideal for commercial blends and espresso.",
       },
     ],
   },
@@ -139,56 +159,276 @@ const coffeeTypes = [
     name: "Bale Mountain",
     description: "Smooth, citrusy, and floral with bright acidity.",
     image:
-      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363412/0B3A9528_hipguz.jpg?height=200&width=200",
+      "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363412/0B3A9528_hipguz.jpg",
     altitude: { min: 1700, max: 2400 },
     types: ["Arabica"],
+    grade: "Grade 1-2",
+    processing: "Washed",
     flavorProfiles: [
-      { name: "citrus", level: 4, icon: FaLemon },
-      { name: "floral", level: 3, icon: Flower },
+      { name: "citrus", level: 90, icon: FaLemon },
+      { name: "floral", level: 85, icon: Flower },
     ],
     details: [
       {
-        title: "Details",
+        title: "Export Details",
         description:
-          "Bale Mountain coffee is smooth, with bright citrusy acidity and floral notes. This coffee is grown in the Bale Mountains of Ethiopia, where the cool climate and high altitude contribute to its crisp and clean taste. Bale Mountain offers a refreshing and balanced cup that showcases the best of Ethiopian coffee with its unique citrus and floral flavors.",
+          "Bale Mountain coffee is smooth, with bright citrusy acidity and floral notes. This coffee is grown in the Bale Mountains of Ethiopia, where the cool climate and high altitude contribute to its crisp and clean taste. Bale Mountain offers a refreshing and balanced cup that showcases the best of Ethiopian coffee with its unique citrus and floral flavors. Perfect for high-end specialty markets.",
       },
     ],
   },
 ];
 
-export default function Component() {
+const exportFeatures = [
+  {
+    icon: Award,
+    title: "Certified Quality",
+    description:
+      "Grade 1-5 available with international quality certifications",
+  },
+  {
+    icon: Package,
+    title: "Flexible Packaging",
+    description: "60kg jute bags, vacuum packs, or custom packaging solutions",
+  },
+  {
+    icon: Globe,
+    title: "Global Shipping",
+    description: "Reliable export to 15+ countries worldwide",
+  },
+  {
+    icon: CheckCircle,
+    title: "Full Traceability",
+    description: "Complete farm-to-port traceability for all shipments",
+  },
+];
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+  },
+};
+
+export default function ProductsPage() {
+  const [filter, setFilter] = useState("all");
+
+  const filteredCoffees =
+    filter === "all"
+      ? coffeeTypes
+      : coffeeTypes.filter((coffee) =>
+          filter === "specialty"
+            ? coffee.grade.includes("1") || coffee.grade.includes("2")
+            : coffee.grade.includes("4") || coffee.grade.includes("5")
+        );
+
   return (
-    <div className="w-auto mx-auto  py-32">
-      <section className="mb-12">
-        <h2
-          className="border border-green-400 text-3xl hidden sm:block  sm:text-8xl lg:text-8xl xl:text:9xl mb-6 text-center bg-green-500 p-12 font-bold text-white"
-          style={{
-            backgroundImage:
-              "url('https://res.cloudinary.com/dqho0rsp3/image/upload/v1734354081/coffee_h24lye.jpg?height=1080&width=1920')",
-            WebkitTextStroke: "4px green",
-            backgroundColor: "white",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-          }}
-        >
-          Products We Export
-        </h2>
-        <h2
-          className="border border-green-400 text-3xl sm:hidden   sm:text-8xl lg:text-8xl xl:text:9xl mb-6 text-center bg-green-500 p-12 font-bold text-white"
-        >
-          Products We Export
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-2 px-12 lg:px-24">
-          {coffeeTypes.map((coffee) => (
-            <motion.div
-              key={coffee.id}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
+    <div className="w-full">
+      {/* Hero Section */}
+      <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
+        <Image
+          src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734354081/coffee_h24lye.jpg"
+          alt="Ethiopian coffee"
+          fill
+          className="object-cover"
+          priority
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/40" />
+
+        <div className="relative z-10 container mx-auto px-4 text-center text-white">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+          >
+            <div className="inline-flex items-center gap-2 bg-green-600/20 backdrop-blur-md border border-green-500/30 rounded-full px-4 py-2 mb-6">
+              <TrendingUp className="w-4 h-4 text-green-400" />
+              <span className="text-sm font-medium text-green-100">
+                Premium Ethiopian Coffee Export
+              </span>
+            </div>
+
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold mb-6">
+              <span className="text-white">Our Coffee</span>
+              <br />
+              <span className="bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent">
+                Products
+              </span>
+            </h1>
+
+            <p className="text-xl text-gray-200 max-w-3xl mx-auto mb-8">
+              Discover our premium selection of Ethiopian Arabica coffee beans,
+              sourced from the finest regions and available for global export
+            </p>
+
+            <div className="flex flex-wrap gap-4 justify-center">
+              <button className="px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all">
+                Request Quote
+              </button>
+              <button className="px-8 py-3 bg-white/10 backdrop-blur-md border-2 border-white/30 text-white font-semibold rounded-full hover:bg-white/20 transition-all">
+                Download Catalog
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Introduction Section */}
+      <section className="py-20 bg-white">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-4xl mx-auto text-center mb-16">
+            <h2 className="text-sm font-semibold text-green-600 tracking-widest uppercase mb-3">
+              Export Excellence
+            </h2>
+            <h3 className="text-4xl font-bold mb-6 text-gray-900">
+              Ethiopia&apos;s Finest Coffee for Global Markets
+            </h3>
+            <div className="h-1 w-24 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto rounded-full mb-6"></div>
+            <p className="text-lg text-gray-600 leading-relaxed mb-6">
+              As a{" "}
+              <span className="font-semibold text-green-700">
+                premium Ethiopian coffee exporter
+              </span>
+              , we specialize in delivering exceptional Arabica green coffee
+              beans to discerning buyers worldwide. Our portfolio includes both{" "}
+              <span className="font-semibold">specialty grade (Grade 1-2)</span>{" "}
+              and
+              <span className="font-semibold">
+                {" "}
+                commercial grade (Grade 3-5)
+              </span>{" "}
+              coffees from Ethiopia&apos;s most renowned growing regions.
+            </p>
+            <p className="text-lg text-gray-600 leading-relaxed">
+              Every shipment comes with complete{" "}
+              <span className="font-semibold text-green-700">
+                traceability documentation
+              </span>
+              , quality certifications, and our commitment to sustainable
+              sourcing. Whether you&apos;re looking for small specialty lots or
+              large commercial volumes, we ensure consistent quality and
+              reliable delivery.
+            </p>
+          </div>
+
+          {/* Export Features */}
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16"
+          >
+            {exportFeatures.map((feature, index) => (
+              <motion.div
+                key={index}
+                variants={itemVariants}
+                className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border border-green-200 hover:shadow-lg transition-all"
+              >
+                <div className="bg-green-600 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+                  <feature.icon className="w-6 h-6 text-white" />
+                </div>
+                <h4 className="text-lg font-bold text-gray-900 mb-2">
+                  {feature.title}
+                </h4>
+                <p className="text-sm text-gray-600">{feature.description}</p>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Filter Section */}
+      <section className="py-8 bg-gray-50 border-y border-gray-200">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap gap-4 justify-center items-center">
+            <span className="text-gray-700 font-medium">Filter by Grade:</span>
+            <button
+              onClick={() => setFilter("all")}
+              className={`px-6 py-2 rounded-full font-medium transition-all ${
+                filter === "all"
+                  ? "bg-green-600 text-white shadow-md"
+                  : "bg-white text-gray-700 hover:bg-gray-100"
+              }`}
             >
-              <CoffeeCard coffee={coffee} />
-            </motion.div>
-          ))}
+              All Products
+            </button>
+            <button
+              onClick={() => setFilter("specialty")}
+              className={`px-6 py-2 rounded-full font-medium transition-all ${
+                filter === "specialty"
+                  ? "bg-green-600 text-white shadow-md"
+                  : "bg-white text-gray-700 hover:bg-gray-100"
+              }`}
+            >
+              Specialty Grade (1-2)
+            </button>
+            <button
+              onClick={() => setFilter("commercial")}
+              className={`px-6 py-2 rounded-full font-medium transition-all ${
+                filter === "commercial"
+                  ? "bg-green-600 text-white shadow-md"
+                  : "bg-white text-gray-700 hover:bg-gray-100"
+              }`}
+            >
+              Commercial Grade (4-5)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Products Grid */}
+      <section className="py-20 bg-gradient-to-b from-white to-gray-50">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+          >
+            {filteredCoffees.map((coffee) => (
+              <motion.div key={coffee.id} variants={itemVariants}>
+                <CoffeeCard coffee={coffee} />
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-20 bg-gradient-to-br from-green-600 to-emerald-700 text-white">
+        <div className="container mx-auto px-4 text-center">
+          <Leaf className="w-16 h-16 mx-auto mb-6 text-green-200" />
+          <h2 className="text-4xl font-bold mb-6">Ready to Order?</h2>
+          <p className="text-xl text-green-100 max-w-2xl mx-auto mb-8">
+            Contact us today for pricing, samples, and shipping information. Our
+            team is ready to assist with your coffee export needs.
+          </p>
+          <div className="flex flex-wrap gap-4 justify-center">
+            <a
+              href="/contact"
+              className="px-8 py-4 bg-white text-green-700 font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all"
+            >
+              Request Quote
+            </a>
+            <a
+              href="/contact"
+              className="px-8 py-4 bg-white/10 backdrop-blur-md border-2 border-white/30 text-white font-semibold rounded-full hover:bg-white/20 transition-all"
+            >
+              Schedule Meeting
+            </a>
+          </div>
         </div>
       </section>
     </div>

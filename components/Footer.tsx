@@ -1,8 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { Facebook, Instagram, Youtube, Linkedin, Github } from "lucide-react";
-import { motion } from "framer-motion";
+import { Facebook, Instagram, Youtube, Linkedin, Github, Mail, Phone, MapPin } from "lucide-react";
 
 interface SocialLink {
   name: string;
@@ -30,165 +29,192 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="relative bg-[#0B7A2D] text-white px-4 py-8 overflow-hidden">
-      <div className="container mx-auto px-6 lg:px-8">
-        <div className="max-w-8xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl"
-          >
-            {/* Logo Section */}
-            <div className="flex flex-col items-center md:items-start">
-              <Link href="/" className="text-lg">
+    <footer className="relative bg-gradient-to-b from-[#0B7A2D] to-[#095a22] text-white overflow-hidden">
+      <div className="container mx-auto px-6 lg:px-8 py-12">
+        <div className="max-w-7xl mx-auto">
+          {/* Main Footer Content */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+
+            {/* Company Info & Logo */}
+            <div className="flex flex-col items-center md:items-start lg:col-span-1">
+              <Link href="/" className="mb-4">
                 <Image
-                  src="/new-logo.png"
+                  src="/esset_new_logo.png"
                   alt="EssetCoffee Logo"
-                  width={150}
-                  height={150}
+                  width={120}
+                  height={120}
                   className="filter brightness-100 contrast-100"
+                  priority
                 />
               </Link>
-              <div className="flex items-center gap-4 mt-4">
+              <p className="text-sm text-gray-200 mb-4 text-center md:text-left max-w-xs">
+                Premium Ethiopian coffee exporter bringing authentic flavors from our farms to your cup.
+              </p>
+
+              {/* Social Media Links */}
+              <div className="flex items-center gap-3 mt-2">
                 {socialLinks.map(({ name, url, Icon }) => (
                   <Link
                     key={name}
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:opacity-80"
+                    className="bg-white/10 hover:bg-white/20 p-2 rounded-full transition-all duration-300 hover:scale-110"
                     aria-label={name}
                   >
-                    <Icon className="w-6 h-6 text-white" />
+                    <Icon className="w-5 h-5 text-white" />
                   </Link>
                 ))}
-
                 <Link
                   href="https://www.tiktok.com/@__eset_coffe__?_t=ZM-8uGgRCuCf49&_r=1"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:opacity-80"
+                  className="bg-white/10 hover:bg-white/20 p-2 rounded-full transition-all duration-300 hover:scale-110"
                   aria-label="TikTok"
                 >
                   <Image
                     src="/tiktok.svg"
                     alt="TikTok"
-                    width={24}
-                    height={24}
-                    className="w-6 h-6 filter brightness-0 invert"
+                    width={20}
+                    height={20}
+                    className="w-5 h-5 filter brightness-0 invert"
                   />
                 </Link>
               </div>
             </div>
-            {/* Quick Links Section */}
+
+            {/* Quick Links */}
             <div className="text-center md:text-left">
-              <h2 className="text-2xl font-semibold mb-4">Quick Links</h2>
-              <nav className="flex flex-col gap-2">
-                {["Home", "About", "Contact", "Products"].map((link) => (
-                  <Link
-                    key={link}
-                    href={`/${link.toLowerCase()}`}
-                    className="hover:underline"
-                  >
-                    {link}
-                  </Link>
-                ))}
+              <h3 className="text-lg font-bold mb-4 text-white border-b-2 border-white/30 pb-2 inline-block">
+                Quick Links
+              </h3>
+              <nav className="flex flex-col gap-2.5">
+                <Link href="/" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
+                  Home
+                </Link>
+                <Link href="/about" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
+                  About Us
+                </Link>
+                <Link href="/product" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
+                  Our Products
+                </Link>
+                <Link href="/contact" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
+                  Contact
+                </Link>
+                <Link href="/arrangemeeting" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
+                  Schedule Meeting
+                </Link>
               </nav>
             </div>
-            {/* Support Section */}
+
+            {/* Products */}
             <div className="text-center md:text-left">
-              <h2 className="text-2xl font-semibold mb-4">Support</h2>
-              <div className="space-y-2">
-                <p>
-                  Have questions?{" "}
-                  <Link href="/contact" className="underline">
-                    Get in touch
-                  </Link>{" "}
-                </p>
-                <p>
-                  Call us:{" "}
-                  <a href="tel:+251906626262" className="hover:underline">
-                    +251 90 662 6262
-                  </a>
-                </p>
-                <p>
-                  Email:{" "}
-                  <a
-                    href="mailto:esetecoffee@gmail.com"
-                    className="hover:underline"
-                  >
-                    contact@aditama.com
-                  </a>
-                </p>
+              <h3 className="text-lg font-bold mb-4 text-white border-b-2 border-white/30 pb-2 inline-block">
+                Our Coffee
+              </h3>
+              <nav className="flex flex-col gap-2.5">
+                <Link href="/product" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
+                  Yirgacheffe
+                </Link>
+                <Link href="/product" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
+                  Sidamo
+                </Link>
+                <Link href="/product" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
+                  Harrar
+                </Link>
+                <Link href="/product" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
+                  Limu
+                </Link>
+                <Link href="/product" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
+                  View All Products
+                </Link>
+              </nav>
+            </div>
+
+            {/* Contact Information */}
+            <div className="text-center md:text-left">
+              <h3 className="text-lg font-bold mb-4 text-white border-b-2 border-white/30 pb-2 inline-block">
+                Get In Touch
+              </h3>
+              <div className="flex flex-col gap-3">
+                <div className="flex items-start gap-3 text-gray-200">
+                  <Phone className="w-5 h-5 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <a href="tel:+251906626262" className="hover:text-white transition-colors">
+                      +251 90 662 6262
+                    </a>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 text-gray-200">
+                  <Mail className="w-5 h-5 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <a href="mailto:esetecoffee@gmail.com" className="hover:text-white transition-colors break-all">
+                      esetecoffee@gmail.com
+                    </a>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 text-gray-200">
+                  <MapPin className="w-5 h-5 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm">
+                      Ethiopia
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
-          </motion.div>
+          </div>
 
-          {/* Developed By Section */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="text-center mt-12 bg-green-400 text-black py-4 rounded-lg shadow-md"
-          >
-            <p className="text-lg font-semibold">
-              Developed by{" "}
-              <Link
-                href="https://www.linkedin.com/in/yabibal-eshetie-262097333/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#0B7A2D] font-bold underline"
-              >
-                Yabibal Eshetie
-              </Link>
+          {/* Divider */}
+          <div className="border-t border-white/20 mt-10 mb-6"></div>
+
+          {/* Bottom Section - Copyright */}
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-200">
+            <p className="text-center md:text-left">
+              © {new Date().getFullYear()} EssetCoffee. All rights reserved.
             </p>
-            <div className="flex justify-center gap-4 mt-2">
-              <Link
-                href="https://github.com/Yab112"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:opacity-80"
-                aria-label="GitHub"
-              >
-                <Github className="text-[#0B7A2D]"/> 
+            <div className="flex gap-6">
+              <Link href="/contact" className="hover:text-white transition-colors">
+                Privacy Policy
               </Link>
-              <Link
-                href="https://www.linkedin.com/in/yabibal-eshetie-262097333/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:opacity-80"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="w-6 h-6 text-[#0B7A2D]" />
+              <Link href="/contact" className="hover:text-white transition-colors">
+                Terms of Service
               </Link>
             </div>
-          </motion.div>
-
-          {/* Copyright */}
-          <div className="text-center mt-8">
-            <p>© 2024 — all rights reserved</p>
           </div>
         </div>
       </div>
 
-      <div className="hidden md:flex absolute -bottom-12 -right-32 w-full h-24 justify-end items-end mr-12">
+      {/* Decorative Coffee Plants */}
+      <div className="hidden md:flex absolute -bottom-12 -right-32 w-full h-24 justify-end items-end mr-12 pointer-events-none">
         <Image
           src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734436308/Pngtree_coffee_plant_and_branches_17778787_xuayxw.png"
           alt="Decorative coffee plant"
           width={600}
           height={300}
-          className="object-contain md:w-1/2 md:h-auto"
+          className="object-contain md:w-1/2 md:h-auto opacity-30"
         />
       </div>
-      <div className="hidden md:flex absolute -bottom-12 -right-48 w-full h-24 justify-end items-end mr-12">
-        <Image
-          src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734436308/Pngtree_coffee_plant_and_branches_17778787_xuayxw.png"
-          alt="Decorative coffee plant"
-          width={500}
-          height={300}
-          className="object-contain md:w-1/3 md:h-auto"
-        />
+
+      {/* Developer Credit - Subtle at the very bottom */}
+      <div className="bg-black/20 py-2">
+        <div className="container mx-auto px-6">
+          <p className="text-center text-xs text-gray-300">
+            Designed & Developed by{" "}
+            <Link
+              href="https://www.linkedin.com/in/yabibal-eshetie-262097333/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white hover:text-gray-100 font-medium inline-flex items-center gap-1 group"
+            >
+              Yabibal Eshetie
+              <span className="inline-flex gap-1.5 ml-1">
+                <Github className="w-3 h-3 opacity-70 group-hover:opacity-100 transition-opacity" />
+                <Linkedin className="w-3 h-3 opacity-70 group-hover:opacity-100 transition-opacity" />
+              </span>
+            </Link>
+          </p>
+        </div>
       </div>
     </footer>
   );

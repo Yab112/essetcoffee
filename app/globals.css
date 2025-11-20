@@ -204,3 +204,44 @@ img {
   }
 }
 
+/* Hide scrollbar on YouTube iframe and all iframes */
+iframe {
+  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important; /* IE and Edge */
+  overflow: hidden !important;
+}
+
+iframe::-webkit-scrollbar {
+  display: none !important; /* Chrome, Safari, Opera */
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Hide scrollbar on iframe containers */
+div[class*="overflow"] iframe,
+div[ref*="videoContainer"] iframe {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  overflow: hidden !important;
+}
+
+div[class*="overflow"] iframe::-webkit-scrollbar,
+div[ref*="videoContainer"] iframe::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Hide scrollbar on horizontal scroll containers */
+div[class*="overflow-x"]::-webkit-scrollbar,
+div[ref*="scrollRef"]::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+div[class*="overflow-x"] {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+

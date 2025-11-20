@@ -8,6 +8,7 @@ const nextConfig = {
         pathname: '**',
       },
     ],
+    unoptimized: false,
   },
   };
   export default nextConfig;
