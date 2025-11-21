@@ -107,16 +107,16 @@ export default function Header() {
           className="ml-2 sm:ml-4 flex items-center gap-2 sm:gap-3"
         >
           <Image
-            src="/finalesset.jpg"
+            src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1763712362/Eset_1_wdp0zl.png"
             alt="EssetCoffee Logo"
             width={50}
             height={50}
             className="filter brightness-100 contrast-100"
             priority
           />
-          {/* <span className="text-xl sm:text-2xl font-bold text-white drop-shadow-lg">
+          <span className="text-xl sm:text-2xl font-bold text-white drop-shadow-lg">
             EssetCoffee
-          </span> */}
+          </span>
         </Link>
       </div>
 
