@@ -107,7 +107,7 @@ export default function Header() {
           className="ml-2 sm:ml-4 flex items-center gap-2 sm:gap-3"
         >
           <Image
-            src="/mainlogo.png"
+            src="/finalesset.jpg"
             alt="EssetCoffee Logo"
             width={50}
             height={50}

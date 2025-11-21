@@ -42,7 +42,7 @@ export default function Footer() {
             <div className="flex flex-col items-center md:items-start lg:col-span-1">
               <Link href="/" className="mb-4">
                 <Image
-                  src="/mainlogo.png"
+                  src="/finalesset.jpg"
                   alt="EssetCoffee Logo"
                   width={120}
                   height={120}
