@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { FaLemon } from "react-icons/fa";
 import Image from "next/image";
+import Script from "next/script";
 
 const coffeeTypes = [
   {
@@ -230,6 +231,38 @@ export default function ProductsPage() {
   const [filter, setFilter] = useState("all");
   const { t } = useLanguage();
 
+  // Structured data for products
+  const productsJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "EssetCoffee Products",
+    description:
+      "Premium Ethiopian coffee varieties including Yirgacheffe, Sidamo, Harrar, Limu, Guji, Jimma, and Bale Mountain",
+    url: "https://www.esetcoffee.com/product",
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: coffeeTypes.map((coffee, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "Product",
+          name: coffee.name,
+          description: coffee.description,
+          category: "Coffee",
+          brand: {
+            "@type": "Brand",
+            name: "EssetCoffee",
+          },
+          offers: {
+            "@type": "Offer",
+            availability: "https://schema.org/InStock",
+            priceCurrency: "USD",
+          },
+        },
+      })),
+    },
+  };
+
   const filteredCoffees =
     filter === "all"
       ? coffeeTypes
@@ -240,190 +273,197 @@ export default function ProductsPage() {
         );
 
   return (
-    <div className="w-full">
-      {/* Hero Section */}
-      <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
-        <Image
-          src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734354081/coffee_h24lye.jpg"
-          alt="Ethiopian coffee"
-          fill
-          className="object-cover"
-          priority
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/40" />
+    <>
+      <Script
+        id="products-jsonld"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productsJsonLd) }}
+      />
+      <div className="w-full">
+        {/* Hero Section */}
+        <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
+          <Image
+            src="https://res.cloudinary.com/dqho0rsp3/image/upload/v1734354081/coffee_h24lye.jpg"
+            alt="Ethiopian coffee"
+            fill
+            className="object-cover"
+            priority
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/40" />
 
-        <div className="relative z-10 container mx-auto px-4 text-center text-white">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <div className="inline-flex items-center gap-2 bg-green-600/20 backdrop-blur-md border border-green-500/30 rounded-full px-4 py-2 mb-6">
-              <TrendingUp className="w-4 h-4 text-green-400" />
-              <span className="text-sm font-medium text-green-100">
-                {t("product.badge")}
-              </span>
-            </div>
+          <div className="relative z-10 container mx-auto px-4 text-center text-white">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
+            >
+              <div className="inline-flex items-center gap-2 bg-green-600/20 backdrop-blur-md border border-green-500/30 rounded-full px-4 py-2 mb-6">
+                <TrendingUp className="w-4 h-4 text-green-400" />
+                <span className="text-sm font-medium text-green-100">
+                  {t("product.badge")}
+                </span>
+              </div>
 
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold mb-6">
-              <span className="text-white">{t("product.title1")}</span>
-              <br />
-              <span className="bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent">
-                {t("product.title2")}
-              </span>
-            </h1>
+              <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold mb-6">
+                <span className="text-white">{t("product.title1")}</span>
+                <br />
+                <span className="bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent">
+                  {t("product.title2")}
+                </span>
+              </h1>
 
-            <p className="text-xl text-gray-200 max-w-3xl mx-auto mb-8">
-              {t("product.description")}
-            </p>
+              <p className="text-xl text-gray-200 max-w-3xl mx-auto mb-8">
+                {t("product.description")}
+              </p>
 
-            <div className="flex flex-wrap gap-4 justify-center">
-              <button className="px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all">
-                {t("product.requestQuote")}
-              </button>
-              <button className="px-8 py-3 bg-white/10 backdrop-blur-md border-2 border-white/30 text-white font-semibold rounded-full hover:bg-white/20 transition-all">
-                {t("product.downloadCatalog")}
-              </button>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Introduction Section */}
-      <section className="py-20 bg-white">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-4xl mx-auto text-center mb-16">
-            <h2 className="text-sm font-semibold text-green-600 tracking-widest uppercase mb-3">
-              {t("product.exportExcellence")}
-            </h2>
-            <h3 className="text-4xl font-bold mb-6 text-gray-900">
-              {t("product.ethiopiasFinest")}
-            </h3>
-            <div className="h-1 w-24 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto rounded-full mb-6"></div>
-            <p className="text-lg text-gray-600 leading-relaxed mb-6">
-              {t("product.introText")}{" "}
-              <span className="font-semibold text-green-700">
-                {t("product.premiumExporter")}
-              </span>
-              {t("product.introTextCont")}
-            </p>
+              <div className="flex flex-wrap gap-4 justify-center">
+                <button className="px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all">
+                  {t("product.requestQuote")}
+                </button>
+                <button className="px-8 py-3 bg-white/10 backdrop-blur-md border-2 border-white/30 text-white font-semibold rounded-full hover:bg-white/20 transition-all">
+                  {t("product.downloadCatalog")}
+                </button>
+              </div>
+            </motion.div>
           </div>
+        </section>
 
-          {/* Export Features */}
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16"
-          >
-            {exportFeaturesData.map((feature, index) => (
-              <motion.div
-                key={index}
-                variants={itemVariants}
-                className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border border-green-200 hover:shadow-lg transition-all"
+        {/* Introduction Section */}
+        <section className="py-20 bg-white">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-4xl mx-auto text-center mb-16">
+              <h2 className="text-sm font-semibold text-green-600 tracking-widest uppercase mb-3">
+                {t("product.exportExcellence")}
+              </h2>
+              <h3 className="text-4xl font-bold mb-6 text-gray-900">
+                {t("product.ethiopiasFinest")}
+              </h3>
+              <div className="h-1 w-24 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto rounded-full mb-6"></div>
+              <p className="text-lg text-gray-600 leading-relaxed mb-6">
+                {t("product.introText")}{" "}
+                <span className="font-semibold text-green-700">
+                  {t("product.premiumExporter")}
+                </span>
+                {t("product.introTextCont")}
+              </p>
+            </div>
+
+            {/* Export Features */}
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16"
+            >
+              {exportFeaturesData.map((feature, index) => (
+                <motion.div
+                  key={index}
+                  variants={itemVariants}
+                  className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border border-green-200 hover:shadow-lg transition-all"
+                >
+                  <div className="bg-green-600 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+                    <feature.icon className="w-6 h-6 text-white" />
+                  </div>
+                  <h4 className="text-lg font-bold text-gray-900 mb-2">
+                    {t(feature.titleKey)}
+                  </h4>
+                  <p className="text-sm text-gray-600">
+                    {t(feature.descriptionKey)}
+                  </p>
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Filter Section */}
+        <section className="py-8 bg-gray-50 border-y border-gray-200">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap gap-4 justify-center items-center">
+              <span className="text-gray-700 font-medium">
+                {t("product.filterByGrade")}:
+              </span>
+              <button
+                onClick={() => setFilter("all")}
+                className={`px-6 py-2 rounded-full font-medium transition-all ${
+                  filter === "all"
+                    ? "bg-green-600 text-white shadow-md"
+                    : "bg-white text-gray-700 hover:bg-gray-100"
+                }`}
               >
-                <div className="bg-green-600 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
-                  <feature.icon className="w-6 h-6 text-white" />
-                </div>
-                <h4 className="text-lg font-bold text-gray-900 mb-2">
-                  {t(feature.titleKey)}
-                </h4>
-                <p className="text-sm text-gray-600">
-                  {t(feature.descriptionKey)}
-                </p>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Filter Section */}
-      <section className="py-8 bg-gray-50 border-y border-gray-200">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap gap-4 justify-center items-center">
-            <span className="text-gray-700 font-medium">
-              {t("product.filterByGrade")}:
-            </span>
-            <button
-              onClick={() => setFilter("all")}
-              className={`px-6 py-2 rounded-full font-medium transition-all ${
-                filter === "all"
-                  ? "bg-green-600 text-white shadow-md"
-                  : "bg-white text-gray-700 hover:bg-gray-100"
-              }`}
-            >
-              {t("product.filterAll")}
-            </button>
-            <button
-              onClick={() => setFilter("specialty")}
-              className={`px-6 py-2 rounded-full font-medium transition-all ${
-                filter === "specialty"
-                  ? "bg-green-600 text-white shadow-md"
-                  : "bg-white text-gray-700 hover:bg-gray-100"
-              }`}
-            >
-              {t("product.filterSpecialty")}
-            </button>
-            <button
-              onClick={() => setFilter("commercial")}
-              className={`px-6 py-2 rounded-full font-medium transition-all ${
-                filter === "commercial"
-                  ? "bg-green-600 text-white shadow-md"
-                  : "bg-white text-gray-700 hover:bg-gray-100"
-              }`}
-            >
-              {t("product.filterCommercial")}
-            </button>
+                {t("product.filterAll")}
+              </button>
+              <button
+                onClick={() => setFilter("specialty")}
+                className={`px-6 py-2 rounded-full font-medium transition-all ${
+                  filter === "specialty"
+                    ? "bg-green-600 text-white shadow-md"
+                    : "bg-white text-gray-700 hover:bg-gray-100"
+                }`}
+              >
+                {t("product.filterSpecialty")}
+              </button>
+              <button
+                onClick={() => setFilter("commercial")}
+                className={`px-6 py-2 rounded-full font-medium transition-all ${
+                  filter === "commercial"
+                    ? "bg-green-600 text-white shadow-md"
+                    : "bg-white text-gray-700 hover:bg-gray-100"
+                }`}
+              >
+                {t("product.filterCommercial")}
+              </button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Products Grid */}
-      <section className="py-20 bg-gradient-to-b from-white to-gray-50">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-          >
-            {filteredCoffees.map((coffee) => (
-              <motion.div key={coffee.id} variants={itemVariants}>
-                <CoffeeCard coffee={coffee} />
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-br from-green-600 to-emerald-700 text-white">
-        <div className="container mx-auto px-4 text-center">
-          <Leaf className="w-16 h-16 mx-auto mb-6 text-green-200" />
-          <h2 className="text-4xl font-bold mb-6">
-            {t("product.readyToOrder")}
-          </h2>
-          <p className="text-xl text-green-100 max-w-2xl mx-auto mb-8">
-            {t("product.readyToOrderDesc")}
-          </p>
-          <div className="flex flex-wrap gap-4 justify-center">
-            <a
-              href="/contact"
-              className="px-8 py-4 bg-white text-green-700 font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all"
+        {/* Products Grid */}
+        <section className="py-20 bg-gradient-to-b from-white to-gray-50">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
             >
-              {t("product.requestQuote")}
-            </a>
-            <a
-              href="/contact"
-              className="px-8 py-4 bg-white/10 backdrop-blur-md border-2 border-white/30 text-white font-semibold rounded-full hover:bg-white/20 transition-all"
-            >
-              {t("header.scheduleMeeting")}
-            </a>
+              {filteredCoffees.map((coffee) => (
+                <motion.div key={coffee.id} variants={itemVariants}>
+                  <CoffeeCard coffee={coffee} />
+                </motion.div>
+              ))}
+            </motion.div>
           </div>
-        </div>
-      </section>
-    </div>
+        </section>
+
+        {/* CTA Section */}
+        <section className="py-20 bg-gradient-to-br from-green-600 to-emerald-700 text-white">
+          <div className="container mx-auto px-4 text-center">
+            <Leaf className="w-16 h-16 mx-auto mb-6 text-green-200" />
+            <h2 className="text-4xl font-bold mb-6">
+              {t("product.readyToOrder")}
+            </h2>
+            <p className="text-xl text-green-100 max-w-2xl mx-auto mb-8">
+              {t("product.readyToOrderDesc")}
+            </p>
+            <div className="flex flex-wrap gap-4 justify-center">
+              <a
+                href="/contact"
+                className="px-8 py-4 bg-white text-green-700 font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all"
+              >
+                {t("product.requestQuote")}
+              </a>
+              <a
+                href="/contact"
+                className="px-8 py-4 bg-white/10 backdrop-blur-md border-2 border-white/30 text-white font-semibold rounded-full hover:bg-white/20 transition-all"
+              >
+                {t("header.scheduleMeeting")}
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </>
   );
 }
