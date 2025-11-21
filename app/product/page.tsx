@@ -2,6 +2,7 @@
 import { useState } from "react";
 import CoffeeCard from "@/components/CoffeeCard";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/hooks/useLanguage";
 import {
   Coffee,
   Flower,
@@ -178,27 +179,32 @@ const coffeeTypes = [
   },
 ];
 
-const exportFeatures = [
+interface ExportFeature {
+  icon: React.ElementType;
+  titleKey: string;
+  descriptionKey: string;
+}
+
+const exportFeaturesData: ExportFeature[] = [
   {
     icon: Award,
-    title: "Certified Quality",
-    description:
-      "Grade 1-5 available with international quality certifications",
+    titleKey: "product.directSourcing",
+    descriptionKey: "product.directSourcingDesc",
   },
   {
     icon: Package,
-    title: "Flexible Packaging",
-    description: "60kg jute bags, vacuum packs, or custom packaging solutions",
+    titleKey: "product.qualityAssurance",
+    descriptionKey: "product.qualityAssuranceDesc",
   },
   {
     icon: Globe,
-    title: "Global Shipping",
-    description: "Reliable export to 15+ countries worldwide",
+    titleKey: "product.sustainablePractices",
+    descriptionKey: "product.sustainablePracticesDesc",
   },
   {
     icon: CheckCircle,
-    title: "Full Traceability",
-    description: "Complete farm-to-port traceability for all shipments",
+    titleKey: "product.fullTraceability",
+    descriptionKey: "product.fullTraceabilityDesc",
   },
 ];
 
@@ -222,6 +228,7 @@ const itemVariants = {
 
 export default function ProductsPage() {
   const [filter, setFilter] = useState("all");
+  const { t } = useLanguage();
 
   const filteredCoffees =
     filter === "all"
@@ -254,29 +261,28 @@ export default function ProductsPage() {
             <div className="inline-flex items-center gap-2 bg-green-600/20 backdrop-blur-md border border-green-500/30 rounded-full px-4 py-2 mb-6">
               <TrendingUp className="w-4 h-4 text-green-400" />
               <span className="text-sm font-medium text-green-100">
-                Premium Ethiopian Coffee Export
+                {t("product.badge")}
               </span>
             </div>
 
             <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold mb-6">
-              <span className="text-white">Our Coffee</span>
+              <span className="text-white">{t("product.title1")}</span>
               <br />
               <span className="bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent">
-                Products
+                {t("product.title2")}
               </span>
             </h1>
 
             <p className="text-xl text-gray-200 max-w-3xl mx-auto mb-8">
-              Discover our premium selection of Ethiopian Arabica coffee beans,
-              sourced from the finest regions and available for global export
+              {t("product.description")}
             </p>
 
             <div className="flex flex-wrap gap-4 justify-center">
               <button className="px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all">
-                Request Quote
+                {t("product.requestQuote")}
               </button>
               <button className="px-8 py-3 bg-white/10 backdrop-blur-md border-2 border-white/30 text-white font-semibold rounded-full hover:bg-white/20 transition-all">
-                Download Catalog
+                {t("product.downloadCatalog")}
               </button>
             </div>
           </motion.div>
@@ -288,36 +294,18 @@ export default function ProductsPage() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center mb-16">
             <h2 className="text-sm font-semibold text-green-600 tracking-widest uppercase mb-3">
-              Export Excellence
+              {t("product.exportExcellence")}
             </h2>
             <h3 className="text-4xl font-bold mb-6 text-gray-900">
-              Ethiopia&apos;s Finest Coffee for Global Markets
+              {t("product.ethiopiasFinest")}
             </h3>
             <div className="h-1 w-24 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto rounded-full mb-6"></div>
             <p className="text-lg text-gray-600 leading-relaxed mb-6">
-              As a{" "}
+              {t("product.introText")}{" "}
               <span className="font-semibold text-green-700">
-                premium Ethiopian coffee exporter
+                {t("product.premiumExporter")}
               </span>
-              , we specialize in delivering exceptional Arabica green coffee
-              beans to discerning buyers worldwide. Our portfolio includes both{" "}
-              <span className="font-semibold">specialty grade (Grade 1-2)</span>{" "}
-              and
-              <span className="font-semibold">
-                {" "}
-                commercial grade (Grade 3-5)
-              </span>{" "}
-              coffees from Ethiopia&apos;s most renowned growing regions.
-            </p>
-            <p className="text-lg text-gray-600 leading-relaxed">
-              Every shipment comes with complete{" "}
-              <span className="font-semibold text-green-700">
-                traceability documentation
-              </span>
-              , quality certifications, and our commitment to sustainable
-              sourcing. Whether you&apos;re looking for small specialty lots or
-              large commercial volumes, we ensure consistent quality and
-              reliable delivery.
+              {t("product.introTextCont")}
             </p>
           </div>
 
@@ -329,7 +317,7 @@ export default function ProductsPage() {
             viewport={{ once: true }}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16"
           >
-            {exportFeatures.map((feature, index) => (
+            {exportFeaturesData.map((feature, index) => (
               <motion.div
                 key={index}
                 variants={itemVariants}
@@ -339,9 +327,11 @@ export default function ProductsPage() {
                   <feature.icon className="w-6 h-6 text-white" />
                 </div>
                 <h4 className="text-lg font-bold text-gray-900 mb-2">
-                  {feature.title}
+                  {t(feature.titleKey)}
                 </h4>
-                <p className="text-sm text-gray-600">{feature.description}</p>
+                <p className="text-sm text-gray-600">
+                  {t(feature.descriptionKey)}
+                </p>
               </motion.div>
             ))}
           </motion.div>
@@ -352,7 +342,9 @@ export default function ProductsPage() {
       <section className="py-8 bg-gray-50 border-y border-gray-200">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap gap-4 justify-center items-center">
-            <span className="text-gray-700 font-medium">Filter by Grade:</span>
+            <span className="text-gray-700 font-medium">
+              {t("product.filterByGrade")}:
+            </span>
             <button
               onClick={() => setFilter("all")}
               className={`px-6 py-2 rounded-full font-medium transition-all ${
@@ -361,7 +353,7 @@ export default function ProductsPage() {
                   : "bg-white text-gray-700 hover:bg-gray-100"
               }`}
             >
-              All Products
+              {t("product.filterAll")}
             </button>
             <button
               onClick={() => setFilter("specialty")}
@@ -371,7 +363,7 @@ export default function ProductsPage() {
                   : "bg-white text-gray-700 hover:bg-gray-100"
               }`}
             >
-              Specialty Grade (1-2)
+              {t("product.filterSpecialty")}
             </button>
             <button
               onClick={() => setFilter("commercial")}
@@ -381,7 +373,7 @@ export default function ProductsPage() {
                   : "bg-white text-gray-700 hover:bg-gray-100"
               }`}
             >
-              Commercial Grade (4-5)
+              {t("product.filterCommercial")}
             </button>
           </div>
         </div>
@@ -410,23 +402,24 @@ export default function ProductsPage() {
       <section className="py-20 bg-gradient-to-br from-green-600 to-emerald-700 text-white">
         <div className="container mx-auto px-4 text-center">
           <Leaf className="w-16 h-16 mx-auto mb-6 text-green-200" />
-          <h2 className="text-4xl font-bold mb-6">Ready to Order?</h2>
+          <h2 className="text-4xl font-bold mb-6">
+            {t("product.readyToOrder")}
+          </h2>
           <p className="text-xl text-green-100 max-w-2xl mx-auto mb-8">
-            Contact us today for pricing, samples, and shipping information. Our
-            team is ready to assist with your coffee export needs.
+            {t("product.readyToOrderDesc")}
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
             <a
               href="/contact"
               className="px-8 py-4 bg-white text-green-700 font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all"
             >
-              Request Quote
+              {t("product.requestQuote")}
             </a>
             <a
               href="/contact"
               className="px-8 py-4 bg-white/10 backdrop-blur-md border-2 border-white/30 text-white font-semibold rounded-full hover:bg-white/20 transition-all"
             >
-              Schedule Meeting
+              {t("header.scheduleMeeting")}
             </a>
           </div>
         </div>

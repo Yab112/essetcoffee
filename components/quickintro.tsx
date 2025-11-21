@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Play } from "lucide-react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface VideoInfo {
   id: string;
@@ -41,6 +42,7 @@ const videoGallery: VideoInfo[] = [
 ];
 
 export default function AboutEssetCoffee() {
+  const { t } = useLanguage();
   const [currentVideo, setCurrentVideo] = useState<VideoInfo>(videoGallery[0]);
 
   return (
@@ -49,23 +51,22 @@ export default function AboutEssetCoffee() {
         {/* Header */}
         <div className="text-center max-w-4xl mx-auto mb-16">
           <h2 className="text-sm font-semibold text-green-600 tracking-widest uppercase mb-3">
-            Discover Our Story
+            {t("quickintro.discoverStory")}
           </h2>
           <h3 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-4">
-            <span className="text-gray-900">About</span>{" "}
+            <span className="text-gray-900">{t("quickintro.about")}</span>{" "}
             <span className="bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
-              EssetCoffee
+              {t("quickintro.essetCoffee")}
             </span>
           </h3>
           <div className="h-1 w-24 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto rounded-full mb-6"></div>
           <p className="text-lg text-gray-600 leading-relaxed">
-            From humble beginnings to global excellence - our journey in Ethiopian coffee
+            {t("quickintro.description")}
           </p>
         </div>
 
         {/* Main Content Grid */}
         <div className="grid lg:grid-cols-2 gap-12 items-start">
-
           {/* Left Column - Info Card */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
@@ -78,7 +79,7 @@ export default function AboutEssetCoffee() {
               <div className="bg-gradient-to-br from-green-600 to-emerald-700 p-8 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
                 <h4 className="text-3xl font-bold text-white relative z-10 mb-2">
-                  Our Journey
+                  {t("quickintro.ourJourney")}
                 </h4>
                 <div className="h-1 w-16 bg-white/50 rounded-full"></div>
               </div>
@@ -86,30 +87,31 @@ export default function AboutEssetCoffee() {
               {/* Content */}
               <div className="p-8">
                 <p className="text-gray-700 leading-relaxed mb-6">
-                  <span className="font-bold text-green-700">EssetCoffee</span> has run a successful business with partner company
-                  <span className="font-semibold"> DMT Exports</span> with offices in Ethiopia and UAE in the export of
-                  oil seeds, pulses and spices since <span className="font-semibold text-green-700">2004</span> before embarking in
-                  coffee business in <span className="font-semibold text-green-700">2020</span>.
+                  {t("quickintro.journeyText1")}
                 </p>
                 <p className="text-gray-700 leading-relaxed">
-                  Since its inception, ESET has exported <span className="font-semibold">premium and commercial grade Ethiopian Arabica green
-                  coffee</span> to Middle East, China, UK, and USA and recently launched its ground and roasted coffee having a presence in
-                  major supermarkets and coffee shops.
+                  {t("quickintro.journeyText2")}
                 </p>
 
                 {/* Stats */}
                 <div className="grid grid-cols-3 gap-4 mt-8 pt-6 border-t border-gray-200">
                   <div className="text-center">
                     <p className="text-3xl font-bold text-green-600">2004</p>
-                    <p className="text-xs text-gray-600 mt-1">Established</p>
+                    <p className="text-xs text-gray-600 mt-1">
+                      {t("quickintro.established")}
+                    </p>
                   </div>
                   <div className="text-center">
                     <p className="text-3xl font-bold text-green-600">15+</p>
-                    <p className="text-xs text-gray-600 mt-1">Countries</p>
+                    <p className="text-xs text-gray-600 mt-1">
+                      {t("quickintro.countries")}
+                    </p>
                   </div>
                   <div className="text-center">
                     <p className="text-3xl font-bold text-green-600">100%</p>
-                    <p className="text-xs text-gray-600 mt-1">Quality</p>
+                    <p className="text-xs text-gray-600 mt-1">
+                      {t("quickintro.quality")}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -143,7 +145,9 @@ export default function AboutEssetCoffee() {
               <h5 className="text-lg font-bold text-gray-900 mb-1">
                 {currentVideo.title}
               </h5>
-              <p className="text-sm text-gray-600">{currentVideo.description}</p>
+              <p className="text-sm text-gray-600">
+                {currentVideo.description}
+              </p>
             </div>
 
             {/* Video Thumbnails */}
@@ -169,13 +173,16 @@ export default function AboutEssetCoffee() {
                   {/* Play Overlay */}
                   <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
                     <div className="bg-white/90 rounded-full p-2">
-                      <Play className="w-4 h-4 text-green-600" fill="currentColor" />
+                      <Play
+                        className="w-4 h-4 text-green-600"
+                        fill="currentColor"
+                      />
                     </div>
                   </div>
                   {/* Active Indicator */}
                   {currentVideo.id === video.id && (
                     <div className="absolute top-2 right-2 bg-green-600 text-white text-xs px-2 py-1 rounded-full font-semibold">
-                      Playing
+                      {t("quickintro.playing")}
                     </div>
                   )}
                 </motion.div>
@@ -185,7 +192,6 @@ export default function AboutEssetCoffee() {
         </div>
 
         {/* Bottom CTA */}
-        
       </div>
     </section>
   );

@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Textarea } from "../../components/ui/textarea";
 import toast from "react-hot-toast";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export default function ContactPageClient() {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -47,7 +49,7 @@ export default function ContactPageClient() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const toastId = toast.loading("Sending your message...");
+    const toastId = toast.loading(t("contact.sendingMessage"));
     try {
       setloading(true);
       const response = await fetch("/api/Email", {
@@ -66,7 +68,7 @@ export default function ContactPageClient() {
 
       if (response.ok) {
         setloading(false);
-        toast.success("Email sent successfully!", { id: toastId });
+        toast.success(t("contact.emailSent"), { id: toastId });
         setFormData({
           firstName: "",
           lastName: "",
@@ -77,12 +79,12 @@ export default function ContactPageClient() {
       } else {
         setloading(false);
         const errorText = await response.text();
-        toast.error(`Failed to send email: ${errorText}`, { id: toastId });
+        toast.error(`${t("contact.emailFailed")} ${errorText}`, { id: toastId });
       }
     } catch (error) {
       setloading(false);
       console.error("Error sending email:", error);
-      toast.error("Something went wrong. Please try again later.", {
+      toast.error(t("contact.errorMessage"), {
         id: toastId,
       });
     }
@@ -107,28 +109,26 @@ export default function ContactPageClient() {
 
         <div className="absolute inset-0 flex flex-col justify-center items-center p-8 lg:p-12 text-center">
           <h1 className="text-3xl lg:text-4xl font-bold text-white mb-4">
-            Drop Us a Message
+            {t("contact.title")}
           </h1>
           <p className="text-base lg:text-lg text-white backdrop-blur-xl">
-            We`&apos`d love to hear from you! Use the form below to send us your
-            inquiries, and one of our representatives will get back to you as
-            soon as possible.
+            {t("contact.description")}
           </p>
         </div>
       </div>
 
       {/* Right Section (Form) */}
       <div className="lg:w-1/2 bg-white p-8 lg:p-12 rounded-lg shadow-lg">
-        <h2 className="text-2xl font-bold mb-4">Get in touch</h2>
+        <h2 className="text-2xl font-bold mb-4">{t("contact.getInTouch")}</h2>
         <p className="text-gray-600 mb-6 text-sm lg:text-base">
-          Feel free to reach out to us.
+          {t("contact.subtitle")}
         </p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               type="text"
               name="firstName"
-              placeholder="First Name"
+              placeholder={t("contact.firstName")}
               value={formData.firstName}
               onChange={handleChange}
               required
@@ -136,7 +136,7 @@ export default function ContactPageClient() {
             <Input
               type="text"
               name="lastName"
-              placeholder="Last Name"
+              placeholder={t("contact.lastName")}
               value={formData.lastName}
               onChange={handleChange}
               required
@@ -145,7 +145,7 @@ export default function ContactPageClient() {
           <Input
             type="email"
             name="email"
-            placeholder="Email"
+            placeholder={t("contact.email")}
             value={formData.email}
             onChange={handleChange}
             required
@@ -153,14 +153,14 @@ export default function ContactPageClient() {
           <Input
             type="text"
             name="subject"
-            placeholder="Subject"
+            placeholder={t("contact.subject")}
             value={formData.subject}
             onChange={handleChange}
             required
           />
           <Textarea
             name="message"
-            placeholder="Your Message"
+            placeholder={t("contact.yourMessage")}
             value={formData.message}
             onChange={handleChange}
             rows={4}
@@ -175,7 +175,7 @@ export default function ContactPageClient() {
                 : "bg-green-500 hover:bg-green-600"
             }`}
           >
-            {loading ? "Sending..." : "Send"}
+            {loading ? t("contact.sending") : t("contact.send")}
           </Button>
         </form>
       </div>

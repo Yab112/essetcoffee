@@ -1,23 +1,26 @@
 "use client"
 import Image from "next/image";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export default function Component() {
+  const { t } = useLanguage();
+  
   return (
     <div className="container mx-auto px-6 py-20">
       {/* Header */}
       <div className="text-center max-w-4xl mx-auto mb-16">
         <h2 className="text-sm font-semibold text-green-600 tracking-widest uppercase mb-3">
-          The Heart of Our Business
+          {t("ourPeople.subtitle")}
         </h2>
         <h3 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-4">
-          <span className="text-gray-900">Who&apos;s Behind</span>{" "}
+          <span className="text-gray-900">{t("ourPeople.title1")}</span>{" "}
           <span className="bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
-            Our Success?
+            {t("ourPeople.title2")}
           </span>
         </h3>
         <div className="h-1 w-24 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto rounded-full mb-6"></div>
         <p className="text-lg text-gray-600 leading-relaxed">
-          Dedicated people connecting coffee-growing communities with the world
+          {t("ourPeople.description")}
         </p>
       </div>
 
@@ -25,12 +28,12 @@ export default function Component() {
     {/* Left Text Content */}
     <div className="space-y-6">
       <p className="text-lg text-gray-600 leading-relaxed">
-        Behind every cup of coffee lies a story of <span className="font-semibold">dedication</span> and <span className="font-semibold">craftsmanship</span>. 
-        Our team—from expert farmers to quality specialists and global partners—works together to bring you exceptional coffee from bean to brew.
+        {t("ourPeople.text1")} <span className="font-semibold">{t("ourPeople.dedication")}</span> {t("ourPeople.and")} <span className="font-semibold">{t("ourPeople.craftsmanship")}</span>. 
+        {t("ourPeople.text1Cont")}
       </p>
       <p className="text-lg text-gray-600 leading-relaxed">
-        We connect coffee-growing communities with the world, building <span className="font-semibold">trust</span>, 
-        ensuring <span className="font-semibold">quality</span>, and supporting a more <span className="font-semibold text-green-600">sustainable future</span> for all.
+        {t("ourPeople.text2")} <span className="font-semibold">{t("ourPeople.trust")}</span>, 
+        {t("ourPeople.ensuring")} <span className="font-semibold">{t("ourPeople.quality")}</span>, {t("ourPeople.andSupporting")} <span className="font-semibold text-green-600">{t("ourPeople.sustainableFuture")}</span> {t("ourPeople.text2Cont")}
       </p>
     </div>
 
