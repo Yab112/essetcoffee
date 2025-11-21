@@ -2,42 +2,50 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Coffee, Users, Leaf, DollarSign, BookOpen, Target } from "lucide-react";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/hooks/useLanguage";
 
-const practices = [
+interface Practice {
+  icon: React.ElementType;
+  titleKey: string;
+  textKey: string;
+  color: string;
+}
+
+const practicesData: Practice[] = [
   {
     icon: Users,
-    title: "Meaningful Partnerships",
-    text: "Building reliable and meaningful relationships with buyers and farmers through trust, transparency, and mutual respect.",
+    titleKey: "coreValuesPage.meaningfulPartnerships",
+    textKey: "coreValuesPage.meaningfulPartnershipsDesc",
     color: "bg-blue-600",
   },
   {
     icon: Coffee,
-    title: "Value Every Grade",
-    text: "Recognizing the inherent value in all coffee types, from specialty to commercial grade, ensuring fair market opportunities.",
+    titleKey: "coreValuesPage.valueEveryGrade",
+    textKey: "coreValuesPage.valueEveryGradeDesc",
     color: "bg-amber-600",
   },
   {
     icon: Leaf,
-    title: "Uncompromised Traceability",
-    text: "Complete transparency and traceability of our coffee from farm to cup - a cornerstone principle we never compromise on.",
+    titleKey: "coreValuesPage.uncompromisedTraceability",
+    textKey: "coreValuesPage.uncompromisedTraceabilityDesc",
     color: "bg-green-600",
   },
   {
     icon: DollarSign,
-    title: "Fair Pricing",
-    text: "Ensuring equitable pricing throughout the value chain - from farmers to buyers and everyone in between.",
+    titleKey: "coreValuesPage.fairPricing",
+    textKey: "coreValuesPage.fairPricingDesc",
     color: "bg-purple-600",
   },
   {
     icon: BookOpen,
-    title: "Continuous Learning",
-    text: "Committed to best practices and innovation in serving customers, supporting communities, protecting the environment, and empowering employees.",
+    titleKey: "coreValuesPage.continuousLearning",
+    textKey: "coreValuesPage.continuousLearningDesc",
     color: "bg-indigo-600",
   },
   {
     icon: Target,
-    title: "Quality Excellence",
-    text: "Maintaining the highest standards in sourcing, processing, and delivering premium Ethiopian coffee to global markets.",
+    titleKey: "coreValuesPage.qualityExcellence",
+    textKey: "coreValuesPage.qualityExcellenceDesc",
     color: "bg-rose-600",
   },
 ];
@@ -65,6 +73,8 @@ const itemVariants = {
 };
 
 export default function CoreValues() {
+  const { t } = useLanguage();
+  
   return (
     <div className="w-full max-w-7xl mx-auto my-16 px-4">
       <Card className="bg-gradient-to-br from-white via-green-50/30 to-white border-green-100 shadow-xl overflow-hidden">
@@ -83,15 +93,14 @@ export default function CoreValues() {
               className="text-center"
             >
               <h2 className="text-sm font-semibold tracking-widest uppercase mb-3 text-green-100">
-                Our Foundation
+                {t("coreValuesPage.subtitle")}
               </h2>
               <h3 className="text-4xl md:text-5xl font-bold mb-4">
-                Core Values & Practices
+                {t("coreValuesPage.title")}
               </h3>
               <div className="h-1 w-24 bg-white/50 mx-auto rounded-full mb-6"></div>
               <p className="text-lg md:text-xl text-green-50 max-w-3xl mx-auto leading-relaxed">
-                EssetCoffee is dedicated to being the world&apos;s premier supplier of quality Ethiopian coffee,
-                delivered sustainably and ethically.
+                {t("coreValuesPage.description")}
               </p>
             </motion.div>
           </div>
@@ -107,7 +116,7 @@ export default function CoreValues() {
             className="mb-10"
           >
             <h4 className="text-2xl md:text-3xl font-bold text-center mb-8 text-gray-800">
-              How We Practice Excellence
+              {t("coreValuesPage.howWePractice")}
             </h4>
           </motion.div>
 
@@ -118,7 +127,7 @@ export default function CoreValues() {
             viewport={{ once: true, margin: "-50px" }}
             className="grid grid-cols-1 md:grid-cols-2 gap-6"
           >
-            {practices.map((item, index) => (
+            {practicesData.map((item, index) => (
               <motion.div
                 key={index}
                 variants={itemVariants}
@@ -135,10 +144,10 @@ export default function CoreValues() {
                     {/* Content */}
                     <div className="flex-1">
                       <h5 className="text-lg font-bold text-gray-900 mb-2">
-                        {item.title}
+                        {t(item.titleKey)}
                       </h5>
                       <p className="text-sm text-gray-600 leading-relaxed">
-                        {item.text}
+                        {t(item.textKey)}
                       </p>
                     </div>
                   </div>
@@ -160,8 +169,7 @@ export default function CoreValues() {
           >
             <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl p-8 border border-green-100">
               <p className="text-lg md:text-xl text-gray-700 leading-relaxed max-w-4xl mx-auto">
-                <span className="font-bold text-green-700">Our commitment:</span> From the Ethiopian highlands
-                to your cup, we ensure every bean tells a story of quality, sustainability, and social responsibility.
+                <span className="font-bold text-green-700">{t("coreValuesPage.commitment")}</span> {t("coreValuesPage.commitmentText")}
               </p>
             </div>
           </motion.div>

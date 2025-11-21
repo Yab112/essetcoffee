@@ -3,45 +3,43 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Calendar, MapPin } from "lucide-react";
+import { useLanguage } from "@/hooks/useLanguage";
 
-interface AwardType {
+interface AwardData {
   id: number;
-  title: string;
-  year: number;
-  location: string;
-  description: string;
-  longDescription: string;
+  titleKey: string;
+  yearKey: string;
+  locationKey: string;
+  descriptionKey: string;
+  longDescriptionKey: string;
   image: string;
 }
 
-const awards: AwardType[] = [
+const awardsData: AwardData[] = [
   {
     id: 1,
-    title: "London Coffee Exhibition",
-    year: 2022,
-    location: "London, UK",
-    description:
-      "Eset Coffee proudly participated in the first-ever Ethiopian coffee exhibition in London.",
-    longDescription:
-      "Honored to be part of the first-ever Ethiopian Coffee Exhibition held on December 17, 2022, in London. Organized in partnership with the Ethiopian Embassy and Ethiocoffee, showcasing the rich heritage and exceptional quality of Ethiopian coffee.",
+    titleKey: "awards.londonExhibition",
+    yearKey: "awards.londonYear",
+    locationKey: "awards.londonLocation",
+    descriptionKey: "awards.londonDesc",
+    longDescriptionKey: "awards.londonLongDesc",
     image:
       "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734465182/e75fcf84-b79c-4d83-8d77-02d8e0bb2b15_2-2880w_r0kxib.jpg",
   },
   {
     id: 2,
-    title: "Dubai Coffee Exhibition",
-    year: 2023,
-    location: "Dubai, UAE",
-    description:
-      "Eset Coffee delighted to participate in one of the most vibrant coffee exhibitions in the Middle East.",
-    longDescription:
-      "From January 11-13, 2023, showcased Ethiopian coffee at one of the Middle East's most vibrant coffee exhibitions. Presented Ethiopia's finest varieties including Yirgacheffe, Sidamo, and Harrar to global buyers and industry leaders.",
+    titleKey: "awards.dubaiExhibition",
+    yearKey: "awards.dubaiYear",
+    locationKey: "awards.dubaiLocation",
+    descriptionKey: "awards.dubaiDesc",
+    longDescriptionKey: "awards.dubaiLongDesc",
     image:
       "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734465819/IMG-20230111-WA0025-2880w_dd9spf.jpg",
   },
 ];
 
 export default function Awards() {
+  const { t } = useLanguage();
   return (
     <section className="bg-white py-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -54,24 +52,23 @@ export default function Awards() {
           className="text-center max-w-4xl mx-auto mb-16"
         >
           <h2 className="text-sm font-semibold text-green-600 tracking-widest uppercase mb-3">
-            Our Journey
+            {t("awards.subtitle")}
           </h2>
           <h3 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-4">
-            <span className="text-gray-900">International</span>{" "}
+            <span className="text-gray-900">{t("awards.title1")}</span>{" "}
             <span className="bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
-              Activities
+              {t("awards.title2")}
             </span>
           </h3>
           <div className="h-1 w-24 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto rounded-full mb-6"></div>
           <p className="text-lg text-gray-600 leading-relaxed">
-            Showcasing Ethiopian coffee excellence at prestigious global
-            exhibitions
+            {t("awards.description")}
           </p>
         </motion.div>
 
         {/* Exhibitions - Alternating Layout */}
         <div className="max-w-6xl mx-auto space-y-20">
-          {awards.map((award, index) => {
+          {awardsData.map((award, index) => {
             const isEven = index % 2 === 0;
 
             return (
@@ -90,7 +87,7 @@ export default function Awards() {
                   <div className="relative aspect-[4/3] rounded-2xl overflow-hidden group">
                     <Image
                       src={award.image}
-                      alt={award.title}
+                      alt={t(award.titleKey)}
                       fill
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
@@ -101,31 +98,33 @@ export default function Awards() {
                 {/* Content */}
                 <div className={isEven ? "" : "lg:col-start-1 lg:row-start-1"}>
                   <h3 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
-                    {award.title}
+                    {t(award.titleKey)}
                   </h3>
 
                   {/* Meta Info */}
                   <div className="flex flex-wrap gap-4 mb-6">
                     <div className="flex items-center gap-2 text-gray-600">
                       <Calendar className="w-5 h-5" />
-                      <span className="text-sm font-medium">{award.year}</span>
+                      <span className="text-sm font-medium">
+                        {t(award.yearKey)}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2 text-gray-600">
                       <MapPin className="w-5 h-5" />
                       <span className="text-sm font-medium">
-                        {award.location}
+                        {t(award.locationKey)}
                       </span>
                     </div>
                   </div>
 
                   <p className="text-lg text-gray-600 leading-relaxed mb-6">
-                    {award.longDescription}
+                    {t(award.longDescriptionKey)}
                   </p>
 
                   {/* Highlight Box */}
                   <div className="border-l-4 border-green-600 pl-6 py-2 bg-green-50 rounded-r-lg">
                     <p className="text-sm text-gray-700 italic">
-                      &quot;{award.description}&quot;
+                      &quot;{t(award.descriptionKey)}&quot;
                     </p>
                   </div>
                 </div>

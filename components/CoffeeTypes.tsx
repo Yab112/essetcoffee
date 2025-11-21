@@ -2,8 +2,10 @@
 import Link from "next/link";
 import { Coffee, ArrowRight, Leaf, Award, Globe } from "lucide-react";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export default function CoffeeTypes() {
+  const { t } = useLanguage();
   return (
     <section className="w-full py-20 bg-white">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -36,19 +38,16 @@ export default function CoffeeTypes() {
               </div>
 
               <h2 className="text-4xl lg:text-5xl font-bold text-white mb-4 leading-tight">
-                Explore Our
-                <br />
-                Coffee Varieties
+                {t("coffeeTypes.exploreVarieties")}
               </h2>
 
               <p className="text-lg text-gray-300 mb-8 max-w-xl">
-                Discover 7 distinct Ethiopian coffee varieties, each with unique
-                flavor profiles from renowned growing regions.
+                {t("coffeeTypes.exploreDesc")}
               </p>
 
               <Link href="/product">
                 <button className="inline-flex items-center gap-2 px-6 py-3 bg-white text-gray-900 font-semibold rounded-full hover:bg-gray-100 transition-all">
-                  View All Products
+                  {t("coffeeTypes.viewAllProducts")}
                   <ArrowRight className="w-5 h-5" />
                 </button>
               </Link>
@@ -87,10 +86,10 @@ export default function CoffeeTypes() {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-gray-900 mb-2">
-                    Specialty Grade
+                    {t("coffeeTypesCard.specialtyGrade")}
                   </h3>
                   <p className="text-sm text-gray-600">
-                    Premium Grade 1-2 coffees for discerning buyers worldwide
+                    {t("coffeeTypesCard.specialtyGradeDesc")}
                   </p>
                 </div>
               </div>
@@ -110,10 +109,10 @@ export default function CoffeeTypes() {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-gray-900 mb-2">
-                    Global Export
+                    {t("coffeeTypesCard.globalExport")}
                   </h3>
                   <p className="text-sm text-gray-600">
-                    Shipping to 15+ countries with full traceability
+                    {t("coffeeTypesCard.globalExportDesc")}
                   </p>
                 </div>
               </div>
@@ -133,10 +132,10 @@ export default function CoffeeTypes() {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-gray-900 mb-2">
-                    Sustainable
+                    {t("coffeeTypesCard.sustainable")}
                   </h3>
                   <p className="text-sm text-gray-600">
-                    Eco-friendly practices supporting 5000+ farmers
+                    {t("coffeeTypesCard.sustainableDesc")}
                   </p>
                 </div>
               </div>

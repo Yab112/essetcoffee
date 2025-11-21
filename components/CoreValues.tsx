@@ -11,62 +11,55 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/hooks/useLanguage";
 
 const coreValues = [
   {
     icon: Coffee,
-    title: "Premium Quality",
-    description:
-      "Sourcing the finest Ethiopian coffee beans with rigorous quality control from farm to cup.",
+    titleKey: "coreValues.premiumQuality",
+    descKey: "coreValues.premiumQualityDesc",
     color: "bg-amber-600",
   },
   {
     icon: Eye,
-    title: "Full Transparency",
-    description:
-      "Complete traceability and open communication throughout our entire supply chain.",
+    titleKey: "coreValues.fullTransparency",
+    descKey: "coreValues.fullTransparencyDesc",
     color: "bg-blue-600",
   },
   {
     icon: Leaf,
-    title: "Sustainability",
-    description:
-      "Committed to eco-friendly practices that protect our environment for future generations.",
+    titleKey: "coreValues.sustainability",
+    descKey: "coreValues.sustainabilityDesc",
     color: "bg-green-600",
   },
   {
     icon: Lightbulb,
-    title: "Innovation",
-    description:
-      "Embracing cutting-edge techniques while honoring traditional coffee cultivation methods.",
+    titleKey: "coreValues.innovation",
+    descKey: "coreValues.innovationDesc",
     color: "bg-purple-600",
   },
   {
     icon: Heart,
-    title: "Social Impact",
-    description:
-      "Empowering farming communities through fair trade and sustainable development programs.",
+    titleKey: "coreValues.socialImpact",
+    descKey: "coreValues.socialImpactDesc",
     color: "bg-red-600",
   },
   {
     icon: Globe2,
-    title: "Global Standards",
-    description:
-      "Meeting international quality certifications and exceeding global coffee industry benchmarks.",
+    titleKey: "coreValues.globalStandards",
+    descKey: "coreValues.globalStandardsDesc",
     color: "bg-indigo-600",
   },
   {
     icon: Award,
-    title: "Excellence",
-    description:
-      "Delivering award-winning coffee experiences through dedication and expertise.",
+    titleKey: "coreValues.excellence",
+    descKey: "coreValues.excellenceDesc",
     color: "bg-yellow-600",
   },
   {
     icon: TrendingUp,
-    title: "Growth",
-    description:
-      "Continuous improvement and expansion to serve the global coffee market better.",
+    titleKey: "coreValues.growth",
+    descKey: "coreValues.growthDesc",
     color: "bg-teal-600",
   },
 ];
@@ -94,6 +87,7 @@ const itemVariants = {
 };
 
 export default function CoreValues() {
+  const { t } = useLanguage();
   return (
     <section className="relative bg-gradient-to-br from-slate-50 via-green-50 to-slate-50 py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
       {/* Decorative Elements */}
@@ -112,16 +106,15 @@ export default function CoreValues() {
         >
           <div className="inline-block">
             <h2 className="text-sm font-semibold text-green-600 tracking-widest uppercase mb-2">
-              What We Stand For
+              {t("coreValues.subtitle")}
             </h2>
             <h3 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-4">
-              Our Core Values
+              {t("coreValues.title")}
             </h3>
             <div className="h-1 w-24 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto rounded-full"></div>
           </div>
           <p className="mt-6 text-lg text-gray-600 max-w-2xl mx-auto">
-            Guided by principles that ensure excellence, sustainability, and
-            positive impact in every cup
+            {t("coreValues.description")}
           </p>
         </motion.div>
 
@@ -133,9 +126,9 @@ export default function CoreValues() {
           viewport={{ once: true, margin: "-100px" }}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
         >
-          {coreValues.map((value) => (
+          {coreValues.map((value, index) => (
             <motion.div
-              key={value.title}
+              key={index}
               variants={itemVariants}
               whileHover={{ y: -8, scale: 1.02 }}
               className="group relative"
@@ -157,10 +150,10 @@ export default function CoreValues() {
                 {/* Content */}
                 <div className="relative">
                   <h4 className="text-xl font-bold text-gray-900 mb-3">
-                    {value.title}
+                    {t(value.titleKey)}
                   </h4>
                   <p className="text-sm text-gray-600 leading-relaxed">
-                    {value.description}
+                    {t(value.descKey)}
                   </p>
                 </div>
 

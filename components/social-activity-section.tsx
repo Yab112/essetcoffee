@@ -4,73 +4,71 @@ import * as React from "react";
 import Image from "next/image";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface ImageData {
   src: string;
   alt: string;
 }
 
-interface SectionData {
-  number: string;
-  title: string;
-  description: string;
-  mainImage: ImageData;
-  stat: string;
-  statLabel: string;
-}
+// interface SectionData {
+//   number: string;
+//   title: string;
+//   description: string;
+//   mainImage: ImageData;
+//   stat: string;
+//   statLabel: string;
+// }
 
-const sections: SectionData[] = [
+const sections = [
   {
     number: "01",
-    title: "Women Empowerment",
-    description:
-      "Training and resources for women coffee farmers, building sustainable businesses while preserving Ethiopian heritage.",
+    titleKey: "socialImpact.womenEmpowerment",
+    descKey: "socialImpact.womenDesc",
     mainImage: {
       src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363413/0B3A9806_zvxkgz.jpg",
       alt: "Woman coffee farmer",
     },
     stat: "2,500+",
-    statLabel: "Women Supported",
+    statLabelKey: "socialImpact.womenSupported",
   },
   {
     number: "02",
-    title: "Cultural Heritage",
-    description:
-      "Celebrating Ethiopia's coffee culture through festivals and traditional ceremonies across farming communities.",
+    titleKey: "socialImpact.culturalHeritage",
+    descKey: "socialImpact.culturalDesc",
     mainImage: {
       src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363396/0B3A9964_qxvxx5.jpg",
       alt: "Cultural festival",
     },
     stat: "50+",
-    statLabel: "Communities",
+    statLabelKey: "socialImpact.communities",
   },
   {
     number: "03",
-    title: "Health & Wellness",
-    description:
-      "Healthcare programs and wellness education for farming families ensuring sustainable community development.",
+    titleKey: "socialImpact.healthWellness",
+    descKey: "socialImpact.healthDesc",
     mainImage: {
       src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734375987/community_3_r4cvm5.webp",
       alt: "Community health",
     },
     stat: "15+",
-    statLabel: "Health Programs",
+    statLabelKey: "socialImpact.healthPrograms",
   },
   {
     number: "04",
-    title: "Environmental Care",
-    description:
-      "Eco-friendly farming and conservation to protect biodiversity, soil health, and combat climate change.",
+    titleKey: "socialImpact.environmental",
+    descKey: "socialImpact.environmentalDesc",
     mainImage: {
       src: "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365041/farm_5_juyakn.jpg",
       alt: "Sustainable farming",
     },
     stat: "10,000",
-    statLabel: "Acres Protected",
+    statLabelKey: "socialImpact.acresProtected",
   },
 ];
 
 export default function SocialImpact() {
+  const { t } = useLanguage();
   const [selectedImage, setSelectedImage] = React.useState<ImageData | null>(
     null
   );
@@ -87,17 +85,17 @@ export default function SocialImpact() {
           className="text-center max-w-4xl mx-auto mb-16"
         >
           <h2 className="text-sm font-semibold text-green-600 tracking-widest uppercase mb-3">
-            Making A Difference
+            {t("socialImpact.subtitle")}
           </h2>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6">
-            <span className="text-gray-900">Our</span>{" "}
+            <span className="text-gray-900">{t("socialImpact.title1")}</span>{" "}
             <span className="bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
-              Social Impact
+              {t("socialImpact.title2")}
             </span>
           </h1>
           <div className="h-1 w-24 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto rounded-full mb-6"></div>
           <p className="text-lg text-gray-600 leading-relaxed">
-            Creating lasting positive change in Ethiopian farming communities
+            {t("socialImpact.description")}
           </p>
         </motion.div>
 
@@ -143,11 +141,11 @@ export default function SocialImpact() {
                 {/* Content */}
                 <div className={isEven ? "" : "lg:col-start-1 lg:row-start-1"}>
                   <h3 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
-                    {section.title}
+                    {t(section.titleKey)}
                   </h3>
 
                   <p className="text-lg text-gray-600 leading-relaxed mb-8">
-                    {section.description}
+                    {t(section.descKey)}
                   </p>
 
                   {/* Stat */}
@@ -157,7 +155,7 @@ export default function SocialImpact() {
                         {section.stat}
                       </p>
                       <p className="text-sm text-gray-500 uppercase tracking-wider">
-                        {section.statLabel}
+                        {t(section.statLabelKey)}
                       </p>
                     </div>
                   </div>
@@ -176,17 +174,16 @@ export default function SocialImpact() {
           className="max-w-4xl mx-auto text-center mt-24"
         >
           <h3 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
-            Partner With Us
+            {t("socialImpact.partnerWithUs")}
           </h3>
           <p className="text-lg text-gray-600 mb-8">
-            Every shipment supports sustainable farming, empowers communities,
-            and protects Ethiopia&apos;s environment.
+            {t("socialImpact.joinDesc")}
           </p>
           <a
             href="/contact"
             className="inline-block px-8 py-4 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition-all"
           >
-            Get In Touch
+            {t("contact.getInTouch")}
           </a>
         </motion.div>
       </div>

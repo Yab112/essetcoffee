@@ -3,10 +3,24 @@ import React from "react";
 import { Instagram, Linkedin } from "lucide-react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/hooks/useLanguage";
 
-interface TeamMember {
+// interface TeamMember {
+//   name: string;
+//   position: string;
+//   bio: string;
+//   image: string;
+//   socialMedia: {
+//     twitter?: string;
+//     facebook?: string;
+//     instagram?: string;
+//     linkedin?: string;
+//   };
+// }
+
+interface TeamMemberData {
   name: string;
-  position: string;
+  positionKey: string;
   bio: string;
   image: string;
   socialMedia: {
@@ -17,20 +31,21 @@ interface TeamMember {
   };
 }
 
-const teamMembers: TeamMember[] = [
+const teamMembers: TeamMemberData[] = [
   {
     name: "Esete Barega",
-    position: "Founder and Owner",
+    positionKey: "team.founder",
     bio: "A mum and businesswoman, the company takes its name after 'Eset,' which means 'Value' in Amharic. Coffee had been Esete's family livelihood on a smaller scale, and it has been her dream to make it better and bigger. The demand for quality coffee, reliable partnerships with traders and farmers, and empowering women coffee farmer families inspires her the most.",
     image:
       "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363400/0B3A9561_qsrrx8.jpg",
     socialMedia: {
-      instagram: "https://www.instagram.com/esatebarega?igsh=MTl6ODJkYmdyYmNzeQ==",
+      instagram:
+        "https://www.instagram.com/esatebarega?igsh=MTl6ODJkYmdyYmNzeQ==",
     },
   },
   {
     name: "Tewodros Barega",
-    position: "Export Manager",
+    positionKey: "team.exportManager",
     bio: "Calm, direct, and practical with vast international trade experience. Abrham brings expertise in total coffee supply chain management, from farm, processing, storage, logistics, and export, ensuring everything happens smoothly on the ground.",
     image:
       "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363400/0B3A9561_qsrrx8.jpg",
@@ -40,12 +55,13 @@ const teamMembers: TeamMember[] = [
   },
   {
     name: "Etsub Dawit",
-    position: "Marketing and Events Manager",
+    positionKey: "team.marketingManager",
     bio: "Social media savvy and always multitasking, Etsub is passionate about coffee's intricate flavors. Known for her barista skills, she enjoys brewing coffee samples with her favorite V60 and engaging with attendees at exhibitions.",
     image:
       "https://res.cloudinary.com/dqho0rsp3/image/upload/v1740667563/1c563b5c-c5cc-4302-89d8-470ad28740e8.png",
     socialMedia: {
-      instagram: "https://www.instagram.com/dav_etsub?igsh=MXBtYnZzeXIyYTl0Ng==",
+      instagram:
+        "https://www.instagram.com/dav_etsub?igsh=MXBtYnZzeXIyYTl0Ng==",
     },
   },
 ];
@@ -72,7 +88,11 @@ const itemVariants = {
   },
 };
 
-const TeamMemberCard: React.FC<{ member: TeamMember; index: number }> = ({ member }) => (
+const TeamMemberCard: React.FC<{
+  member: TeamMemberData;
+  index: number;
+  t: (key: string) => string;
+}> = ({ member, t }) => (
   <motion.div
     variants={itemVariants}
     whileHover={{ y: -8, scale: 1.02 }}
@@ -93,7 +113,9 @@ const TeamMemberCard: React.FC<{ member: TeamMember; index: number }> = ({ membe
         {/* Name & Position Overlay */}
         <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
           <h3 className="text-2xl font-bold mb-1">{member.name}</h3>
-          <p className="text-sm font-medium text-green-200">{member.position}</p>
+          <p className="text-sm font-medium text-green-200">
+            {t(member.positionKey)}
+          </p>
         </div>
       </div>
 
@@ -105,7 +127,9 @@ const TeamMemberCard: React.FC<{ member: TeamMember; index: number }> = ({ membe
 
         {/* Social Media Links */}
         <div className="mt-4 pt-4 border-t border-gray-200 flex items-center gap-3">
-          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Connect:</span>
+          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            {t("team.connect")}
+          </span>
           {member.socialMedia.instagram && (
             <a
               href={member.socialMedia.instagram}
@@ -117,17 +141,18 @@ const TeamMemberCard: React.FC<{ member: TeamMember; index: number }> = ({ membe
               <Instagram size={18} />
             </a>
           )}
-          {member.socialMedia.linkedin && member.socialMedia.linkedin !== "" && (
-            <a
-              href={member.socialMedia.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 rounded-full bg-blue-100 text-blue-700 hover:bg-blue-600 hover:text-white transition-all duration-300"
-              aria-label="LinkedIn Profile"
-            >
-              <Linkedin size={18} />
-            </a>
-          )}
+          {member.socialMedia.linkedin &&
+            member.socialMedia.linkedin !== "" && (
+              <a
+                href={member.socialMedia.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 rounded-full bg-blue-100 text-blue-700 hover:bg-blue-600 hover:text-white transition-all duration-300"
+                aria-label="LinkedIn Profile"
+              >
+                <Linkedin size={18} />
+              </a>
+            )}
         </div>
 
         {/* Bottom Accent */}
@@ -138,6 +163,8 @@ const TeamMemberCard: React.FC<{ member: TeamMember; index: number }> = ({ membe
 );
 
 export default function MeetOurTeam() {
+  const { t } = useLanguage();
+
   return (
     <section className="py-20 bg-gradient-to-b from-white via-green-50/20 to-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -150,17 +177,17 @@ export default function MeetOurTeam() {
           className="text-center mb-16"
         >
           <h2 className="text-sm font-semibold text-green-600 tracking-widest uppercase mb-3">
-            The People Behind
+            {t("team.subtitle")}
           </h2>
           <h3 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-4">
-            <span className="text-gray-900">Meet Our</span>{" "}
+            <span className="text-gray-900">{t("team.title1")}</span>{" "}
             <span className="bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
-              Team
+              {t("team.title2")}
             </span>
           </h3>
           <div className="h-1 w-24 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto rounded-full mb-6"></div>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
-            Passionate professionals dedicated to bringing you the finest Ethiopian coffee with integrity and excellence
+            {t("team.description")}
           </p>
         </motion.div>
 
@@ -173,7 +200,7 @@ export default function MeetOurTeam() {
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
         >
           {teamMembers.map((member, index) => (
-            <TeamMemberCard key={index} member={member} index={index} />
+            <TeamMemberCard key={index} member={member} index={index} t={t} />
           ))}
         </motion.div>
       </div>

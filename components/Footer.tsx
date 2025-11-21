@@ -2,6 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Facebook, Instagram, Youtube, Linkedin, Github, Mail, Phone, MapPin } from "lucide-react";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface SocialLink {
   name: string;
@@ -10,6 +11,8 @@ interface SocialLink {
 }
 
 export default function Footer() {
+  const { t } = useLanguage();
+  
   const socialLinks: SocialLink[] = [
     {
       name: "Facebook",
@@ -39,7 +42,7 @@ export default function Footer() {
             <div className="flex flex-col items-center md:items-start lg:col-span-1">
               <Link href="/" className="mb-4">
                 <Image
-                  src="/esset_new_logo.png"
+                  src="/mainlogo.png"
                   alt="EssetCoffee Logo"
                   width={120}
                   height={120}
@@ -48,7 +51,7 @@ export default function Footer() {
                 />
               </Link>
               <p className="text-sm text-gray-200 mb-4 text-center md:text-left max-w-xs">
-                Premium Ethiopian coffee exporter bringing authentic flavors from our farms to your cup.
+                {t("footer.description")}
               </p>
 
               {/* Social Media Links */}
@@ -86,23 +89,23 @@ export default function Footer() {
             {/* Quick Links */}
             <div className="text-center md:text-left">
               <h3 className="text-lg font-bold mb-4 text-white border-b-2 border-white/30 pb-2 inline-block">
-                Quick Links
+                {t("footer.quickLinks")}
               </h3>
               <nav className="flex flex-col gap-2.5">
                 <Link href="/" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
-                  Home
+                  {t("footer.home")}
                 </Link>
                 <Link href="/about" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
-                  About Us
+                  {t("footer.aboutUs")}
                 </Link>
                 <Link href="/product" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
-                  Our Products
+                  {t("footer.ourProducts")}
                 </Link>
                 <Link href="/contact" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
-                  Contact
+                  {t("footer.contact")}
                 </Link>
                 <Link href="/arrangemeeting" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
-                  Schedule Meeting
+                  {t("footer.scheduleMeeting")}
                 </Link>
               </nav>
             </div>
@@ -110,23 +113,23 @@ export default function Footer() {
             {/* Products */}
             <div className="text-center md:text-left">
               <h3 className="text-lg font-bold mb-4 text-white border-b-2 border-white/30 pb-2 inline-block">
-                Our Coffee
+                {t("footer.ourCoffee")}
               </h3>
               <nav className="flex flex-col gap-2.5">
                 <Link href="/product" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
-                  Yirgacheffe
+                  {t("footer.yirgacheffe")}
                 </Link>
                 <Link href="/product" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
-                  Sidamo
+                  {t("footer.sidamo")}
                 </Link>
                 <Link href="/product" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
-                  Harrar
+                  {t("footer.harrar")}
                 </Link>
                 <Link href="/product" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
-                  Limu
+                  {t("footer.limu")}
                 </Link>
                 <Link href="/product" className="text-gray-200 hover:text-white hover:translate-x-1 transition-all duration-200">
-                  View All Products
+                  {t("footer.viewAllProducts")}
                 </Link>
               </nav>
             </div>
@@ -134,7 +137,7 @@ export default function Footer() {
             {/* Contact Information */}
             <div className="text-center md:text-left">
               <h3 className="text-lg font-bold mb-4 text-white border-b-2 border-white/30 pb-2 inline-block">
-                Get In Touch
+                {t("footer.getInTouch")}
               </h3>
               <div className="flex flex-col gap-3">
                 <div className="flex items-start gap-3 text-gray-200">
@@ -171,14 +174,14 @@ export default function Footer() {
           {/* Bottom Section - Copyright */}
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-200">
             <p className="text-center md:text-left">
-              © {new Date().getFullYear()} EssetCoffee. All rights reserved.
+              © {new Date().getFullYear()} EssetCoffee. {t("footer.allRightsReserved")}
             </p>
             <div className="flex gap-6">
               <Link href="/contact" className="hover:text-white transition-colors">
-                Privacy Policy
+                {t("footer.privacyPolicy")}
               </Link>
               <Link href="/contact" className="hover:text-white transition-colors">
-                Terms of Service
+                {t("footer.termsOfService")}
               </Link>
             </div>
           </div>
@@ -200,7 +203,7 @@ export default function Footer() {
       <div className="bg-black/20 py-2">
         <div className="container mx-auto px-6">
           <p className="text-center text-xs text-gray-300">
-            Designed & Developed by{" "}
+            {t("footer.designedBy")}{" "}
             <Link
               href="https://www.linkedin.com/in/yabibal-eshetie-262097333/"
               target="_blank"

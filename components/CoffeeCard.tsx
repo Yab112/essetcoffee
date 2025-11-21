@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import { ChevronDown } from "lucide-react";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export interface CoffeeVariety {
   id: number;
@@ -25,6 +26,7 @@ interface CoffeeCardProps {
 
 export default function CoffeeCard({ coffee, className }: CoffeeCardProps) {
   const [isOpen, setIsOpen] = React.useState(false);
+  const { t } = useLanguage();
 
   return (
     <motion.div
@@ -52,22 +54,22 @@ export default function CoffeeCard({ coffee, className }: CoffeeCardProps) {
         {/* Info Grid */}
         <div className="grid grid-cols-2 gap-4 mb-6 text-sm">
           <div>
-            <p className="text-gray-500 text-xs uppercase tracking-wide mb-1">Type</p>
+            <p className="text-gray-500 text-xs uppercase tracking-wide mb-1">{t("coffeeCard.type")}</p>
             <p className="font-medium text-gray-900">{coffee.types.join(", ")}</p>
           </div>
           {coffee.grade && (
             <div>
-              <p className="text-gray-500 text-xs uppercase tracking-wide mb-1">Grade</p>
+              <p className="text-gray-500 text-xs uppercase tracking-wide mb-1">{t("coffeeCard.grade")}</p>
               <p className="font-medium text-gray-900">{coffee.grade}</p>
             </div>
           )}
           <div>
-            <p className="text-gray-500 text-xs uppercase tracking-wide mb-1">Altitude</p>
+            <p className="text-gray-500 text-xs uppercase tracking-wide mb-1">{t("coffeeCard.altitude")}</p>
             <p className="font-medium text-gray-900">{coffee.altitude.min}-{coffee.altitude.max}m</p>
           </div>
           {coffee.processing && (
             <div>
-              <p className="text-gray-500 text-xs uppercase tracking-wide mb-1">Processing</p>
+              <p className="text-gray-500 text-xs uppercase tracking-wide mb-1">{t("coffeeCard.processing")}</p>
               <p className="font-medium text-gray-900">{coffee.processing}</p>
             </div>
           )}
@@ -75,7 +77,7 @@ export default function CoffeeCard({ coffee, className }: CoffeeCardProps) {
 
         {/* Flavor Profile Graph */}
         <div className="mb-6">
-          <p className="text-xs uppercase tracking-wide text-gray-500 mb-4">Flavor Profile</p>
+          <p className="text-xs uppercase tracking-wide text-gray-500 mb-4">{t("coffeeCard.flavorProfile")}</p>
           <div className="flex items-end justify-between gap-2 h-32 border-b border-l border-gray-200 pl-2 pb-2">
             {coffee.flavorProfiles.map((profile, index) => (
               <div key={profile.name} className="flex-1 flex flex-col items-center justify-end gap-2">
@@ -104,7 +106,7 @@ export default function CoffeeCard({ coffee, className }: CoffeeCardProps) {
             onClick={() => setIsOpen(!isOpen)}
             className="w-full flex items-center justify-between text-sm py-2 text-gray-900 hover:text-gray-600 transition-colors"
           >
-            <span className="font-medium">Export Details</span>
+            <span className="font-medium">{t("coffeeCard.exportDetails")}</span>
             <ChevronDown
               className={`w-4 h-4 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
             />

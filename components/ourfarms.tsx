@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { MapPin, Users, Coffee } from "lucide-react";
+import { useLanguage } from "@/hooks/useLanguage";
 import {
   Dialog,
   DialogContent,
@@ -12,13 +13,13 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-interface FarmInfo {
+interface FarmData {
   id: number;
-  name: string;
-  location: string;
+  nameKey: string;
+  locationKey: string;
   employees: number;
   coffeeTypes: string[];
-  description: string;
+  descriptionKey: string;
   mainImage: string;
   thumbnails: string[];
   altitude: string;
@@ -26,15 +27,14 @@ interface FarmInfo {
   annualProduction: string;
 }
 
-const farms: FarmInfo[] = [
+const farmsData: FarmData[] = [
   {
     id: 1,
-    name: "sidamo bensa",
-    location: "sidamo bensa, Ethiopia",
+    nameKey: "farms.sidamoBensa",
+    locationKey: "farms.sidamoBensaLocation",
     employees: 120,
     coffeeTypes: ["sidamo"],
-    description:
-      "Nestled in the volcanic regions of Antigua, Finca El Paraíso has been producing exceptional coffee for over a century. The farm's rich soil and ideal microclimate contribute to the unique flavor profile of its beans.",
+    descriptionKey: "farms.sidamoBensaDesc",
     mainImage:
       "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734365042/farm_8_ewws6f.jpg?height=100&width=100",
     thumbnails: [
@@ -53,10 +53,11 @@ const farms: FarmInfo[] = [
 ];
 
 export default function CoffeeFarms() {
+  const { t } = useLanguage();
   const [selectedImage, setSelectedImage] = useState<string>(
-    farms[0].mainImage
+    farmsData[0].mainImage
   );
-  const thumbnails = farms[0].thumbnails;
+  const thumbnails = farmsData[0].thumbnails;
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -73,23 +74,23 @@ export default function CoffeeFarms() {
         {/* Header */}
         <div className="text-center max-w-4xl mx-auto mb-16">
           <h2 className="text-sm font-semibold text-green-600 tracking-widest uppercase mb-3">
-            Where It All Begins
+            {t("farms.subtitle")}
           </h2>
           <h3 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-4">
-            <span className="text-gray-900">Our Coffee</span>{" "}
+            <span className="text-gray-900">{t("farms.title1")}</span>{" "}
             <span className="bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
-              Farms
+              {t("farms.title2")}
             </span>
           </h3>
           <div className="h-1 w-24 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto rounded-full mb-6"></div>
           <p className="text-lg text-gray-600 leading-relaxed">
-            Sustainable farming practices in Ethiopia&apos;s finest coffee-growing regions
+            {t("farms.description")}
           </p>
         </div>
 
         {/* Farms Grid */}
         <div className="grid gap-12 mt-8">
-          {farms.map((farm, index) => (
+          {farmsData.map((farm, index) => (
             <div
               key={farm.id}
               className={`flex flex-col-reverse lg:flex-row ${
@@ -101,7 +102,7 @@ export default function CoffeeFarms() {
                 <div className="relative aspect-[16/9] rounded-lg overflow-hidden hover:scale-105 transition-transform">
                   <Image
                     src={selectedImage}
-                    alt={`Main image of ${farm.name}`}
+                    alt={`Main image of ${t(farm.nameKey)}`}
                     layout="responsive"
                     width={800}
                     height={600}
@@ -118,7 +119,7 @@ export default function CoffeeFarms() {
                     >
                       <Image
                         src={thumb}
-                        alt={`Thumbnail ${index + 1} of ${farm.name}`}
+                        alt={`Thumbnail ${index + 1} of ${t(farm.nameKey)}`}
                         layout="fill"
                         objectFit="cover"
                         className="transition-opacity duration-300"
@@ -131,10 +132,10 @@ export default function CoffeeFarms() {
               {/* Description Section */}
               <div className="w-full lg:w-1/2">
                 <h3 className="text-xl md:text-3xl font-semibold mb-4">
-                  {farm.name}
+                  {t(farm.nameKey)}
                 </h3>
                 <p className="text-gray-600 mb-6 border-l-4 border-green-500 pl-4">
-                  {farm.description}
+                  {t(farm.descriptionKey)}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   {/* Location */}
@@ -144,18 +145,18 @@ export default function CoffeeFarms() {
                         <MapPin className="w-6 h-6 mr-3 text-green-600" />
                         <div>
                           <h4 className="font-semibold text-sm text-gray-500 hover:font-italic hover:text-underline">
-                            Location
+                            {t("farms.location")}
                           </h4>
-                          <p>{farm.location}</p>
+                          <p>{t(farm.locationKey)}</p>
                         </div>
                       </div>
                     </DialogTrigger>
                     <DialogContent>
                       <DialogHeader>
-                        <DialogTitle>Farm Location</DialogTitle>
+                        <DialogTitle>{t("farms.farmLocation")}</DialogTitle>
                         <DialogDescription>
                           <p className="mb-4 text-gray-700 font-medium">
-                            {farm.location}
+                            {t(farm.locationKey)}
                           </p>
                           <iframe
                             src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d4843.493159291527!2d38.835081700002725!3d6.5157678052575765!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zNsKwMzAnNTYuOCJOIDM4wrA1MCcwNi4zIkU!5e1!3m2!1sen!2set!4v1738580467511!5m2!1sen!2set"
@@ -175,7 +176,7 @@ export default function CoffeeFarms() {
                     <Users className="w-6 h-6 mr-3 text-green-600" />
                     <div>
                       <h4 className="font-semibold text-sm text-gray-500">
-                        Employees
+                        {t("farms.employees")}
                       </h4>
                       <p>{farm.employees}</p>
                     </div>
@@ -184,7 +185,7 @@ export default function CoffeeFarms() {
                     <Users className="w-6 h-6 mr-3 text-green-600" />
                     <div>
                       <h4 className="font-semibold text-sm text-gray-500">
-                        Altitude
+                        {t("farms.altitude")}
                       </h4>
                       <p>{farm.altitude}</p>
                     </div>
@@ -193,7 +194,7 @@ export default function CoffeeFarms() {
                     <Users className="w-6 h-6 mr-3 text-green-600" />
                     <div>
                       <h4 className="font-semibold text-sm text-gray-500">
-                        Farm Area
+                        {t("farms.farmArea")}
                       </h4>
                       <p>{farm.area}</p>
                     </div>
@@ -202,7 +203,7 @@ export default function CoffeeFarms() {
                     <Coffee className="w-6 h-6 mr-3 text-green-600" />
                     <div>
                       <h4 className="font-semibold text-sm text-gray-500">
-                        Coffee Types
+                        {t("farms.coffeeTypes")}
                       </h4>
                       <p>{farm.coffeeTypes.join(", ")}</p>
                     </div>

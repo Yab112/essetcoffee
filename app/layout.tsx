@@ -1,6 +1,7 @@
 import "./globals.css";
 import Footer from "../components/Footer";
 import ConditionalHeader from "@/components/ConditionalHeader";
+import LanguageProviderWrapper from "@/components/LanguageProviderWrapper";
 import { Toaster } from "react-hot-toast";
 import { siteConfig } from "@/config/site";
 import Script from "next/script";
@@ -113,7 +114,7 @@ export default function RootLayout({
     name: siteConfig.name,
     description: siteConfig.description,
     url: siteConfig.url,
-    logo: new URL("/esset_new_logo.png", siteConfig.url).href,
+    logo: new URL("/mainlogo.png", siteConfig.url).href,
     sameAs: [
       siteConfig.links.github,
       // Add your social media links here when available
@@ -136,7 +137,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
@@ -144,17 +145,19 @@ export default function RootLayout({
         />
       </head>
       <body className="d-flex flex-col min-h-screen w-full overflow-x-hidden">
-        <Script
-          src="https://datafa.st/js/script.js"
-          data-website-id="6722a5915dec9a6cf3c88dd1"
-          strategy="afterInteractive"
-        />
-        <ConditionalHeader />
-        <main className="flex-grow w-full">
-          <Toaster position="top-center" reverseOrder={false} />
-          {children}
-        </main>
-        <Footer />
+        <LanguageProviderWrapper>
+          <Script
+            src="https://datafa.st/js/script.js"
+            data-website-id="6722a5915dec9a6cf3c88dd1"
+            strategy="afterInteractive"
+          />
+          <ConditionalHeader />
+          <main className="flex-grow w-full">
+            <Toaster position="top-center" reverseOrder={false} />
+            {children}
+          </main>
+          <Footer />
+        </LanguageProviderWrapper>
       </body>
     </html>
   );

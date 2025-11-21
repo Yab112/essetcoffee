@@ -2,64 +2,52 @@
 
 import { useState, useEffect, MouseEvent } from "react";
 import Link from "next/link";
-import { Menu, Globe } from "lucide-react";
+import { Menu } from "lucide-react";
 import Image from "next/image";
+import { useLanguage } from "@/hooks/useLanguage";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 interface NavLink {
   href: string;
-  label: string;
-  labelAm: string;
+  labelKey: string;
   image: string;
-  description: string;
-  descriptionAm: string;
+  descriptionKey: string;
 }
 
 const navLinks: NavLink[] = [
   {
     href: "/",
-    label: "Home",
-    labelAm: "መነሻ",
+    labelKey: "header.home",
     image: "/mvcoffee.jpg",
-    description:
-      "Discover EssetCoffee - Premium Ethiopian coffee exporter bringing authentic flavors to your cup",
-    descriptionAm: "እሴት ቡናን ያግኙ - የኢትዮጵያ ከፍተኛ ጥራት ያለው ቡና ላኪ",
+    descriptionKey: "header.homeDesc",
   },
   {
     href: "/about",
-    label: "About",
-    labelAm: "ስለእኛ",
+    labelKey: "header.about",
     image:
       "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734354076/esset_owner_good_icqncw.webp",
-    description:
-      "Learn about our mission, values, and the passionate team behind EssetCoffee",
-    descriptionAm: "ስለ ተልእኮችን፣ እሴቶችን እና የእሴት ቡና ጀማሪዎችን ይወቁ",
+    descriptionKey: "header.aboutDesc",
   },
   {
     href: "/product",
-    label: "Product",
-    labelAm: "ምርቶች",
+    labelKey: "header.product",
     image:
       "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734363412/0B3A9528_hipguz.jpg",
-    description:
-      "Explore our premium coffee varieties: Yirgacheffe, Sidamo, Harrar, and more",
-    descriptionAm: "የእኛን ከፍተኛ ጥራት ያላቸውን የቡና ዓይነቶች ያስሱ: ይርጋቸፍ፣ ሲዳሞ፣ ሐረር እና ሌሎች",
+    descriptionKey: "header.productDesc",
   },
   {
     href: "/contact",
-    label: "Contact",
-    labelAm: "ያግኙን",
+    labelKey: "header.contact",
     image:
       "https://res.cloudinary.com/dqho0rsp3/image/upload/v1734354076/esset_owner_good_icqncw.webp",
-    description:
-      "Get in touch with us for inquiries, partnerships, or to schedule a meeting",
-    descriptionAm: "ለጥያቄዎች፣ ለአጋሮች ወይም ለመስተንግዶ ለመወያየት ያግኙን",
+    descriptionKey: "header.contactDesc",
   },
 ];
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [hoveredLink, setHoveredLink] = useState<string | null>(null);
-  const [language, setLanguage] = useState<"en" | "am">("en");
+  const { t } = useLanguage();
   const [isVisible, setIsVisible] = useState<boolean>(true);
   const [lastScrollY, setLastScrollY] = useState<number>(0);
 
@@ -105,10 +93,6 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [lastScrollY]);
 
-  const getLabel = (link: NavLink) =>
-    language === "en" ? link.label : link.labelAm;
-  const getDescription = (link: NavLink) =>
-    language === "en" ? link.description : link.descriptionAm;
 
   return (
     <header
@@ -123,7 +107,7 @@ export default function Header() {
           className="ml-2 sm:ml-4 flex items-center gap-2 sm:gap-3"
         >
           <Image
-            src="/esset_new_logo.png"
+            src="/mainlogo.png"
             alt="EssetCoffee Logo"
             width={50}
             height={50}
@@ -147,10 +131,10 @@ export default function Header() {
           >
             <Link
               href={link.href}
-              title={getDescription(link)}
+              title={t(link.descriptionKey)}
               className="relative text-lg font-medium transition-all duration-300 px-2 py-1 block text-white drop-shadow-md hover:text-green-300"
             >
-              {getLabel(link)}
+              {t(link.labelKey)}
               <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-green-500 group-hover:w-full transition-all duration-300"></span>
             </Link>
 
@@ -160,7 +144,7 @@ export default function Header() {
                 <div className="relative h-48 w-full">
                   <Image
                     src={link.image}
-                    alt={getLabel(link)}
+                    alt={t(link.labelKey)}
                     fill
                     className="object-cover"
                   />
@@ -168,10 +152,10 @@ export default function Header() {
                 </div>
                 <div className="p-4">
                   <h3 className="font-semibold text-lg text-gray-900 mb-2">
-                    {getLabel(link)}
+                    {t(link.labelKey)}
                   </h3>
                   <p className="text-sm text-gray-600">
-                    {getDescription(link)}
+                    {t(link.descriptionKey)}
                   </p>
                 </div>
               </div>
@@ -182,24 +166,11 @@ export default function Header() {
           href="/arrangemeeting"
           className="px-4 py-2 text-white bg-gradient-to-r from-green-500 to-green-700 rounded-xl shadow-md hover:scale-105 transition-transform"
         >
-          {language === "en" ? "Schedule Meeting" : "መስተንግዶ ይዘዙ"}
+          {t("header.scheduleMeeting")}
         </Link>
 
         {/* Language Switcher */}
-        <div className="relative group">
-          <button
-            onClick={() => setLanguage(language === "en" ? "am" : "en")}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-300 bg-white/20 text-white hover:bg-white/30"
-            title={
-              language === "en" ? "Switch to Amharic" : "Switch to English"
-            }
-          >
-            <Globe className="w-5 h-5" />
-            <span className="font-medium">
-              {language === "en" ? "EN" : "አማ"}
-            </span>
-          </button>
-        </div>
+        <LanguageSwitcher />
       </nav>
 
       {/* Mobile Navigation */}
@@ -220,7 +191,7 @@ export default function Header() {
                 onClick={handleNavigation}
                 className="text-white text-lg font-medium py-2 px-4 rounded-lg bg-gradient-to-r from-green-500 to-green-700 shadow-md hover:scale-105 transition-transform"
               >
-                {getLabel(link)}
+                {t(link.labelKey)}
               </Link>
             ))}
             <Link
@@ -228,17 +199,11 @@ export default function Header() {
               onClick={handleNavigation}
               className="text-white text-lg font-medium py-2 px-4 rounded-lg bg-gradient-to-r from-green-500 to-green-700 shadow-md hover:scale-105 transition-transform"
             >
-              {language === "en" ? "Schedule Meeting" : "መስተንግዶ ይዘዙ"}
+              {t("header.scheduleMeeting")}
             </Link>
-            <button
-              onClick={() => {
-                setLanguage(language === "en" ? "am" : "en");
-              }}
-              className="text-white text-lg font-medium py-2 px-4 rounded-lg bg-gradient-to-r from-blue-500 to-blue-700 shadow-md hover:scale-105 transition-transform flex items-center gap-2"
-            >
-              <Globe className="w-5 h-5" />
-              {language === "en" ? "EN" : "አማ"}
-            </button>
+            <div className="flex justify-center">
+              <LanguageSwitcher />
+            </div>
           </nav>
         </div>
       )}
