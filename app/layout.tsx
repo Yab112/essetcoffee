@@ -66,11 +66,11 @@ export const metadata: Metadata = {
     description: siteConfig.description,
     images: [
       {
-        url: new URL("/mvcoffee.jpg", siteConfig.url).href,
+        url: new URL("/herosection.png", siteConfig.url).href,
         width: 1200,
         height: 630,
         alt: "EssetCoffee - Premium Ethiopian Coffee Exporter",
-        type: "image/jpeg",
+        type: "image/png",
       },
     ],
   },
@@ -81,7 +81,7 @@ export const metadata: Metadata = {
     creator: "@YabibalE",
     title: siteConfig.name,
     description: siteConfig.description,
-    images: [new URL("/mvcoffee.jpg", siteConfig.url).href],
+    images: [new URL("/herosection.png", siteConfig.url).href],
   },
 
   icons: {
@@ -115,14 +115,28 @@ export default function RootLayout({
     description: siteConfig.description,
     url: siteConfig.url,
     logo: new URL("/mainlogo.png", siteConfig.url).href,
+    foundingDate: "2004",
+    foundingLocation: {
+      "@type": "Place",
+      addressCountry: "ET",
+    },
     sameAs: [
-      siteConfig.links.github,
-      // Add your social media links here when available
+      "https://www.facebook.com/esetcoffeeroasting/",
+      "https://www.instagram.com/esetcoffee",
+      "https://youtube.com/@esetecoffee",
+      "https://www.tiktok.com/@__eset_coffe__",
     ],
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "Customer Service",
-      // Add contact information if available
+      email: "esetecoffee@gmail.com",
+      telephone: "+251906626262",
+      availableLanguage: ["English", "Arabic", "Amharic"],
+    },
+    address: {
+      "@type": "PostalAddress",
+      addressCountry: "ET",
+      addressLocality: "Ethiopia",
     },
     areaServed: {
       "@type": "Country",
@@ -133,7 +147,19 @@ export default function RootLayout({
       "Coffee Export",
       "Premium Coffee Beans",
       "Coffee Trading",
+      "Yirgacheffe Coffee",
+      "Sidamo Coffee",
+      "Harrar Coffee",
+      "Specialty Coffee",
     ],
+    makesOffer: {
+      "@type": "Offer",
+      itemOffered: {
+        "@type": "Product",
+        name: "Ethiopian Coffee Beans",
+        category: "Coffee",
+      },
+    },
   };
 
   return (

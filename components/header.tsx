@@ -114,9 +114,9 @@ export default function Header() {
             className="filter brightness-100 contrast-100"
             priority
           />
-          <span className="text-xl sm:text-2xl font-bold text-white drop-shadow-lg">
+          {/* <span className="text-xl sm:text-2xl font-bold text-white drop-shadow-lg">
             EssetCoffee
-          </span>
+          </span> */}
         </Link>
       </div>
 
