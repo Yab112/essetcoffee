@@ -1,0 +1,62 @@
+import "server-only";
+import { DataSource, type Repository } from "typeorm";
+import { CategoryEntity, FeedbackEntity, type Category, type Feedback } from "./entities";
+
+const DEFAULT_CATEGORIES: Pick<Category, "name" | "color" | "description">[] = [
+  { name: "Food & Drink", color: "#c2410c", description: "Quality, taste and menu" },
+  { name: "Service", color: "#0f766e", description: "Speed, staff and order accuracy" },
+  { name: "Cleanliness", color: "#0369a1", description: "Hygiene of the venue" },
+  { name: "Pricing", color: "#a16207", description: "Value for money" },
+  { name: "Ambience", color: "#7c3aed", description: "Seating, comfort and atmosphere" },
+  { name: "Compliment", color: "#15803d", description: "Praise worth sharing with the team" },
+];
+
+function createDataSource() {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local.");
+
+  return new DataSource({
+    type: "postgres",
+    url,
+    ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
+    entities: [CategoryEntity, FeedbackEntity],
+    synchronize: process.env.DB_SYNCHRONIZE !== "false",
+    logging: false,
+    extra: { max: 5 },
+  });
+}
+
+// Cache the initialized connection across hot reloads and requests.
+const globalForDb = globalThis as unknown as { __db?: Promise<DataSource> };
+
+async function init() {
+  const ds = createDataSource();
+  await ds.initialize();
+  const categories = ds.getRepository<Category>("Category");
+  if ((await categories.count()) === 0) {
+    await categories.insert(DEFAULT_CATEGORIES);
+  }
+  return ds;
+}
+
+export function getDb(): Promise<DataSource> {
+  if (!globalForDb.__db) {
+    globalForDb.__db = init().catch((err) => {
+      globalForDb.__db = undefined;
+      throw err;
+    });
+  }
+  return globalForDb.__db;
+}
+
+// Repositories are looked up by entity name so they survive HMR re-creating
+// the EntitySchema objects.
+export async function feedbackRepo(): Promise<Repository<Feedback>> {
+  return (await getDb()).getRepository<Feedback>("Feedback");
+}
+
+export async function categoryRepo(): Promise<Repository<Category>> {
+  return (await getDb()).getRepository<Category>("Category");
+}
+
+export type { Category, Feedback };
