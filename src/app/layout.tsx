@@ -1,0 +1,42 @@
+import type { Metadata, Viewport } from "next";
+import { Fraunces, Geist, Geist_Mono, Noto_Sans_Ethiopic } from "next/font/google";
+import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import "./globals.css";
+
+const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["opsz"] });
+const ethiopic = Noto_Sans_Ethiopic({ variable: "--font-ethiopic", subsets: ["ethiopic"] });
+
+const business = process.env.NEXT_PUBLIC_BUSINESS_NAME ?? "Our Café";
+
+export const metadata: Metadata = {
+  title: { default: `${business} · Guest Feedback`, template: `%s · ${business}` },
+  description: "Tell us about your visit — guest satisfaction questionnaire.",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbf8f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#1c1714" },
+  ],
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang="am"
+      suppressHydrationWarning
+      className={`${geist.variable} ${geistMono.variable} ${fraunces.variable} ${ethiopic.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col">
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <TooltipProvider>{children}</TooltipProvider>
+          <Toaster richColors position="top-center" />
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}
