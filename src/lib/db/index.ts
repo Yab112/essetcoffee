@@ -1,4 +1,5 @@
 import "server-only";
+import pg from "pg";
 import { DataSource, type Repository } from "typeorm";
 import { CategoryEntity, FeedbackEntity, type Category, type Feedback } from "./entities";
 
@@ -17,6 +18,9 @@ function createDataSource() {
 
   return new DataSource({
     type: "postgres",
+    // Pass the driver explicitly: TypeORM loads "pg" with a dynamic require that
+    // serverless file tracing (Vercel) can't see, so it would be missing at runtime.
+    driver: pg,
     url,
     ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
     entities: [CategoryEntity, FeedbackEntity],
