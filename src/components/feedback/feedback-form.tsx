@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Check, Coffee, Loader2, Send } from "lucide-react";
+import { Check, Loader2, Send } from "lucide-react";
+import { BrandLogo } from "@/components/brand";
 import { toast } from "sonner";
 import { submitFeedback } from "@/app/actions";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -139,13 +140,8 @@ export function FeedbackForm({ businessName }: { businessName: string }) {
 
       {/* Top bar */}
       <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between gap-3 px-4">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Coffee className="size-4" />
-            </span>
-            <span className="truncate font-heading text-base font-semibold">{businessName}</span>
-          </div>
+        <div className="mx-auto flex h-16 max-w-2xl items-center justify-between gap-3 px-4">
+          <BrandLogo label={businessName} className="h-12 text-primary" />
           <div className="flex items-center gap-1">
             <div className="flex rounded-lg border bg-muted/60 p-0.5 text-xs font-medium" role="group" aria-label="Language">
               {(["am", "en"] as const).map((l) => (

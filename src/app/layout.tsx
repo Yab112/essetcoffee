@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono, Noto_Sans_Ethiopic } from "next/font/google";
+import { BUSINESS_NAME } from "@/components/brand";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -10,7 +11,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["opsz"] });
 const ethiopic = Noto_Sans_Ethiopic({ variable: "--font-ethiopic", subsets: ["ethiopic"] });
 
-const business = process.env.NEXT_PUBLIC_BUSINESS_NAME ?? "Our Café";
+const business = BUSINESS_NAME;
 
 export const metadata: Metadata = {
   title: { default: `${business} · Guest Feedback`, template: `%s · ${business}` },
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#fbf8f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#1c1714" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1a17" },
   ],
 };
 

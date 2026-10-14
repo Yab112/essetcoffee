@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Coffee } from "lucide-react";
+import { BrandLogo } from "@/components/brand";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Admin sign in" };
@@ -13,9 +13,7 @@ export default function LoginPage() {
       />
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center text-center">
-          <span className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md">
-            <Coffee className="size-6" />
-          </span>
+          <BrandLogo className="mb-6 h-16 text-primary" />
           <h1 className="font-heading text-2xl font-semibold">Welcome back</h1>
           <p className="mt-1 text-sm text-muted-foreground">Sign in to manage guest feedback</p>
         </div>

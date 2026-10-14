@@ -3,7 +3,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Coffee, Download, ExternalLink, LayoutDashboard, LogOut, MessageSquareText, Tags } from "lucide-react";
+import { Download, ExternalLink, LayoutDashboard, LogOut, MessageSquareText, Tags } from "lucide-react";
+import { BrandMark } from "@/components/brand";
 import { logout } from "@/app/admin/actions";
 import {
   Sidebar,
@@ -38,7 +39,7 @@ export function AppSidebar({ businessName }: { businessName: string }) {
             <SidebarMenuButton size="lg" asChild>
               <Link href="/admin" onClick={close}>
                 <span className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                  <Coffee className="size-4" />
+                  <BrandMark className="size-5" />
                 </span>
                 <span className="grid flex-1 text-left leading-tight">
                   <span className="truncate font-heading font-semibold">{businessName}</span>
