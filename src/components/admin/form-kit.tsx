@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { createContext, useActionState, useContext, useEffect, useRef, useState, useTransition } from "react";
-import { ArrowDown, ArrowUp, ImagePlus, Link2, Loader2, Trash2, X } from "lucide-react";
+import { createContext, useActionState, useContext, useRef, useState, useTransition } from "react";
+import { ArrowDown, ArrowUp, ImageUp, Link2, Loader2, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,12 +10,16 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { LOCALE_META, LOCALES, type Locale, type Localized } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
-import { uploadImage, type SaveState } from "@/server/content-actions";
+import { uploadPhoto } from "@/lib/upload-client";
+import type { ActionResult, SaveState } from "@/server/content-actions";
+import { Notice, relTime } from "./kit";
 
 // Building blocks for every content editor in the admin. Inputs are plain
 // named form fields, so a whole editor posts as one FormData to a server action.
 
 const IssuesContext = createContext<Record<string, string>>({});
+
+export type WaitingChange = { id: string; by: string; at: string; mine: boolean };
 
 export function ContentForm({
   action,
@@ -23,40 +27,52 @@ export function ContentForm({
   listHref,
   children,
   aside,
+  waiting,
 }: {
   action: (s: SaveState, f: FormData) => Promise<SaveState>;
   id?: string;
-  /** List page; new records open at `${listHref}/${id}` after creation. */
+  /** List page, used by Cancel. */
   listHref: string;
   children: React.ReactNode;
   aside?: React.ReactNode;
+  /** A change to this item already waiting for approval. */
+  waiting?: WaitingChange | null;
 }) {
   const router = useRouter();
   const [state, formAction, pending] = useActionState(action, undefined);
 
-  useEffect(() => {
-    if (state?.ok) {
-      toast.success("Saved. The website is updated.");
-      if (!id && state.id) router.replace(`${listHref}/${state.id}`);
-    } else if (state?.error) toast.error(state.error);
-  }, [state, id, listHref, router]);
-
   return (
     <IssuesContext.Provider value={state?.issues ?? {}}>
+      {waiting && (
+        <Notice tone="warning" className="mb-6">
+          {waiting.mine ? "Your change" : `A change by ${waiting.by}`} to this is waiting for approval (asked {relTime(waiting.at)}).{" "}
+          {waiting.mine ? "Saving again replaces it with the new version." : "It needs a decision before anyone else can change this."}{" "}
+          <a href={`/admin/approvals?box=${waiting.mine ? "mine" : "waiting"}#${waiting.id}`} className="font-semibold underline">
+            See the request
+          </a>
+        </Notice>
+      )}
       <form action={formAction} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         {id && <input type="hidden" name="id" value={id} />}
         <div className="min-w-0 space-y-6">{children}</div>
         <div className="space-y-6">
-          <div className="space-y-4 rounded-lg border bg-card p-5 lg:sticky lg:top-6">
+          <div className="space-y-4 border bg-card p-4 lg:sticky lg:top-28">
             {aside}
-            <div className="flex gap-2 border-t pt-4">
-              <Button type="submit" disabled={pending} className="flex-1">
-                {pending && <Loader2 className="animate-spin" />}
-                {pending ? "Saving…" : id ? "Save changes" : "Create"}
-              </Button>
-              <Button type="button" variant="outline" onClick={() => router.push(listHref)}>
-                Cancel
-              </Button>
+            <div className="space-y-3 border-t pt-4">
+              {state?.ok && <Notice tone={state.pending ? "neutral" : "good"}>{state.message ?? "Saved."}</Notice>}
+              {state?.error && <Notice tone="critical">{state.error}</Notice>}
+              <div className="flex gap-2">
+                <Button type="submit" disabled={pending} className="flex-1">
+                  {pending && <Loader2 className="animate-spin" />}
+                  {pending ? "Sending…" : "Send for approval"}
+                </Button>
+                <Button type="button" variant="outline" onClick={() => router.push(listHref)}>
+                  {state?.ok ? "Back" : "Cancel"}
+                </Button>
+              </div>
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
+                Changes to the website go live after a second person approves them in Approvals.
+              </p>
             </div>
           </div>
         </div>
@@ -273,9 +289,11 @@ export function ImagesField({
 }) {
   const [urls, setUrls] = useState<string[]>(value);
   const [paste, setPaste] = useState("");
-  const [busy, startUpload] = useTransition();
+  const [showLink, setShowLink] = useState(!uploads);
+  const [queue, setQueue] = useState<{ id: number; name: string; progress: number }[]>([]);
+  const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const full = urls.length >= max;
+  const full = urls.length + queue.length >= max;
 
   const add = (u: string) => setUrls((prev) => (prev.includes(u) ? prev : [...prev, u].slice(0, max)));
   const move = (i: number, d: -1 | 1) =>
@@ -287,25 +305,35 @@ export function ImagesField({
       return next;
     });
 
-  const onFiles = (files: FileList | null) => {
-    if (!files?.length) return;
-    startUpload(async () => {
-      for (const file of [...files].slice(0, max - urls.length)) {
-        const fd = new FormData();
-        fd.set("file", file);
-        const res = await uploadImage(fd);
-        if (res.url) add(res.url);
-        else toast.error(res.error ?? "Upload failed");
-      }
-      if (fileRef.current) fileRef.current.value = "";
-    });
+  // Each file uploads on its own (in parallel) with its own progress bar; the
+  // Cloudinary URL is added to the list as soon as that file finishes.
+  const onFiles = (files: FileList | File[] | null) => {
+    if (!files) return;
+    const picked = [...files].filter((f) => f.type.startsWith("image/")).slice(0, Math.max(0, max - urls.length - queue.length));
+    if (fileRef.current) fileRef.current.value = "";
+    for (const file of picked) {
+      const id = Date.now() + Math.random();
+      setQueue((q) => [...q, { id, name: file.name, progress: 0 }]);
+      uploadPhoto(file, (p) => setQueue((q) => q.map((x) => (x.id === id ? { ...x, progress: p } : x))))
+        .then((r) => add(r.url))
+        .catch((e: Error) => toast.error(e.message))
+        .finally(() => setQueue((q) => q.filter((x) => x.id !== id)));
+    }
+  };
+
+  const addLink = () => {
+    const u = paste.trim();
+    if (!/^https?:\/\//.test(u)) return;
+    add(u);
+    setPaste("");
   };
 
   return (
     <div className="space-y-2">
       <p className="text-[13px] font-medium">{label}</p>
       <input type="hidden" name={name} value={JSON.stringify(urls)} />
-      {urls.length > 0 && (
+
+      {(urls.length > 0 || queue.length > 0) && (
         <ul className={cn("grid gap-3", max === 1 ? "grid-cols-1" : "grid-cols-2 sm:grid-cols-3")}>
           {urls.map((u, i) => (
             <li key={u} className="group relative overflow-hidden rounded-md border bg-muted">
@@ -329,50 +357,84 @@ export function ImagesField({
               </div>
             </li>
           ))}
+          {queue.map((q) => (
+            <li
+              key={q.id}
+              className={cn("flex flex-col justify-end rounded-md border border-dashed bg-muted/50 p-3", max === 1 ? "aspect-[16/9]" : "aspect-[4/3]")}
+            >
+              <p className="truncate text-xs text-muted-foreground">{q.name}</p>
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-border">
+                <div className="h-full bg-primary transition-[width]" style={{ width: `${Math.round(q.progress * 100)}%` }} />
+              </div>
+              <p className="mt-1 text-[11px] text-muted-foreground tabular-nums">
+                {q.progress < 1 ? `Uploading ${Math.round(q.progress * 100)}%` : "Processing…"}
+              </p>
+            </li>
+          ))}
         </ul>
       )}
-      {!full && (
-        <div className="flex flex-wrap gap-2">
-          {uploads && (
-            <>
-              <input ref={fileRef} type="file" accept="image/*" multiple={max > 1} hidden onChange={(e) => onFiles(e.target.files)} />
-              <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => fileRef.current?.click()}>
-                {busy ? <Loader2 className="animate-spin" /> : <ImagePlus />}
-                {busy ? "Uploading…" : "Upload"}
-              </Button>
-            </>
+
+      {!full && uploads && (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => fileRef.current?.click()}
+          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), fileRef.current?.click())}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            onFiles(e.dataTransfer.files);
+          }}
+          className={cn(
+            "flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border border-dashed px-4 py-7 text-center transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            dragging ? "border-primary bg-primary/5" : "hover:border-foreground/30 hover:bg-muted/40",
           )}
-          <div className="flex min-w-0 flex-1 gap-2">
+        >
+          <input ref={fileRef} type="file" accept="image/*" multiple={max > 1} hidden onChange={(e) => onFiles(e.target.files)} />
+          <ImageUp className="size-5 text-muted-foreground" />
+          <p className="text-sm">
+            <span className="font-medium text-primary">Choose {max > 1 ? "photos" : "a photo"}</span> or drag {max > 1 ? "them" : "it"} here
+          </p>
+          <p className="text-xs text-muted-foreground">JPG, PNG or WebP · large photos are resized automatically</p>
+        </div>
+      )}
+
+      {!full && !uploads && (
+        <p className="rounded-md border border-dashed bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
+          Uploading from this computer needs Cloudinary to be connected (CLOUDINARY_URL). Until then, paste a link to an image.
+        </p>
+      )}
+
+      {!full &&
+        (showLink ? (
+          <div className="flex gap-2">
             <Input
               value={paste}
               onChange={(e) => setPaste(e.target.value)}
-              placeholder="Paste an image URL"
+              placeholder="https://…"
+              aria-label="Image link"
               className="h-8 min-w-0 text-sm"
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
-                  if (/^https?:\/\//.test(paste.trim())) {
-                    add(paste.trim());
-                    setPaste("");
-                  }
+                  addLink();
                 }
               }}
             />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={!/^https?:\/\//.test(paste.trim())}
-              onClick={() => {
-                add(paste.trim());
-                setPaste("");
-              }}
-            >
-              <Link2 /> Add
+            <Button type="button" variant="outline" size="sm" disabled={!/^https?:\/\//.test(paste.trim())} onClick={addLink}>
+              <Link2 /> Add link
             </Button>
           </div>
-        </div>
-      )}
+        ) : (
+          <button type="button" onClick={() => setShowLink(true)} className="text-xs text-muted-foreground underline-offset-2 hover:underline">
+            Use an image link instead
+          </button>
+        ))}
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
@@ -392,35 +454,31 @@ function IconBtn({ label, children, ...props }: React.ButtonHTMLAttributes<HTMLB
   );
 }
 
-/** Delete button with a confirm step, calling a server action then going back to the list. */
-export function DeleteButton({ action, listHref, what }: { action: () => Promise<void>; listHref: string; what: string }) {
-  const router = useRouter();
+/** Delete with a confirm step. Deleting also needs a second person’s approval. */
+export function DeleteButton({ action, what }: { action: () => Promise<ActionResult>; listHref?: string; what: string }) {
   const [confirm, setConfirm] = useState(false);
+  const [result, setResult] = useState<ActionResult | null>(null);
   const [pending, start] = useTransition();
+  if (result?.ok) return <Notice>{result.message}</Notice>;
   if (!confirm)
     return (
-      <Button type="button" variant="ghost" size="sm" className="w-full justify-start text-destructive hover:text-destructive" onClick={() => setConfirm(true)}>
+      <Button type="button" variant="ghost" size="sm" className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setConfirm(true)}>
         <Trash2 /> Delete {what}
       </Button>
     );
   return (
-    <div className="space-y-2 rounded-md border border-destructive/30 bg-destructive/5 p-3">
-      <p className="text-xs">Delete this {what}? This can’t be undone.</p>
+    <div className="space-y-2 bg-destructive/5 p-3">
+      <p className="text-xs">Ask to delete this {what}? Once someone approves, it is removed for good.</p>
+      {result && !result.ok && <Notice tone="critical">{result.error}</Notice>}
       <div className="flex gap-2">
         <Button
           type="button"
           size="sm"
-          variant="destructive"
+          className="bg-destructive/10 text-destructive hover:bg-destructive/20"
           disabled={pending}
-          onClick={() =>
-            start(async () => {
-              await action();
-              toast.success(`Deleted ${what}`);
-              router.push(listHref);
-            })
-          }
+          onClick={() => start(async () => setResult(await action()))}
         >
-          {pending && <Loader2 className="animate-spin" />} Delete
+          {pending && <Loader2 className="animate-spin" />} Ask to delete
         </Button>
         <Button type="button" size="sm" variant="outline" onClick={() => setConfirm(false)}>
           Keep

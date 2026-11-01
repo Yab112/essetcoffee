@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Geist, Geist_Mono, Noto_Sans_Ethiopic } from "next/font/google";
+import { Fraunces, Geist, Geist_Mono, Noto_Sans, Noto_Sans_Ethiopic } from "next/font/google";
 import { BUSINESS_NAME } from "@/components/brand";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -11,6 +11,8 @@ const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["opsz"] });
 const ethiopic = Noto_Sans_Ethiopic({ variable: "--font-ethiopic", subsets: ["ethiopic"] });
+// The admin's text face (pairs with Noto Sans Ethiopic for Amharic labels).
+const noto = Noto_Sans({ variable: "--font-noto", subsets: ["latin"], preload: false });
 
 const business = BUSINESS_NAME;
 
@@ -31,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="am"
       suppressHydrationWarning
-      className={`${geist.variable} ${geistMono.variable} ${fraunces.variable} ${ethiopic.variable} h-full antialiased`}
+      className={`${geist.variable} ${geistMono.variable} ${fraunces.variable} ${ethiopic.variable} ${noto.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeToggleScript }} />

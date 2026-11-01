@@ -144,3 +144,106 @@
     @apply font-sans;
   }
 }
+/* ===================== Eset admin =====================
+   Applies whenever the page carries `.admin-root` (every admin page). Scoped
+   with :has() on <html> so portalled pop-overs and dialogs pick it up too,
+   while the guest feedback form keeps its own look.
+   Flat and square, hairline rules instead of shadows, dense type, one green.
+   Modelled on the Compliance Navigator staff console. */
+html:has(.admin-root) {
+  --radius: 0.125rem;
+  --background: #f5f7f5;
+  --foreground: #13221c;
+  --card: #ffffff;
+  --card-foreground: #13221c;
+  --popover: #ffffff;
+  --popover-foreground: #13221c;
+  --primary: #124234;
+  --primary-foreground: #ffffff;
+  --secondary: #e9f0ec;
+  --secondary-foreground: #124234;
+  --muted: #f0f3f1;
+  --muted-foreground: #5c6b65;
+  --accent: #e9f0ec;
+  --accent-foreground: #124234;
+  --destructive: #b42318;
+  --border: #dde5e1;
+  --input: #cfd9d4;
+  --ring: #124234;
+  --ink: #0b2b22;
+  --sun: #d9a441;
+  font-family: var(--font-noto), var(--font-ethiopic), ui-sans-serif, system-ui, sans-serif;
+}
+html.dark:has(.admin-root) {
+  --background: #0e1714;
+  --foreground: #e7ede9;
+  --card: #131e1a;
+  --card-foreground: #e7ede9;
+  --popover: #131e1a;
+  --popover-foreground: #e7ede9;
+  --primary: #7fc4a3;
+  --primary-foreground: #0b2b22;
+  --secondary: #1b2a24;
+  --secondary-foreground: #cfe3d8;
+  --muted: #18241f;
+  --muted-foreground: #93a49c;
+  --accent: #1b2a24;
+  --accent-foreground: #cfe3d8;
+  --destructive: #f07167;
+  --border: #23322c;
+  --input: #2c3d36;
+  --ring: #7fc4a3;
+  --ink: #07130f;
+}
+html:has(.admin-root) body {
+  font-size: 13px;
+}
+/* No shadows, square corners: the borders do the work. */
+html:has(.admin-root)
+  :is([data-slot="card"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="tooltip-content"], [data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="button"]) {
+  box-shadow: none;
+}
+html:has(.admin-root)
+  :is([data-slot="card"], [data-slot="button"], [data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="badge"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="checkbox"]) {
+  border-radius: 0;
+}
+html:has(.admin-root) :is([data-slot="input"], [data-slot="select-trigger"]) {
+  height: 2rem;
+  font-size: 13px;
+}
+html:has(.admin-root) [data-slot="textarea"] {
+  font-size: 13px;
+}
+html:has(.admin-root) [data-slot="label"] {
+  font-size: 12px;
+}
+/* Native selects styled to match inputs. */
+html:has(.admin-root) .native-select {
+  height: 2rem;
+  border: 1px solid var(--input);
+  background: var(--card);
+  padding-inline: 0.5rem 1.75rem;
+  font-size: 13px;
+}
+/* Data tables: plain, dense, hairline row rules. */
+.admin-table {
+  width: 100%;
+  font-size: 13px;
+  text-align: start;
+}
+.admin-table th {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  text-align: start;
+  white-space: nowrap;
+}
+.admin-table td {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-top: 1px solid var(--border);
+  vertical-align: top;
+}
+.admin-table tbody tr:hover td {
+  background: color-mix(in oklab, var(--muted) 60%, transparent);
+}

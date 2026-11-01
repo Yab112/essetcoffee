@@ -24,15 +24,23 @@ function preferredLocale(request: NextRequest): Locale {
   return DEFAULT_LOCALE;
 }
 
+const PUBLIC_ADMIN = ["/admin/login", "/admin/setup", "/admin/accept-invite", "/admin/reset-password", "/admin/forgot-password"];
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Admin: optimistic gate. Real authorization happens in requireAdmin().
+  // Admin: optimistic gate (a signed cookie must be present). The real check —
+  // session still valid, account active, permission held — happens on the
+  // server in requireStaff(). Sign-in, first-owner setup and the invite and
+  // password-reset links are reachable without a session.
   if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
+    if (PUBLIC_ADMIN.some((p) => pathname === p)) return NextResponse.next();
     const session = await verifySession(request.cookies.get(SESSION_COOKIE)?.value);
-    const isLogin = pathname === "/admin/login";
-    if (!session && !isLogin) return NextResponse.redirect(new URL("/admin/login", request.url));
-    if (session && isLogin) return NextResponse.redirect(new URL("/admin", request.url));
+    if (!session) {
+      const login = new URL("/admin/login", request.url);
+      if (pathname !== "/admin") login.searchParams.set("next", pathname);
+      return NextResponse.redirect(login);
+    }
     return NextResponse.next();
   }
 

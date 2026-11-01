@@ -1,0 +1,155 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import { updateTag } from "next/cache";
+import { TAGS } from "@/lib/data/site";
+import { coffeeRepo, originRepo, postRepo, settingRepo, teamRepo } from "@/lib/db";
+import { requestChange, type Outcome } from "./approvals";
+import type { Staff } from "./staff";
+
+// Website content changes go through approval. Each "propose" function stores
+// the full change as an approval request; the matching "apply" function is
+// what runs when a second person approves it.
+
+type Row = Record<string, unknown> & { id?: string };
+const plain = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+
+const KINDS = {
+  coffee: { repo: coffeeRepo, tags: [TAGS.coffees], noun: "coffee", label: (d: Row) => en(d.name) || String(d.lotCode ?? "") },
+  origin: { repo: originRepo, tags: [TAGS.origins, TAGS.coffees], noun: "region", label: (d: Row) => en(d.name) },
+  post: { repo: postRepo, tags: [TAGS.posts], noun: "journal post", label: (d: Row) => en(d.title) },
+  team: { repo: teamRepo, tags: [TAGS.team], noun: "team member", label: (d: Row) => String(d.name ?? "") },
+} as const;
+
+export type ContentKind = keyof typeof KINDS;
+export const CONTENT_KINDS = Object.keys(KINDS) as ContentKind[];
+
+function en(v: unknown) {
+  return v && typeof v === "object" && "en" in v ? String((v as { en?: string }).en ?? "") : "";
+}
+
+const IGNORED = new Set(["id", "createdAt", "updatedAt", "origin", "coffees"]);
+
+/** Names of the fields that differ between the current record and the proposal. */
+export function changedFields(before: Row | null, after: Row) {
+  return Object.keys(after).filter((k) => !IGNORED.has(k) && JSON.stringify(before?.[k] ?? null) !== JSON.stringify(after[k] ?? null));
+}
+
+const human = (k: string) => k.replace(/([A-Z])/g, " $1").toLowerCase();
+
+async function repoOf(kind: ContentKind) {
+  return (await KINDS[kind].repo()) as unknown as {
+    findOneBy: (w: object) => Promise<Row | null>;
+    save: (r: object) => Promise<Row>;
+    create: (r: object) => object;
+    update: (w: object, p: object) => Promise<unknown>;
+    delete: (w: object) => Promise<unknown>;
+  };
+}
+
+function tagsFor(kind: ContentKind) {
+  for (const t of KINDS[kind].tags) updateTag(t);
+}
+
+// ---------- Create / update ----------
+
+export async function proposeSave(staff: Staff, kind: ContentKind, id: string | null, data: Row): Promise<Outcome> {
+  const k = KINDS[kind];
+  const before = id ? await (await repoOf(kind)).findOneBy({ id }) : null;
+  const fields = changedFields(before ? plain(before) : null, data);
+  const label = k.label(data) || k.label(before ?? {});
+  return requestChange(staff, {
+    action: "content.save",
+    target: id ? `${kind}:${id}` : `${kind}:new:${String(data.slug ?? randomUUID())}`,
+    title: id ? `Update ${k.noun} “${label}”` : `Add ${k.noun} “${label}”`,
+    summary: id
+      ? fields.length
+        ? `Changes ${fields.map(human).join(", ")}.`
+        : "No visible changes."
+      : `New ${k.noun}${data.published === false ? ", saved as hidden" : ", published on the website"}.`,
+    payload: { kind, id, data },
+    before: before ? plain(before) : null,
+  });
+}
+
+export async function applySave(p: { kind: ContentKind; id: string | null; data: Row }) {
+  const repo = await repoOf(p.kind);
+  if (p.id && !(await repo.findOneBy({ id: p.id }))) throw new Error("The item was deleted after this change was requested.");
+  if (typeof p.data.slug === "string") {
+    const clash = await repo.findOneBy({ slug: p.data.slug });
+    if (clash && clash.id !== p.id) throw new Error(`Another item now uses the address “${p.data.slug}”.`);
+  }
+  const saved = await repo.save(repo.create(p.id ? { ...p.data, id: p.id } : p.data));
+  tagsFor(p.kind);
+  return { id: saved.id };
+}
+
+// ---------- Small edits (publish, availability, featured) ----------
+
+export async function proposePatch(staff: Staff, kind: ContentKind, id: string, patch: Row): Promise<Outcome> {
+  const k = KINDS[kind];
+  const before = await (await repoOf(kind)).findOneBy({ id });
+  if (!before) throw new Error("That item no longer exists.");
+  const parts = Object.entries(patch).map(([key, v]) =>
+    key === "published" ? (v ? "publish it" : "hide it from the website") : key === "featured" ? (v ? "feature it" : "stop featuring it") : `set ${human(key)} to “${v}”`,
+  );
+  return requestChange(staff, {
+    action: "content.patch",
+    target: `${kind}:${id}`,
+    title: `${parts[0][0].toUpperCase()}${parts[0].slice(1)}: ${k.noun} “${k.label(before)}”`,
+    summary: `${parts.join(", ")}.`.replace(/^./, (c) => c.toUpperCase()),
+    payload: { kind, id, patch },
+    before: plain(before),
+  });
+}
+
+export async function applyPatch(p: { kind: ContentKind; id: string; patch: Row }) {
+  const repo = await repoOf(p.kind);
+  if (!(await repo.findOneBy({ id: p.id }))) throw new Error("The item was deleted after this change was requested.");
+  await repo.update({ id: p.id }, p.patch);
+  tagsFor(p.kind);
+  return { id: p.id };
+}
+
+// ---------- Delete ----------
+
+export async function proposeDelete(staff: Staff, kind: ContentKind, id: string): Promise<Outcome> {
+  const k = KINDS[kind];
+  const before = await (await repoOf(kind)).findOneBy({ id });
+  if (!before) throw new Error("That item no longer exists.");
+  return requestChange(staff, {
+    action: "content.delete",
+    target: `${kind}:${id}`,
+    title: `Delete ${k.noun} “${k.label(before)}”`,
+    summary: `Removes it from the website and the admin for good.`,
+    payload: { kind, id },
+    before: plain(before),
+  });
+}
+
+export async function applyDelete(p: { kind: ContentKind; id: string }) {
+  await (await repoOf(p.kind)).delete({ id: p.id });
+  tagsFor(p.kind);
+  return { id: p.id };
+}
+
+// ---------- Settings ----------
+
+export async function proposeSettings(staff: Staff, values: Record<string, unknown>): Promise<Outcome> {
+  const rows = await (await settingRepo()).find();
+  const before = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  const fields = Object.keys(values).filter((k) => JSON.stringify(before[k] ?? null) !== JSON.stringify(values[k]));
+  return requestChange(staff, {
+    action: "settings.save",
+    target: "settings:site",
+    title: "Update website settings",
+    summary: fields.length ? `Changes ${fields.join(", ")}.` : "No visible changes.",
+    payload: { values },
+    before: plain(before),
+  });
+}
+
+export async function applySettings(p: { values: Record<string, unknown> }) {
+  await (await settingRepo()).save(Object.entries(p.values).map(([key, value]) => ({ key, value })));
+  updateTag(TAGS.settings);
+  return {};
+}

@@ -2,156 +2,160 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useEffect, useState } from "react";
-import { ExternalLink, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
-import { BrandLogo, BrandMark } from "@/components/brand";
-import { ADMIN_NAV, isActive, SIDEBAR_COOKIE } from "@/lib/admin-nav";
+import { useState } from "react";
+import { ChevronDown, Menu, X } from "lucide-react";
+import { BrandLogo } from "@/components/brand";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DAILY, GROUPS, isActive, type AdminNavItem } from "@/lib/admin-nav";
 import { cn } from "@/lib/utils";
-import { logout } from "@/server/admin-actions";
+import { logout } from "@/server/auth-actions";
 
-/** Admin chrome: a dark-green sidebar that collapses to an icon rail (the
- *  choice is kept in a cookie so the server renders the same width), and a
- *  slide-in drawer on phones. */
-export function AdminShell({ initialCollapsed, children }: { initialCollapsed: boolean; children: ReactNode }) {
-  const [collapsed, setCollapsed] = useState(initialCollapsed);
-  const [drawer, setDrawer] = useState(false);
+export type ShellStaff = { name: string; email: string; permissions: string[]; roleNames: string[] };
+
+/**
+ * Admin chrome: a dark ink band (brand, who is signed in, sign out) over a
+ * white tab bar. Daily work is in the bar; the rest is grouped in drop-downs.
+ * Items the person can't use are not shown.
+ */
+export function AdminShell({ staff, waiting, children }: { staff: ShellStaff; waiting: number; children: React.ReactNode }) {
   const path = usePathname();
-
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- close the phone drawer on navigation
-  useEffect(() => setDrawer(false), [path]);
-
-  const toggle = () => {
-    const next = !collapsed;
-    setCollapsed(next);
-    document.cookie = `${SIDEBAR_COOKIE}=${next ? "collapsed" : "open"}; path=/; max-age=31536000; samesite=lax`;
-  };
+  const [open, setOpen] = useState(false);
+  const allowed = (i: AdminNavItem) => !i.perm || staff.permissions.includes(i.perm);
+  const daily = DAILY.filter(allowed);
+  const groups = GROUPS.map((g) => ({ ...g, items: g.items.filter(allowed) })).filter((g) => g.items.length);
 
   return (
-    <div className="flex min-h-dvh">
-      <aside
-        className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col bg-sidebar py-5 text-sidebar-foreground transition-[width] duration-200 lg:flex",
-          collapsed ? "w-[72px] px-3" : "w-60 px-4",
-        )}
-      >
-        <div className={cn("flex items-center pb-8", collapsed ? "flex-col gap-4" : "justify-between ps-1")}>
-          <Link href="/admin" aria-label="Eset Coffee admin">
-            {collapsed ? <BrandMark className="size-8" /> : <BrandLogo className="h-9" />}
-          </Link>
-          <button
-            type="button"
-            onClick={toggle}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="flex size-8 items-center justify-center rounded-full text-white/50 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            {collapsed ? <PanelLeftOpen className="size-[18px]" /> : <PanelLeftClose className="size-[18px]" />}
-            <span className="sr-only">Toggle sidebar</span>
+    <div className="admin-root flex min-h-dvh flex-col bg-background">
+      {/* Ink band */}
+      <header className="sticky top-0 z-50 bg-[var(--ink)] text-white">
+        <div className="flex h-11 items-center gap-3 px-4 text-xs lg:px-6">
+          <button type="button" className="-ms-1 p-1 lg:hidden" onClick={() => setOpen((v) => !v)} aria-label="Menu" aria-expanded={open}>
+            {open ? <X className="size-4" /> : <Menu className="size-4" />}
           </button>
-        </div>
-        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
-          <NavLinks collapsed={collapsed} path={path} />
-        </div>
-        <SidebarFooter collapsed={collapsed} />
-      </aside>
-
-      {/* Phone drawer */}
-      <div className={cn("fixed inset-0 z-50 lg:hidden", drawer ? "" : "pointer-events-none")}>
-        <div
-          className={cn("absolute inset-0 bg-black/40 transition-opacity", drawer ? "opacity-100" : "opacity-0")}
-          onClick={() => setDrawer(false)}
-        />
-        <aside
-          className={cn(
-            "absolute inset-y-0 start-0 flex w-72 flex-col bg-sidebar px-4 py-5 text-sidebar-foreground transition-transform duration-200",
-            drawer ? "translate-x-0" : "-translate-x-full rtl:translate-x-full",
-          )}
-        >
-          <div className="flex items-center justify-between pb-8 ps-1">
-            <BrandLogo className="h-9" />
-            <button type="button" onClick={() => setDrawer(false)} className="flex size-8 items-center justify-center rounded-full text-white/60 hover:bg-white/10">
-              <X className="size-[18px]" />
-              <span className="sr-only">Close menu</span>
-            </button>
+          <Link href="/admin" className="flex items-center gap-2.5">
+            <BrandLogo className="h-6 text-white" />
+            <span className="hidden font-medium sm:inline">
+              Eset Coffee <span className="font-semibold text-[var(--sun)]">Admin</span>
+            </span>
+          </Link>
+          <div className="ms-auto flex items-center gap-4">
+            <Link href="/" target="_blank" className="hidden text-white/70 hover:text-white sm:inline">
+              View website ↗
+            </Link>
+            <Link href="/admin/account" className="hidden max-w-48 truncate hover:underline sm:inline" title={staff.email}>
+              {staff.name}
+            </Link>
+            <form action={logout}>
+              <button type="submit" className="text-white/80 hover:text-white">
+                Sign out
+              </button>
+            </form>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <NavLinks collapsed={false} path={path} />
-          </div>
-          <SidebarFooter collapsed={false} />
-        </aside>
-      </div>
+        </div>
+      </header>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <button
-          type="button"
-          onClick={() => setDrawer(true)}
-          className="fixed start-3 top-3 z-40 flex size-9 items-center justify-center rounded-md border bg-card shadow-sm lg:hidden"
-        >
-          <Menu className="size-[18px]" />
-          <span className="sr-only">Open menu</span>
-        </button>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function NavLinks({ collapsed, path }: { collapsed: boolean; path: string | null }) {
-  return (
-    <nav className="flex flex-col gap-6" aria-label="Admin sections">
-      {ADMIN_NAV.map((group, gi) => (
-        <div key={group.label ?? gi} className="flex flex-col gap-0.5">
-          {group.label &&
-            (collapsed ? (
-              <div className="mx-auto mb-1 h-px w-6 bg-white/15" />
-            ) : (
-              <p title={group.hint} className="px-3 pb-1 text-[11px] font-semibold tracking-wider text-white/40 uppercase">
-                {group.label}
-              </p>
-            ))}
-          {group.items.map((item) => {
-            const active = isActive(path, item);
-            const Icon = item.icon;
+      {/* Tab bar */}
+      <nav aria-label="Admin" className="sticky top-11 z-40 hidden border-b bg-card lg:block">
+        <div className="flex h-11 items-stretch px-6">
+          {daily.map((i) => (
+            <Tab key={i.url} item={i} active={isActive(i, path)} badge={i.url === "/admin/approvals" ? waiting : 0} />
+          ))}
+          {groups.length > 0 && <span aria-hidden className="mx-3 my-3 w-px bg-border" />}
+          {groups.map((g) => {
+            const active = g.items.some((i) => isActive(i, path));
             return (
-              <Link
-                key={item.url}
-                href={item.url}
-                title={collapsed ? item.title : undefined}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "relative flex items-center gap-3 rounded-md py-2 text-[13px] font-medium transition-colors",
-                  collapsed ? "justify-center px-0" : "px-3",
-                  active ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white",
-                )}
-              >
-                {active && <span className="absolute top-1/2 -start-4 h-5 w-1 -translate-y-1/2 rounded-e-full bg-sidebar-primary" />}
-                <Icon className="size-[18px] shrink-0" />
-                {collapsed ? <span className="sr-only">{item.title}</span> : item.title}
-              </Link>
+              <DropdownMenu key={g.label}>
+                <DropdownMenuTrigger
+                  className={cn(
+                    "flex items-center gap-1 border-b-2 px-3 text-xs outline-none",
+                    active ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {g.label}
+                  <ChevronDown className="size-3" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-72 p-0">
+                  <DropdownMenuLabel className="px-3 pt-3 pb-2 text-[11px] font-normal text-muted-foreground">{g.hint}</DropdownMenuLabel>
+                  <DropdownMenuSeparator className="m-0" />
+                  {g.items.map((i) => (
+                    <DropdownMenuItem key={i.url} asChild className="rounded-none px-3 py-2">
+                      <Link href={i.url} className={cn("flex flex-col items-start gap-0", isActive(i, path) && "bg-secondary")}>
+                        <span className="text-[13px] font-medium">
+                          {i.title} <span className="font-normal text-muted-foreground">· {i.am}</span>
+                        </span>
+                        {i.hint && <span className="text-[11px] text-muted-foreground">{i.hint}</span>}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
             );
           })}
+          <span className="ms-auto self-center text-[11px] text-muted-foreground" title={staff.roleNames.join(", ")}>
+            {staff.roleNames.join(" · ") || "No role"}
+          </span>
         </div>
-      ))}
-    </nav>
+      </nav>
+
+      {/* Phone menu */}
+      {open && (
+        <nav aria-label="Admin" className="sticky top-11 z-40 max-h-[calc(100dvh-2.75rem)] overflow-y-auto border-b bg-card lg:hidden" onClick={() => setOpen(false)}>
+          <ul className="py-2">
+            {daily.map((i) => (
+              <MobileItem key={i.url} item={i} active={isActive(i, path)} badge={i.url === "/admin/approvals" ? waiting : 0} />
+            ))}
+          </ul>
+          {groups.map((g) => (
+            <div key={g.label} className="border-t py-2">
+              <p className="px-4 py-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">{g.label}</p>
+              <ul>
+                {g.items.map((i) => (
+                  <MobileItem key={i.url} item={i} active={isActive(i, path)} />
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div className="border-t px-4 py-3 text-xs">
+            <Link href="/admin/account" className="font-medium">
+              {staff.name}
+            </Link>
+            <p className="text-muted-foreground">{staff.roleNames.join(" · ")}</p>
+          </div>
+        </nav>
+      )}
+
+      <main id="main" className="flex-1">
+        {children}
+      </main>
+    </div>
   );
 }
 
-function SidebarFooter({ collapsed }: { collapsed: boolean }) {
-  const linkCls = cn(
-    "flex items-center gap-3 rounded-md py-2 text-[13px] font-medium text-white/60 transition-colors hover:bg-white/5 hover:text-white",
-    collapsed ? "justify-center px-0" : "px-3",
-  );
+function Tab({ item, active, badge }: { item: AdminNavItem; active: boolean; badge?: number }) {
   return (
-    <div className="flex flex-col gap-0.5 border-t border-white/10 pt-4">
-      <a href="/en" target="_blank" rel="noreferrer" className={linkCls} title={collapsed ? "View website" : undefined}>
-        <ExternalLink className="size-[18px] shrink-0" />
-        {!collapsed && "View website"}
-      </a>
-      <form action={logout}>
-        <button type="submit" className={cn(linkCls, "w-full")} title={collapsed ? "Sign out" : undefined}>
-          <LogOut className="size-[18px] shrink-0" />
-          {!collapsed && "Sign out"}
-        </button>
-      </form>
-    </div>
+    <Link
+      href={item.url}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex items-center gap-1.5 border-b-2 px-3 text-xs",
+        active ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
+      )}
+    >
+      {item.title}
+      {!!badge && <span className="rounded-full bg-primary px-1.5 text-[10px] leading-4 font-semibold text-primary-foreground tabular-nums">{badge}</span>}
+    </Link>
+  );
+}
+
+function MobileItem({ item, active, badge }: { item: AdminNavItem; active: boolean; badge?: number }) {
+  return (
+    <li>
+      <Link href={item.url} className={cn("flex items-center justify-between px-4 py-2 text-sm", active && "bg-secondary font-semibold text-primary")}>
+        <span>
+          {item.title} <span className="text-xs font-normal text-muted-foreground">· {item.am}</span>
+        </span>
+        {!!badge && <span className="rounded-full bg-primary px-1.5 text-[10px] leading-4 font-semibold text-primary-foreground">{badge}</span>}
+      </Link>
+    </li>
   );
 }
