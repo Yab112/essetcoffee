@@ -100,6 +100,8 @@ const am: Dictionary = {
     calendarTitle: "የኢትዮጵያ ቡና መቼ ይንቀሳቀሳል።",
     calendarBody: "የተለመደ ዓመት። ትክክለኛው ጊዜ በከፍታና በዝናብ ይለያያል — ስለ ዘንድሮው ሁኔታ ይጠይቁን።",
     calendarRows: { harvest: "ምርት ስብሰባ", drying: "ማዘጋጀትና ማድረቅ", shipping: "የኤክስፖርት ጭነት" },
+    mapOrigin: "ኢትዮጵያ",
+    introGloss: "ስም · ዋጋ፣ ክብር",
     marketsLabel: "ቡናችን የሚሄድበት",
     marketsTitle: "በአራት አህጉራት ያሉ ቆይዎችና አስመጪዎች።",
     markets: [

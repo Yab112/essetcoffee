@@ -100,6 +100,8 @@ const zh: Dictionary = {
     calendarTitle: "埃塞俄比亚咖啡的流转周期。",
     calendarBody: "以下为典型年份。具体时间因海拔和降雨而异——欢迎咨询本季供应情况。",
     calendarRows: { harvest: "采收", drying: "处理与干燥", shipping: "出口装运" },
+    mapOrigin: "埃塞俄比亚",
+    introGloss: "阿姆哈拉语名词 · 价值",
     marketsLabel: "我们的咖啡销往何处",
     marketsTitle: "遍布四大洲的烘焙商与进口商。",
     markets: [

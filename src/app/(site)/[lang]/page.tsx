@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Arrow, ArrowUpRight } from "@/components/site/icons";
-import { CoffeeRow, SectionHead, TextLink } from "@/components/site/parts";
+import { CoffeeRow, Rich, SectionHead, TextLink } from "@/components/site/parts";
 import { TrayBar } from "@/components/site/sample-tray";
+import { WorldRoutes } from "@/components/site/world-routes";
 import { getCoffees, getOrigins, getPosts, getSettings } from "@/lib/data/site";
 import { getDictionary, resolveLocale, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
@@ -41,7 +42,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <div className="wrap pt-[calc(var(--header-h)+3rem)] pb-10 md:pb-14">
           <div className="hero-in max-w-[64rem]">
             <p className="eyebrow text-paper/75!">{h.heroEyebrow}</p>
-            <h1 className="mt-6 font-display text-display-xl text-balance">{h.heroTitle}</h1>
+            <h1 className="mt-6 font-display text-display-xl text-balance">
+              <Rich text={h.heroTitle} />
+            </h1>
             <p className="mt-8 max-w-xl text-lead text-paper/85">{h.heroBody}</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <Link href={href(locale, "/coffees")} className="btn btn-light">
@@ -52,11 +55,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               </Link>
             </div>
           </div>
-          <div className="mt-12 flex items-end justify-between gap-6 border-t border-white/20 pt-5 md:mt-16 text-xs text-paper/70">
+          <div className="mt-12 flex items-end justify-between gap-6 border-t border-white/20 pt-5 text-xs text-paper/70 md:mt-16">
             <p>{h.heroCaption}</p>
-            <span aria-hidden className="hidden h-8 w-px animate-pulse bg-paper/60 sm:block" />
           </div>
         </div>
+        <Seal className="absolute end-[var(--gutter)] bottom-28 hidden size-36 text-paper/80 lg:block xl:size-40" />
       </section>
 
       {/* ---------- Facts ---------- */}
@@ -73,7 +76,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               className={`reveal py-10 md:py-14 ${i % 2 === 1 ? "ps-6 md:ps-8" : ""} ${i > 0 ? "md:border-s md:border-line md:ps-8" : ""} ${i < 2 ? "border-b border-line md:border-b-0" : ""}`}
             >
               <dt className="eyebrow">{f.prefix ? `${f.prefix} · ${f.l}` : f.l}</dt>
-              <dd className={`num mt-4 font-display ${f.small ? "text-[1.7rem] leading-tight md:text-[2rem]" : "text-[3.2rem] leading-none md:text-[4.25rem]"}`}>
+              <dd className={`num mt-4 font-display ${f.small ? "text-[1.6rem] leading-tight italic md:text-[2rem]" : "text-[3.2rem] leading-none md:text-[4.5rem]"}`}>
                 {f.v}
               </dd>
             </div>
@@ -81,23 +84,39 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </dl>
       </section>
 
-      {/* ---------- Intro ---------- */}
+      {/* ---------- Intro: the name, the family, the farm ---------- */}
       <section className="wrap py-24 md:py-36">
         <div className="grid gap-12 md:grid-cols-12 md:gap-8">
+          <div className="reveal md:col-span-8">
+            <p className="eyebrow">{h.introLabel}</p>
+            <h2 className="mt-6 font-display text-display-lg text-balance">
+              <Rich text={h.introTitle} />
+            </h2>
+          </div>
+          <div className="reveal flex flex-col justify-end md:col-span-3 md:col-start-10" lang="am">
+            <p className="font-display text-[clamp(4.5rem,9vw,8rem)] leading-none text-forest" aria-hidden>
+              እሴት
+            </p>
+            <p className="mt-4 border-t border-line pt-4 text-sm text-ink-mute" lang={locale}>
+              <span className="font-display text-base text-ink italic">Eset</span> — {h.introGloss}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-16 grid gap-12 md:mt-24 md:grid-cols-12 md:gap-8">
           <div className="reveal-img photo aspect-[4/5] md:col-span-5">
             <Image src={PHOTOS.founderBeds} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
           </div>
-          <div className="flex flex-col justify-center md:col-span-6 md:col-start-7">
-            <div className="reveal">
-              <p className="eyebrow">{h.introLabel}</p>
-              <h2 className="mt-5 font-display text-display-md text-balance">{h.introTitle}</h2>
-              <div className="mt-8 max-w-xl space-y-5 leading-relaxed text-ink-soft">
-                <p>{h.introBody1}</p>
-                <p>{h.introBody2}</p>
-              </div>
-              <TextLink to={href(locale, "/about")} className="mt-10">
-                {h.introLink}
-              </TextLink>
+          <div className="md:col-span-6 md:col-start-7 md:pt-24">
+            <div className="reveal max-w-xl space-y-5 text-lead text-ink-soft">
+              <p className="text-ink">{h.introBody1}</p>
+              <p className="text-base leading-relaxed">{h.introBody2}</p>
+            </div>
+            <TextLink to={href(locale, "/about")} className="reveal mt-10">
+              {h.introLink}
+            </TextLink>
+            <div className="reveal-img photo mt-16 aspect-[16/10] md:w-4/5">
+              <Image src={PHOTOS.handCherries} alt="" fill sizes="(min-width: 768px) 35vw, 100vw" className="object-cover" />
             </div>
           </div>
         </div>
@@ -108,6 +127,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <div className="wrap">
           <SectionHead
             label={h.offerLabel}
+            index={1}
             title={h.offerTitle}
             body={h.offerBody}
             action={<TextLink to={href(locale, "/coffees")}>{h.offerAll}</TextLink>}
@@ -122,7 +142,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       {/* ---------- Origins ---------- */}
       <section className="wrap py-24 md:py-36">
-        <SectionHead label={h.originsLabel} title={h.originsTitle} body={h.originsBody} />
+        <SectionHead label={h.originsLabel} index={2} title={h.originsTitle} body={h.originsBody} />
         <div className="mt-14 grid gap-10 md:mt-20 md:grid-cols-12 md:gap-8">
           <ol className="origin-list md:col-span-6">
             {origins.map((o, i) => (
@@ -149,51 +169,66 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      {/* ---------- Journey ---------- */}
-      <section className="overflow-hidden bg-forest text-paper">
-        <div className="wrap py-24 md:py-32">
-          <SectionHead label={h.journeyLabel} title={h.journeyTitle} tone="dark" />
-          <ol className="snap-row -mx-[var(--gutter)] mt-14 flex gap-5 overflow-x-auto px-[var(--gutter)] pb-2 md:mt-20 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-16 md:overflow-visible">
+      {/* ---------- Journey: sticky heading, staggered steps ---------- */}
+      <section className="bg-forest text-paper">
+        <div className="wrap grid gap-14 py-24 md:grid-cols-12 md:gap-8 md:py-36">
+          <div className="md:col-span-4">
+            <div className="reveal md:sticky md:top-[calc(var(--header-h)+3rem)]">
+              <div className="section-rule" data-tone="dark">
+                <p className="eyebrow text-forest-300!">{h.journeyLabel}</p>
+                <span className="num ms-auto font-display text-sm text-forest-300 italic">03</span>
+              </div>
+              <h2 className="mt-10 font-display text-display-md text-balance">
+                <Rich text={h.journeyTitle} />
+              </h2>
+              <TextLink to={href(locale, "/quality")} className="mt-10 text-paper">
+                {t.nav.quality}
+              </TextLink>
+            </div>
+          </div>
+          <ol className="snap-row -mx-[var(--gutter)] flex gap-5 overflow-x-auto px-[var(--gutter)] pb-2 md:col-span-8 md:mx-0 md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-20 md:overflow-visible md:px-0 md:pb-24">
             {h.journey.map((step, i) => (
-              <li key={step.title} className="reveal w-[78vw] shrink-0 sm:w-[46vw] md:w-auto">
-                <div className="photo aspect-[4/3] bg-forest-900">
+              <li key={step.title} className="reveal w-[78vw] shrink-0 sm:w-[46vw] md:w-auto md:even:mt-24">
+                <div className="photo aspect-[4/5] bg-forest-900">
                   <Image src={JOURNEY_PHOTOS[i]} alt="" fill sizes="(min-width: 768px) 30vw, 78vw" className="object-cover" />
                 </div>
-                <p className="num mt-6 text-xs text-forest-300">{String(i + 1).padStart(2, "0")}</p>
-                <h3 className="mt-2 font-display text-[1.75rem]">{step.title}</h3>
+                <div className="mt-6 flex items-baseline gap-4 border-t border-white/15 pt-5">
+                  <span className="num font-display text-2xl text-sun italic">{String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="font-display text-[1.75rem] leading-tight">{step.title}</h3>
+                </div>
                 <p className="mt-3 max-w-sm text-[0.95rem] leading-relaxed text-forest-100/80">{step.body}</p>
               </li>
             ))}
           </ol>
-          <TextLink to={href(locale, "/quality")} className="mt-14 text-paper">
-            {t.nav.quality}
-          </TextLink>
         </div>
       </section>
 
       {/* ---------- Calendar ---------- */}
       <section className="wrap py-24 md:py-32">
-        <SectionHead label={h.calendarLabel} title={h.calendarTitle} body={h.calendarBody} />
+        <SectionHead label={h.calendarLabel} index={4} title={h.calendarTitle} body={h.calendarBody} />
         <HarvestCalendar
           months={t.months}
           rows={[
             { label: h.calendarRows.harvest, months: [10, 11, 12, 1], tone: "bg-cherry" },
-            { label: h.calendarRows.drying, months: [11, 12, 1, 2], tone: "bg-[#c9973b]" },
+            { label: h.calendarRows.drying, months: [11, 12, 1, 2], tone: "bg-sun" },
             { label: h.calendarRows.shipping, months: [2, 3, 4, 5, 6, 7, 8], tone: "bg-forest" },
           ]}
         />
       </section>
 
-      {/* ---------- Markets ---------- */}
-      <section className="border-t border-line">
+      {/* ---------- Markets: routes out of Ethiopia ---------- */}
+      <section className="overflow-hidden bg-forest-950 text-paper">
         <div className="wrap py-24 md:py-32">
-          <SectionHead label={h.marketsLabel} title={h.marketsTitle} />
-          <ul className="mt-14 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4 md:mt-20">
+          <SectionHead label={h.marketsLabel} index={5} title={h.marketsTitle} tone="dark" />
+          <div className="reveal mt-12 md:mt-16">
+            <WorldRoutes labels={h.markets.map((m) => m.name)} origin={h.mapOrigin} />
+          </div>
+          <ul className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 md:mt-16 lg:grid-cols-4">
             {h.markets.map((m, i) => (
-              <li key={m.name} className="reveal bg-paper py-8 sm:pe-8 sm:[&:nth-child(even)]:ps-8 lg:ps-8 lg:first:ps-0">
-                <p className="num text-xs text-ink-mute">{String(i + 1).padStart(2, "0")}</p>
-                <h3 className="mt-4 font-display text-[2rem] leading-tight">{m.name}</h3>
-                <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-soft">{m.body}</p>
+              <li key={m.name} className="reveal border-t border-white/15 pt-6">
+                <p className="num font-display text-sm text-sun italic">{String(i + 1).padStart(2, "0")}</p>
+                <h3 className="mt-3 font-display text-[1.75rem] leading-tight">{m.name}</h3>
+                <p className="mt-3 text-[0.95rem] leading-relaxed text-forest-100/75">{m.body}</p>
               </li>
             ))}
           </ul>
@@ -204,8 +239,13 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <section className="bg-cream">
         <div className="wrap grid items-center gap-12 py-24 md:grid-cols-12 md:gap-8 md:py-32">
           <div className="reveal md:col-span-5">
-            <p className="eyebrow">{h.roastedLabel}</p>
-            <h2 className="mt-5 font-display text-display-md text-balance">{h.roastedTitle}</h2>
+            <div className="section-rule">
+              <p className="eyebrow">{h.roastedLabel}</p>
+              <span className="num ms-auto font-display text-sm text-ink-mute italic">06</span>
+            </div>
+            <h2 className="mt-10 font-display text-display-md text-balance">
+              <Rich text={h.roastedTitle} />
+            </h2>
             <p className="mt-8 max-w-md leading-relaxed text-ink-soft">{h.roastedBody}</p>
           </div>
           <div className="grid grid-cols-2 gap-4 md:col-span-6 md:col-start-7">
@@ -224,6 +264,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <section className="wrap py-24 md:py-32">
           <SectionHead
             label={h.journalLabel}
+            index={7}
             title={h.journalTitle}
             action={<TextLink to={href(locale, "/journal")}>{t.common.viewAll}</TextLink>}
           />
@@ -255,7 +296,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <Image src={PHOTOS.dryingBedsAerial} alt="" fill sizes="100vw" className="-z-10 object-cover opacity-35" />
         <div className="wrap py-28 md:py-40">
           <div className="reveal max-w-3xl">
-            <h2 className="font-display text-display-lg text-balance">{h.ctaTitle}</h2>
+            <h2 className="font-display text-display-lg text-balance">
+              <Rich text={h.ctaTitle} />
+            </h2>
             <p className="mt-8 max-w-xl text-lead text-paper/80">{h.ctaBody}</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <Link href={href(locale, "/contact?type=sample")} className="btn btn-light">
@@ -317,5 +360,23 @@ function HarvestCalendar({
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** Circular brand seal for the hero: text set on a circle, turning slowly. */
+function Seal({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 200 200" className={className} aria-hidden>
+      <defs>
+        <path id="seal-circle" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0" />
+      </defs>
+      <g className="seal-spin origin-center [transform-box:fill-box]">
+        <text fill="currentColor" fontSize="13.2" letterSpacing="4.2" fontWeight="600">
+          <textPath href="#seal-circle">ESET COFFEE · ETHIOPIA · SINCE 2004 ·</textPath>
+        </text>
+      </g>
+      <circle cx="100" cy="100" r="58" fill="none" stroke="currentColor" strokeOpacity="0.35" />
+      <path d="M100 76v48M84 108l16 16 16-16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

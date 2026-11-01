@@ -410,7 +410,7 @@ const team: Omit<TeamMember, "id" | "createdAt">[] = [
     markets: null,
     email: null,
     phone: null,
-    photo: PHOTOS.marketing,
+    photo: null, // the old site's photo link is dead (Cloudinary 404); add a new one in the admin
     published: true,
     sortOrder: 3,
   },

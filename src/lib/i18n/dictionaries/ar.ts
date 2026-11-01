@@ -100,6 +100,8 @@ const ar: Dictionary = {
     calendarTitle: "متى يتحرك البن الإثيوبي.",
     calendarBody: "عام نموذجي. يتغير التوقيت الدقيق بحسب الارتفاع والأمطار — اسألنا عن مواقف هذا الموسم.",
     calendarRows: { harvest: "الحصاد", drying: "المعالجة والتجفيف", shipping: "شحنات التصدير" },
+    mapOrigin: "إثيوبيا",
+    introGloss: "اسم، بالأمهرية · القيمة",
     marketsLabel: "إلى أين يذهب بُنّنا",
     marketsTitle: "محامص ومستوردون في أربع قارات.",
     markets: [
