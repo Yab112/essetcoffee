@@ -82,6 +82,7 @@ const zh: Dictionary = {
     offerLabel: "当季报价",
     offerTitle: "本季批次",
     offerBody: "我们当前在售咖啡的规格、风味与供应情况。将批次加入样品清单，我们会通过快递寄送样品。",
+    offerNow: "个批次现可供应",
     offerAll: "查看完整报价单",
     originsLabel: "产区",
     originsTitle: "七大产区，各具风味。",

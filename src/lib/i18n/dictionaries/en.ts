@@ -82,6 +82,7 @@ const en = {
     offerLabel: "Current offer",
     offerTitle: "This season’s *lots*",
     offerBody: "Specs, cup notes and availability for the coffees we are offering now. Add lots to your sample tray and we’ll send them by courier.",
+    offerNow: "lots on offer now",
     offerAll: "See the full offer list",
     originsLabel: "Origins",
     originsTitle: "Seven regions, *each with its own cup.*",
