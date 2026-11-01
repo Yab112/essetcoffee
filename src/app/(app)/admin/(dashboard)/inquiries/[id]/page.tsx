@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Building2, Globe2, Languages, Mail, MapPin, MessageCircle, Package, Phone, Ship } from "lucide-react";
 import { formatDate, timeAgo } from "@/components/admin/badges";
 import { InquiryStatusBadge, KIND_LABELS, KindBadge, whatsappNumber } from "@/components/admin/inquiry-bits";
 import { InquiryManage } from "@/components/admin/inquiry-manage";
+import { Panel } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -50,43 +50,42 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
       <PageHeader title={i.company ? `${i.name} · ${i.company}` : i.name} description={`Received ${formatDate(created, true)} (${timeAgo(created)})`} crumbs={CRUMBS}>
         <Button asChild size="sm">
           <a href={mailto}>
-            <Mail /> Reply by email
+            Reply by email
           </a>
         </Button>
       </PageHeader>
       <PageBody>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="min-w-0 space-y-6">
-            <section className="rounded-lg border bg-card">
-              <header className="flex flex-wrap items-center gap-2 border-b px-5 py-4">
-                <KindBadge kind={i.kind} />
-                <InquiryStatusBadge status={i.status} />
-                <span className="ms-auto text-xs text-muted-foreground">Ref {i.id.slice(0, 8)}</span>
-              </header>
-              <dl className="grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2">
-                <Item icon={Building2} label="Name">
+            <Panel
+              title="Buyer"
+              action={
+                <span className="flex flex-wrap items-center gap-2">
+                  <KindBadge kind={i.kind} />
+                  <InquiryStatusBadge status={i.status} />
+                  <span className="text-[11px] text-muted-foreground">Ref {i.id.slice(0, 8)}</span>
+                </span>
+              }
+            >
+              <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                <Item label="Name">
                   {i.name}
                   {i.company && <span className="block text-muted-foreground">{i.company}</span>}
                 </Item>
-                <Item icon={Mail} label="Email">
+                <Item label="Email">
                   <a href={mailto} className="break-all text-primary hover:underline">
                     {i.email}
                   </a>
                 </Item>
-                <Item icon={Phone} label="Phone">
+                <Item label="Phone">
                   {i.phone ? (
                     <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <a href={`tel:${i.phone.replace(/\s/g, "")}`} className="text-primary hover:underline" dir="ltr">
                         {i.phone}
                       </a>
                       {wa && (
-                        <a
-                          href={`https://wa.me/${wa}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-                        >
-                          <MessageCircle className="size-3.5" /> WhatsApp
+                        <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="text-xs text-muted-foreground hover:text-foreground hover:underline">
+                          WhatsApp ↗
                         </a>
                       )}
                     </span>
@@ -94,36 +93,22 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                     "—"
                   )}
                 </Item>
-                <Item icon={Globe2} label="Country">
-                  {i.country ?? "—"}
-                </Item>
-                <Item icon={Ship} label="Destination port">
-                  {i.destination ?? "—"}
-                </Item>
-                <Item icon={Languages} label="Website language">
-                  {lang}
-                </Item>
+                <Item label="Country">{i.country ?? "—"}</Item>
+                <Item label="Destination port">{i.destination ?? "—"}</Item>
+                <Item label="Website language">{lang}</Item>
               </dl>
-            </section>
+            </Panel>
 
             {(i.lots.length > 0 || i.volume) && (
-              <section className="rounded-lg border bg-card">
-                <header className="border-b px-5 py-4">
-                  <h2 className="text-sm font-semibold">What they asked for</h2>
-                </header>
-                <div className="space-y-5 p-5">
+              <Panel title="What they asked for">
+                <div className="space-y-4">
                   {i.lots.length > 0 && (
                     <div>
-                      <p className="text-xs text-muted-foreground">Lots ({i.lots.length})</p>
-                      <ul className="mt-2 flex flex-wrap gap-2">
+                      <p className="text-[11px] text-muted-foreground">Lots ({i.lots.length})</p>
+                      <ul className="mt-1.5 flex flex-wrap gap-1.5">
                         {i.lots.map((l) => (
                           <li key={l}>
-                            <Link
-                              href="/admin/coffees"
-                              className="inline-flex items-center gap-1.5 rounded-md border bg-muted/40 px-2.5 py-1 font-mono text-xs hover:bg-muted"
-                              title="Open coffees"
-                            >
-                              <Package className="size-3.5 text-muted-foreground" />
+                            <Link href="/admin/coffees" className="inline-block border px-2 py-0.5 font-mono text-xs hover:bg-muted" title="Open coffees">
                               {l}
                             </Link>
                           </li>
@@ -133,31 +118,24 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                   )}
                   {i.volume && (
                     <div>
-                      <p className="text-xs text-muted-foreground">Estimated volume</p>
-                      <p className="mt-1 text-sm font-medium">{i.volume}</p>
+                      <p className="text-[11px] text-muted-foreground">Estimated volume</p>
+                      <p className="mt-0.5 font-medium">{i.volume}</p>
                     </div>
                   )}
                 </div>
-              </section>
+              </Panel>
             )}
 
-            <section className="rounded-lg border bg-card">
-              <header className="border-b px-5 py-4">
-                <h2 className="text-sm font-semibold">Message</h2>
-              </header>
-              <div className="p-5">
-                {i.message ? (
-                  <blockquote className="border-s-2 border-primary/40 ps-4 text-sm leading-relaxed whitespace-pre-wrap text-foreground/90">
-                    {i.message}
-                  </blockquote>
-                ) : (
-                  <p className="text-sm text-muted-foreground">No message.</p>
-                )}
-              </div>
-            </section>
+            <Panel title="Message">
+              {i.message ? (
+                <blockquote className="border-s-2 border-primary/40 ps-4 leading-relaxed whitespace-pre-wrap text-foreground/90">{i.message}</blockquote>
+              ) : (
+                <p className="text-muted-foreground">No message.</p>
+              )}
+            </Panel>
           </div>
 
-          <aside className="lg:sticky lg:top-6 lg:self-start">
+          <aside className="lg:sticky lg:top-28 lg:self-start">
             <InquiryManage id={i.id} status={i.status} starred={i.starred} adminNote={i.adminNote} />
           </aside>
         </div>
@@ -166,14 +144,11 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
-function Item({ icon: Icon, label, children }: { icon: typeof MapPin; label: string; children: React.ReactNode }) {
+function Item({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex gap-3">
-      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-      <div className="min-w-0">
-        <dt className="text-xs text-muted-foreground">{label}</dt>
-        <dd className="mt-0.5 text-sm">{children}</dd>
-      </div>
+    <div className="min-w-0">
+      <dt className="text-[11px] text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5">{children}</dd>
     </div>
   );
 }

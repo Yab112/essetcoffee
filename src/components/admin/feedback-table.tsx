@@ -3,13 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MessageSquareOff } from "lucide-react";
 import type { Feedback } from "@/lib/db/entities";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { CategoryBadge, formatDate, ScorePill, SentimentDot, StatusBadge } from "./badges";
 import { BulkBar, RowMenu, StarButton, type Cat } from "./feedback-actions";
+import { EmptyState } from "./kit";
 
 function Excerpt({ f }: { f: Feedback }) {
   const text = f.improvements || f.liked;
@@ -32,115 +31,97 @@ export function FeedbackTable({ rows, categories }: { rows: Feedback[]; categori
     });
 
   if (rows.length === 0) {
-    return (
-      <div className="flex flex-col items-center rounded-2xl border border-dashed px-6 py-16 text-center">
-        <MessageSquareOff className="mb-3 size-8 text-muted-foreground" />
-        <p className="font-medium">No feedback matches these filters</p>
-        <p className="mt-1 text-sm text-muted-foreground">Try clearing the search or picking another status.</p>
-      </div>
-    );
+    return <EmptyState title="No feedback matches these filters">Try clearing the search or picking another status.</EmptyState>;
   }
 
   return (
     <>
       {/* Desktop */}
-      <div className="hidden overflow-hidden rounded-xl border bg-card md:block">
-        <Table>
-          <TableHeader>
-            <TableRow className="bg-muted/40 hover:bg-muted/40">
-              <TableHead className="w-10 pl-4">
+      <div className="hidden md:block">
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th className="w-8">
                 <Checkbox
                   checked={allOn ? true : visibleSelected.length ? "indeterminate" : false}
                   onCheckedChange={(v) => setSelected(v ? new Set(rows.map((r) => r.id)) : new Set())}
                   aria-label="Select all"
                 />
-              </TableHead>
-              <TableHead className="w-20">Score</TableHead>
-              <TableHead>Comment</TableHead>
-              <TableHead className="w-36">Category</TableHead>
-              <TableHead className="w-28">Status</TableHead>
-              <TableHead className="w-32">Submitted</TableHead>
-              <TableHead className="w-20" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+              </th>
+              <th className="w-20">Score</th>
+              <th>Comment</th>
+              <th className="w-36">Category</th>
+              <th className="w-28">Status</th>
+              <th className="w-36">Submitted</th>
+              <th className="w-20" />
+            </tr>
+          </thead>
+          <tbody>
             {rows.map((f) => (
-              <TableRow
+              <tr
                 key={f.id}
-                data-state={selected.has(f.id) ? "selected" : undefined}
-                className={cn("cursor-pointer", f.status === "new" && "font-medium")}
+                className={cn("cursor-pointer", selected.has(f.id) && "bg-secondary", f.status === "new" && "font-medium")}
                 onClick={() => router.push(`/admin/feedback/${f.id}`)}
               >
-                <TableCell className="pl-4" onClick={(e) => e.stopPropagation()}>
+                <td onClick={(e) => e.stopPropagation()}>
                   <Checkbox checked={selected.has(f.id)} onCheckedChange={() => toggle(f.id)} aria-label="Select row" />
-                </TableCell>
-                <TableCell>
+                </td>
+                <td>
                   <div className="flex flex-col gap-1">
                     <ScorePill score={f.averageScore} />
-                    <SentimentDot sentiment={f.sentiment} className="text-muted-foreground" />
+                    <SentimentDot sentiment={f.sentiment} className="font-normal text-muted-foreground" />
                   </div>
-                </TableCell>
-                <TableCell className="max-w-0 whitespace-normal">
-                  <div className="text-sm">
+                </td>
+                <td className="max-w-0">
+                  <Link href={`/admin/feedback/${f.id}`} className="block hover:underline" onClick={(e) => e.stopPropagation()}>
                     <Excerpt f={f} />
-                  </div>
-                  <p className="mt-0.5 truncate text-xs font-normal text-muted-foreground">
+                  </Link>
+                  <p className="mt-0.5 truncate text-[11px] font-normal text-muted-foreground">
                     {f.guestName || "Anonymous"}
                     {f.contact ? ` · ${f.contact}` : ""}
                   </p>
-                </TableCell>
-                <TableCell>
+                </td>
+                <td>
                   <CategoryBadge category={f.category} />
-                </TableCell>
-                <TableCell>
+                </td>
+                <td>
                   <StatusBadge status={f.status} />
-                </TableCell>
-                <TableCell className="text-xs font-normal text-muted-foreground">{formatDate(f.createdAt, true)}</TableCell>
-                <TableCell className="pr-3" onClick={(e) => e.stopPropagation()}>
-                  <div className="flex justify-end">
+                </td>
+                <td className="text-xs font-normal whitespace-nowrap text-muted-foreground">{formatDate(f.createdAt, true)}</td>
+                <td onClick={(e) => e.stopPropagation()}>
+                  <div className="-my-1 flex justify-end">
                     <StarButton id={f.id} starred={f.starred} />
                     <RowMenu id={f.id} categories={categories} />
                   </div>
-                </TableCell>
-              </TableRow>
+                </td>
+              </tr>
             ))}
-          </TableBody>
-        </Table>
+          </tbody>
+        </table>
       </div>
 
       {/* Mobile */}
-      <ul className="space-y-2 md:hidden">
+      <ul className="border-t md:hidden">
         {rows.map((f) => (
-          <li
-            key={f.id}
-            className={cn(
-              "rounded-xl border bg-card transition-colors",
-              selected.has(f.id) && "border-primary/40 bg-primary/5",
-            )}
-          >
-            <div className="flex items-start gap-3 p-3">
-              <Checkbox
-                className="mt-1"
-                checked={selected.has(f.id)}
-                onCheckedChange={() => toggle(f.id)}
-                aria-label="Select"
-              />
+          <li key={f.id} className={cn("border-b", selected.has(f.id) && "bg-secondary")}>
+            <div className="flex items-start gap-3 py-3">
+              <Checkbox className="mt-1" checked={selected.has(f.id)} onCheckedChange={() => toggle(f.id)} aria-label="Select" />
               <Link href={`/admin/feedback/${f.id}`} className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <ScorePill score={f.averageScore} />
                   <StatusBadge status={f.status} />
                 </div>
-                <div className="mt-1.5 text-sm">
+                <div className="mt-1.5">
                   <Excerpt f={f} />
                 </div>
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
                   <span>{f.guestName || "Anonymous"}</span>
                   <span>·</span>
                   <span>{formatDate(f.createdAt)}</span>
                   {f.category && <CategoryBadge category={f.category} />}
                 </div>
               </Link>
-              <div className="-mt-1 -mr-1 flex flex-col items-center">
+              <div className="-mt-1 flex flex-col items-center">
                 <StarButton id={f.id} starred={f.starred} />
                 <RowMenu id={f.id} categories={categories} />
               </div>

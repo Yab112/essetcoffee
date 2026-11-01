@@ -29,9 +29,23 @@ function en(v: unknown) {
 
 const IGNORED = new Set(["id", "createdAt", "updatedAt", "origin", "coffees"]);
 
+/** Comparable form of a value: empty translations and key order don't count as changes. */
+export function normalize(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(normalize);
+  if (v && typeof v === "object")
+    return Object.fromEntries(
+      Object.entries(v)
+        .filter(([, x]) => x !== "" && x != null)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([k, x]) => [k, normalize(x)]),
+    );
+  return v === "" ? null : (v ?? null);
+}
+const sameValue = (a: unknown, b: unknown) => JSON.stringify(normalize(a)) === JSON.stringify(normalize(b));
+
 /** Names of the fields that differ between the current record and the proposal. */
 export function changedFields(before: Row | null, after: Row) {
-  return Object.keys(after).filter((k) => !IGNORED.has(k) && JSON.stringify(before?.[k] ?? null) !== JSON.stringify(after[k] ?? null));
+  return Object.keys(after).filter((k) => !IGNORED.has(k) && !sameValue(before?.[k], after[k]));
 }
 
 const human = (k: string) => k.replace(/([A-Z])/g, " $1").toLowerCase();
@@ -137,7 +151,7 @@ export async function applyDelete(p: { kind: ContentKind; id: string }) {
 export async function proposeSettings(staff: Staff, values: Record<string, unknown>): Promise<Outcome> {
   const rows = await (await settingRepo()).find();
   const before = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-  const fields = Object.keys(values).filter((k) => JSON.stringify(before[k] ?? null) !== JSON.stringify(values[k]));
+  const fields = Object.keys(values).filter((k) => !sameValue(before[k], values[k]));
   return requestChange(staff, {
     action: "settings.save",
     target: "settings:site",

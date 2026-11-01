@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Loader2, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { deleteCategory, saveCategory } from "@/server/admin-actions";
 import {
@@ -21,6 +21,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { TableCaption } from "./content-bits";
+import { EmptyState, Notice } from "./kit";
 
 type Category = { id: string; name: string; color: string; description: string | null; count: number };
 
@@ -30,40 +32,58 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
   const [editing, setEditing] = useState<Category | "new" | null>(null);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">Group feedback so the right team can follow up.</p>
-        <Button onClick={() => setEditing("new")}>
-          <Plus /> New category
+    <div>
+      <TableCaption>
+        <span>
+          {categories.length} {categories.length === 1 ? "category" : "categories"}
+        </span>
+        <Button size="sm" onClick={() => setEditing("new")}>
+          New category
         </Button>
-      </div>
+      </TableCaption>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        {categories.map((c) => (
-          <div key={c.id} className="group relative flex items-start gap-3 overflow-hidden rounded-xl border bg-card p-4">
-            <span className="absolute inset-y-0 left-0 w-1" style={{ background: c.color }} />
-            <span
-              className="flex size-10 shrink-0 items-center justify-center rounded-lg font-heading text-lg font-semibold"
-              style={{ color: c.color, backgroundColor: `${c.color}18` }}
-            >
-              {c.name.charAt(0)}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">{c.name}</p>
-              <p className="line-clamp-1 text-xs text-muted-foreground">{c.description || "No description"}</p>
-              <Link href={`/admin/feedback?category=${c.id}`} className="mt-1.5 inline-block text-xs font-medium text-primary hover:underline">
-                {c.count} response{c.count === 1 ? "" : "s"} →
-              </Link>
-            </div>
-            <div className="flex gap-0.5 sm:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
-              <Button variant="ghost" size="icon-sm" aria-label="Edit" onClick={() => setEditing(c)}>
-                <Pencil />
-              </Button>
-              <DeleteCategory category={c} />
-            </div>
-          </div>
-        ))}
-      </div>
+      {categories.length === 0 ? (
+        <EmptyState title="No categories yet">Add one to start sorting guest feedback.</EmptyState>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Description</th>
+                <th className="text-end">Responses</th>
+                <th className="w-20" />
+              </tr>
+            </thead>
+            <tbody>
+              {categories.map((c) => (
+                <tr key={c.id}>
+                  <td>
+                    <span className="flex items-center gap-2 font-medium">
+                      <span aria-hidden className="size-3 shrink-0" style={{ background: c.color }} />
+                      {c.name}
+                    </span>
+                  </td>
+                  <td className="text-muted-foreground">{c.description || "—"}</td>
+                  <td className="text-end tabular-nums">
+                    <Link href={`/admin/feedback?category=${c.id}`} className="text-primary hover:underline">
+                      {c.count}
+                    </Link>
+                  </td>
+                  <td>
+                    <div className="-my-1 flex justify-end gap-0.5">
+                      <Button variant="ghost" size="icon-sm" aria-label={`Edit ${c.name}`} onClick={() => setEditing(c)}>
+                        <Pencil />
+                      </Button>
+                      <DeleteCategory category={c} />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         {editing !== null && (
@@ -116,7 +136,7 @@ function CategoryForm({ category, onDone }: { category: Category | null; onDone:
                 aria-label={s}
                 onClick={() => setColor(s)}
                 className={cn(
-                  "size-8 rounded-full ring-offset-2 ring-offset-background transition-transform hover:scale-110",
+                  "size-7 ring-offset-2 ring-offset-background",
                   color === s && "ring-2 ring-foreground",
                 )}
                 style={{ background: s }}
@@ -124,7 +144,7 @@ function CategoryForm({ category, onDone }: { category: Category | null; onDone:
             ))}
           </div>
         </div>
-        {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
+        {state?.error && <Notice tone="critical">{state.error}</Notice>}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onDone}>
             Cancel
@@ -144,7 +164,7 @@ function DeleteCategory({ category }: { category: Category }) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label="Delete" disabled={pending} className="hover:text-destructive">
+        <Button variant="ghost" size="icon-sm" aria-label={`Delete ${category.name}`} disabled={pending} className="hover:text-destructive">
           <Trash2 />
         </Button>
       </AlertDialogTrigger>

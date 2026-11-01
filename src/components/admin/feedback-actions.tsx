@@ -109,7 +109,7 @@ function PatchItems({ categories, onPatch }: { categories: Cat[]; onPatch: (p: F
         <DropdownMenuSubContent>
           {categories.map((c) => (
             <DropdownMenuItem key={c.id} onSelect={() => onPatch({ categoryId: c.id }, `Moved to ${c.name}`)}>
-              <span className="size-2.5 rounded-full" style={{ background: c.color }} />
+              <span className="size-2.5" style={{ background: c.color }} />
               {c.name}
             </DropdownMenuItem>
           ))}
@@ -153,7 +153,7 @@ export function BulkBar({ ids, categories, onClear }: { ids: string[]; categorie
   if (ids.length === 0) return null;
   return (
     <div className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
-      <div className="flex animate-in items-center gap-1 rounded-2xl border bg-popover p-1.5 pl-4 text-popover-foreground shadow-xl duration-200 slide-in-from-bottom-4 fade-in">
+      <div className="flex animate-in items-center gap-1 border border-foreground/20 bg-popover p-1.5 pl-4 text-popover-foreground duration-200 slide-in-from-bottom-4 fade-in">
         <span className="mr-2 text-sm font-medium tabular-nums">{ids.length} selected</span>
         <AlertDialog>
           <DropdownMenu>

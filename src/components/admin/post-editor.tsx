@@ -1,4 +1,4 @@
-import { ContentForm, DeleteButton, ImagesField, LocalizedField, Section, SelectField, SwitchField, TextField } from "@/components/admin/form-kit";
+import { ContentForm, DeleteButton, ImagesField, LocalizedField, Section, SelectField, SwitchField, TextField, type WaitingChange } from "@/components/admin/form-kit";
 import type { Post } from "@/lib/db/content-entities";
 import { POST_KINDS } from "@/lib/db/content-entities";
 import { deletePost, savePost } from "@/server/content-actions";
@@ -9,20 +9,21 @@ export const POST_KIND_LABELS: Record<(typeof POST_KINDS)[number], string> = {
   harvest: "Harvest",
 };
 
-export function PostEditor({ post, uploads }: { post?: Post | null; uploads: boolean }) {
+export function PostEditor({ post, uploads, waiting }: { post?: Post | null; uploads: boolean; waiting?: WaitingChange | null }) {
   const p = post;
   return (
     <ContentForm
       action={savePost}
       id={p?.id}
       listHref="/admin/journal"
+      waiting={waiting}
       aside={
         <>
           <SwitchField name="published" label="Published" hint="Visible in the Journal" defaultChecked={p?.published ?? true} />
           <SelectField name="kind" label="Type" defaultValue={p?.kind ?? "news"} options={POST_KINDS.map((k) => ({ value: k, label: POST_KIND_LABELS[k] }))} />
           <TextField name="eventDate" label="Date" type="date" defaultValue={p?.eventDate ?? ""} />
           <TextField name="location" label="Location" defaultValue={p?.location ?? ""} placeholder="Dubai, UAE" />
-          {p && <DeleteButton action={deletePost.bind(null, p.id)} listHref="/admin/journal" what="post" />}
+          {p && <DeleteButton action={deletePost.bind(null, p.id)} what="post" />}
         </>
       }
     >

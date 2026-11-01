@@ -1,9 +1,9 @@
-import { ContentForm, DeleteButton, ImagesField, LocalizedField, Section, SelectField, SwitchField, TextField } from "@/components/admin/form-kit";
+import { ContentForm, DeleteButton, ImagesField, LocalizedField, Section, SelectField, SwitchField, TextField, type WaitingChange } from "@/components/admin/form-kit";
 import { COFFEE_PROCESSES, type Origin } from "@/lib/db/content-entities";
 import en from "@/lib/i18n/dictionaries/en";
 import { deleteOrigin, saveOrigin } from "@/server/content-actions";
 
-export function OriginEditor({ origin, uploads }: { origin?: Origin | null; uploads: boolean }) {
+export function OriginEditor({ origin, uploads, waiting }: { origin?: Origin | null; uploads: boolean; waiting?: WaitingChange | null }) {
   const o = origin;
   const months = new Set(o?.harvestMonths ?? [10, 11, 12, 1]);
   const processes = new Set(o?.processes ?? []);
@@ -16,11 +16,12 @@ export function OriginEditor({ origin, uploads }: { origin?: Origin | null; uplo
       action={saveOrigin}
       id={o?.id}
       listHref="/admin/origins"
+      waiting={waiting}
       aside={
         <>
           <SwitchField name="published" label="Published" hint="Visible on the Origins page" defaultChecked={o?.published ?? true} />
           <TextField name="sortOrder" label="Sort order" type="number" defaultValue={o?.sortOrder ?? 0} hint="Lower numbers come first" />
-          {o && <DeleteButton action={deleteOrigin.bind(null, o.id)} listHref="/admin/origins" what="origin" />}
+          {o && <DeleteButton action={deleteOrigin.bind(null, o.id)} what="origin" />}
         </>
       }
     >
@@ -43,7 +44,7 @@ export function OriginEditor({ origin, uploads }: { origin?: Origin | null; uplo
             {en.months.map((m, i) => (
               <label key={m} className="cursor-pointer">
                 <input type="checkbox" name="harvestMonths" value={i + 1} defaultChecked={months.has(i + 1)} className="peer sr-only" />
-                <span className="inline-flex h-8 min-w-11 items-center justify-center rounded-full border px-3 text-xs font-medium text-muted-foreground transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
+                <span className="inline-flex h-8 min-w-11 items-center justify-center border px-3 text-xs font-medium text-muted-foreground transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
                   {m}
                 </span>
               </label>
@@ -66,7 +67,7 @@ export function OriginEditor({ origin, uploads }: { origin?: Origin | null; uplo
             {COFFEE_PROCESSES.map((p) => (
               <label key={p} className="cursor-pointer">
                 <input type="checkbox" name="processes" value={p} defaultChecked={processes.has(p)} className="peer sr-only" />
-                <span className="inline-flex h-8 items-center justify-center rounded-full border px-3 text-xs font-medium text-muted-foreground transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
+                <span className="inline-flex h-8 items-center justify-center border px-3 text-xs font-medium text-muted-foreground transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
                   {en.process[p]}
                 </span>
               </label>

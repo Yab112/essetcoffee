@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Archive, Check, Loader2, Star, Trash2, XCircle } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,6 +10,7 @@ import type { InquiryStatus } from "@/lib/db/content-entities";
 import { cn } from "@/lib/utils";
 import { deleteInquiry, updateInquiry } from "@/server/content-actions";
 import { STATUS_LABELS } from "./inquiry-bits";
+import { Panel } from "./kit";
 
 const PIPELINE: InquiryStatus[] = ["new", "contacted", "samples_sent", "negotiating", "won"];
 
@@ -48,9 +49,9 @@ export function InquiryManage({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-lg border bg-card">
-        <header className="flex items-center justify-between border-b px-5 py-4">
-          <h2 className="text-sm font-semibold">Pipeline</h2>
+      <Panel
+        title="Pipeline"
+        action={
           <Button
             type="button"
             variant="ghost"
@@ -59,11 +60,12 @@ export function InquiryManage({
             onClick={() => save("star", { starred: !starred }, starred ? "Unstarred" : "Starred")}
             className={cn(starred && "text-amber-600 hover:text-amber-600")}
           >
-            {busy === "star" ? <Loader2 className="animate-spin" /> : <Star className={cn(starred && "fill-amber-400 text-amber-400")} />}
+            {busy === "star" ? <Loader2 className="animate-spin" /> : <span aria-hidden>{starred ? "★" : "☆"}</span>}
             {starred ? "Starred" : "Star"}
           </Button>
-        </header>
-        <ol className="p-3">
+        }
+      >
+        <ol className="-mx-2 -mt-2">
           {PIPELINE.map((s, idx) => {
             const done = step >= 0 && idx < step;
             const current = s === status;
@@ -74,19 +76,19 @@ export function InquiryManage({
                   disabled={pending || current}
                   onClick={() => save(s, { status: s }, `Moved to ${STATUS_LABELS[s]}`)}
                   className={cn(
-                    "group flex w-full items-center gap-3 rounded-md px-2 py-2 text-start text-[13px] transition-colors",
+                    "group flex w-full items-center gap-3 px-2 py-1.5 text-start text-[13px] transition-colors",
                     current ? "bg-secondary font-semibold text-secondary-foreground" : "hover:bg-muted/60",
                   )}
                 >
                   <span
                     className={cn(
-                      "flex size-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold",
+                      "flex size-5 shrink-0 items-center justify-center border text-[11px] font-semibold tabular-nums",
                       current && "border-primary bg-primary text-primary-foreground",
                       done && "border-primary/40 bg-primary/10 text-primary",
                       !current && !done && "text-muted-foreground",
                     )}
                   >
-                    {busy === s ? <Loader2 className="size-3.5 animate-spin" /> : done ? <Check className="size-3.5" /> : idx + 1}
+                    {busy === s ? <Loader2 className="size-3 animate-spin" /> : done ? "✓" : idx + 1}
                   </span>
                   <span className="flex-1">{STATUS_LABELS[s]}</span>
                   {current && <span className="text-[11px] font-normal text-muted-foreground">Current</span>}
@@ -95,7 +97,7 @@ export function InquiryManage({
             );
           })}
         </ol>
-        <div className="flex gap-2 border-t px-5 py-3">
+        <div className="-mx-4 -mb-4 mt-2 flex gap-2 border-t px-4 py-3">
           <Button
             type="button"
             variant={status === "lost" ? "secondary" : "outline"}
@@ -104,7 +106,7 @@ export function InquiryManage({
             disabled={pending || status === "lost"}
             onClick={() => save("lost", { status: "lost" }, "Marked as lost")}
           >
-            {busy === "lost" ? <Loader2 className="animate-spin" /> : <XCircle />} Lost
+            {busy === "lost" && <Loader2 className="animate-spin" />} Lost
           </Button>
           <Button
             type="button"
@@ -114,17 +116,13 @@ export function InquiryManage({
             disabled={pending || status === "archived"}
             onClick={() => save("archived", { status: "archived" }, "Archived")}
           >
-            {busy === "archived" ? <Loader2 className="animate-spin" /> : <Archive />} Archive
+            {busy === "archived" && <Loader2 className="animate-spin" />} Archive
           </Button>
         </div>
-      </section>
+      </Panel>
 
-      <section className="rounded-lg border bg-card">
-        <header className="border-b px-5 py-4">
-          <h2 className="text-sm font-semibold">Internal note</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">Only your team sees this.</p>
-        </header>
-        <div className="space-y-3 p-5">
+      <Panel title="Internal note" description="Only your team sees this.">
+        <div className="space-y-3">
           <Textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -141,9 +139,9 @@ export function InquiryManage({
             {busy === "note" && <Loader2 className="animate-spin" />} Save note
           </Button>
         </div>
-      </section>
+      </Panel>
 
-      <section className="rounded-lg border bg-card p-3">
+      <section className="border bg-card p-2">
         {!confirmDelete ? (
           <Button
             type="button"
@@ -152,10 +150,10 @@ export function InquiryManage({
             className="w-full justify-start text-destructive hover:text-destructive"
             onClick={() => setConfirmDelete(true)}
           >
-            <Trash2 /> Delete inquiry
+            Delete inquiry
           </Button>
         ) : (
-          <div className="space-y-2 rounded-md border border-destructive/30 bg-destructive/5 p-3">
+          <div className="space-y-2 bg-destructive/5 p-3">
             <p className="text-xs">Delete this inquiry permanently? Archiving keeps it out of the way without losing it.</p>
             <div className="flex gap-2">
               <Button

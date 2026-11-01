@@ -1,18 +1,12 @@
 import { cn } from "@/lib/utils";
 import type { InquiryKind, InquiryStatus } from "@/lib/db/content-entities";
+import { StatusBadge, type Tone } from "./kit";
 
 export const KIND_LABELS: Record<InquiryKind, string> = {
   sample: "Samples",
   quote: "Price offer",
   contact: "Contact",
   meeting: "Call",
-};
-
-const KIND_TONE: Record<InquiryKind, string> = {
-  sample: "bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-950 dark:text-emerald-200 dark:ring-emerald-900",
-  quote: "bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-950 dark:text-amber-200 dark:ring-amber-900",
-  contact: "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800",
-  meeting: "bg-sky-50 text-sky-800 ring-sky-200 dark:bg-sky-950 dark:text-sky-200 dark:ring-sky-900",
 };
 
 export const STATUS_LABELS: Record<InquiryStatus, string> = {
@@ -25,24 +19,31 @@ export const STATUS_LABELS: Record<InquiryStatus, string> = {
   archived: "Archived",
 };
 
-const STATUS_TONE: Record<InquiryStatus, string> = {
-  new: "bg-primary text-primary-foreground ring-primary",
-  contacted: "bg-secondary text-secondary-foreground ring-border",
-  samples_sent: "bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-950 dark:text-emerald-200 dark:ring-emerald-900",
-  negotiating: "bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-950 dark:text-amber-200 dark:ring-amber-900",
-  won: "bg-positive/15 text-positive ring-positive/30",
-  lost: "bg-destructive/10 text-destructive ring-destructive/25",
-  archived: "bg-muted text-muted-foreground ring-border",
+const STATUS_TONE: Record<InquiryStatus, Tone> = {
+  new: "info",
+  contacted: "neutral",
+  samples_sent: "neutral",
+  negotiating: "warning",
+  won: "good",
+  lost: "critical",
+  archived: "neutral",
 };
 
-const pill = "inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ring-1 ring-inset";
-
+/** What kind of request: a plain outlined tag (it is a category, not a state). */
 export function KindBadge({ kind, className }: { kind: InquiryKind; className?: string }) {
-  return <span className={cn(pill, KIND_TONE[kind] ?? KIND_TONE.contact, className)}>{KIND_LABELS[kind] ?? kind}</span>;
+  return (
+    <span className={cn("inline-flex items-center border px-1.5 py-px text-[11px] font-medium whitespace-nowrap", className)}>
+      {KIND_LABELS[kind] ?? kind}
+    </span>
+  );
 }
 
 export function InquiryStatusBadge({ status, className }: { status: InquiryStatus; className?: string }) {
-  return <span className={cn(pill, STATUS_TONE[status] ?? STATUS_TONE.archived, className)}>{STATUS_LABELS[status] ?? status}</span>;
+  return (
+    <StatusBadge tone={STATUS_TONE[status] ?? "neutral"} className={className}>
+      {STATUS_LABELS[status] ?? status}
+    </StatusBadge>
+  );
 }
 
 export function LotChips({ lots, max = 3 }: { lots: string[]; max?: number }) {
@@ -50,11 +51,11 @@ export function LotChips({ lots, max = 3 }: { lots: string[]; max?: number }) {
   return (
     <span className="flex flex-wrap gap-1">
       {lots.slice(0, max).map((l) => (
-        <span key={l} className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10.5px] text-foreground/80">
+        <span key={l} className="border px-1 py-px font-mono text-[10.5px] text-foreground/80">
           {l}
         </span>
       ))}
-      {lots.length > max && <span className="px-1 py-0.5 text-[11px] text-muted-foreground">+{lots.length - max}</span>}
+      {lots.length > max && <span className="px-1 py-px text-[11px] text-muted-foreground">+{lots.length - max}</span>}
     </span>
   );
 }

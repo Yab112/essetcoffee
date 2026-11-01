@@ -1,19 +1,18 @@
-import { Star } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { STATUS_LABELS, type FeedbackStatus, type Sentiment } from "@/lib/validation";
+import { StatusBadge as Badge, type Tone } from "./kit";
 
-const STATUS_STYLES: Record<FeedbackStatus, string> = {
-  new: "bg-primary/10 text-primary border-primary/20",
-  in_review: "bg-amber-500/10 text-amber-700 border-amber-500/25 dark:text-amber-400",
-  resolved: "bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:text-emerald-400",
-  archived: "bg-muted text-muted-foreground",
+const STATUS_TONE: Record<FeedbackStatus, Tone> = {
+  new: "info",
+  in_review: "warning",
+  resolved: "good",
+  archived: "neutral",
 };
 
+/** Status of a guest feedback response. */
 export function StatusBadge({ status, className }: { status: FeedbackStatus; className?: string }) {
   return (
-    <Badge variant="outline" className={cn("font-medium", STATUS_STYLES[status], className)}>
-      {status === "new" && <span className="size-1.5 rounded-full bg-current" />}
+    <Badge tone={STATUS_TONE[status]} className={className}>
       {STATUS_LABELS[status]}
     </Badge>
   );
@@ -28,7 +27,7 @@ const SENTIMENT_STYLES: Record<Sentiment, string> = {
 export function SentimentDot({ sentiment, className }: { sentiment: Sentiment; className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-xs capitalize", className)}>
-      <span className={cn("size-2 rounded-full bg-current", SENTIMENT_STYLES[sentiment])} />
+      <span aria-hidden className={cn("size-2 bg-current", SENTIMENT_STYLES[sentiment])} />
       {sentiment}
     </span>
   );
@@ -37,17 +36,10 @@ export function SentimentDot({ sentiment, className }: { sentiment: Sentiment; c
 export function CategoryBadge({ category }: { category?: { name: string; color: string } | null }) {
   if (!category) return <span className="text-xs text-muted-foreground">—</span>;
   return (
-    <Badge
-      variant="outline"
-      className="max-w-40 truncate font-medium"
-      style={{
-        color: category.color,
-        borderColor: `${category.color}40`,
-        backgroundColor: `${category.color}14`,
-      }}
-    >
-      {category.name}
-    </Badge>
+    <span className="inline-flex max-w-40 items-center gap-1.5 border px-1.5 py-px text-[11px] font-medium">
+      <span aria-hidden className="size-2 shrink-0" style={{ background: category.color }} />
+      <span className="truncate">{category.name}</span>
+    </span>
   );
 }
 
@@ -59,9 +51,9 @@ export function scoreTone(score: number) {
 
 export function ScorePill({ score, className }: { score: number; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 text-sm font-semibold tabular-nums", scoreTone(score), className)}>
-      <Star className="size-3.5 fill-current" />
+    <span className={cn("inline-flex items-baseline text-sm font-semibold tabular-nums", scoreTone(score), className)}>
       {score.toFixed(1)}
+      <span className="text-[0.7em] font-normal text-muted-foreground">/5</span>
     </span>
   );
 }
