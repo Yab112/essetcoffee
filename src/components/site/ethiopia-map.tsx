@@ -45,7 +45,7 @@ export function EthiopiaMap({
         const numbered = labels === "numbers";
         return (
           <g key={i} data-dot={i + 1} className="map-dot" data-on={on || undefined}>
-            {on && <circle cx={x} cy={y} r={dot * 1.3} fill="var(--color-sun)" className="pulse-ring" />}
+            {on && <circle cx={x} cy={y} r={dot * 2.1} fill="none" stroke="var(--color-sun)" strokeWidth={1.5} />}
             <circle cx={x} cy={y} r={numbered ? 9 : on ? dot * 1.25 : dot} className="map-dot-core" />
             {numbered && (
               <text x={x} y={y + 3.6} textAnchor="middle" fontSize={10} fontWeight={700} fill="var(--color-paper)" fontFamily="var(--font-sans)">

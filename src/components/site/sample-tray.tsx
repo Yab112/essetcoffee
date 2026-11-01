@@ -90,12 +90,14 @@ export function TrayToggle({
       onClick={() => tray.toggle(code)}
       aria-pressed={on}
       title={on ? addedLabel : addLabel}
-      className={`relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border transition-colors ${
-        on ? "border-forest bg-forest text-paper" : "border-line text-ink-soft hover:border-forest hover:text-forest"
+      // A plain, labelled button (not an icon in a circle): the label shows from
+      // small tablets up; phones get the symbol with the label for screen readers.
+      className={`relative z-10 inline-flex h-9 shrink-0 items-center gap-2 border px-3 text-[0.8rem] font-semibold whitespace-nowrap transition-colors ${
+        on ? "border-forest bg-forest text-paper" : "border-ink/25 text-ink hover:border-forest hover:bg-forest hover:text-paper"
       }`}
     >
-      {on ? <Check /> : <Plus />}
-      <span className="sr-only">{on ? addedLabel : addLabel}</span>
+      {on ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}
+      <span className="sr-only sm:not-sr-only">{on ? addedLabel : addLabel}</span>
     </button>
   );
 }
