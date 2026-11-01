@@ -1,11 +1,7 @@
-"use client";
-
-import { useActionState, useEffect } from "react";
-import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
-import { Section, TextField } from "@/components/admin/form-kit";
-import { Button } from "@/components/ui/button";
+import { ContentForm, Section, TextField, type WaitingChange } from "@/components/admin/form-kit";
 import { saveSettings } from "@/server/content-actions";
+
+// Site-wide settings. Saving asks for approval like any other website change.
 
 type Office = { city?: string; country?: string; address?: string };
 export type SettingsValues = {
@@ -14,24 +10,22 @@ export type SettingsValues = {
   facts?: { tradingSince?: number; coffeeSince?: number; farmHectares?: number; farmAltitude?: string; markets?: string };
 };
 
-export function SettingsForm({ values }: { values: SettingsValues }) {
-  const [state, action, pending] = useActionState(saveSettings, undefined);
-  useEffect(() => {
-    if (state?.ok) toast.success("Saved. The website is updated.");
-    else if (state?.error) toast.error(state.error);
-  }, [state]);
-
+export function SettingsForm({ values, waiting }: { values: SettingsValues; waiting?: WaitingChange | null }) {
   const c = values.contact ?? {};
   const s = values.social ?? {};
   const f = values.facts ?? {};
   const offices = [0, 1, 2, 3].map((i) => c.offices?.[i] ?? {});
-  const issue = (k: string) => state?.issues?.[k];
 
   return (
-    <form action={action} className="max-w-4xl space-y-6">
+    <ContentForm
+      action={saveSettings}
+      listHref="/admin"
+      waiting={waiting}
+      aside={<p className="text-xs text-muted-foreground">These details appear across the public website. Fields with a problem are marked after you send.</p>}
+    >
       <Section title="Contact" description="Shown in the footer and on the Contact page.">
         <div className="grid gap-5 sm:grid-cols-2">
-          <TextField name="email" label="Email" type="email" defaultValue={c.email ?? ""} hint={issue("email")} />
+          <TextField name="email" label="Email" type="email" defaultValue={c.email ?? ""} />
           <TextField name="phone" label="Phone" type="tel" defaultValue={c.phone ?? ""} />
           <TextField name="whatsapp" label="WhatsApp" type="tel" defaultValue={c.whatsapp ?? ""} hint="International format, e.g. +251…" />
           <TextField name="calendly" label="Calendly link" type="url" defaultValue={c.calendly ?? ""} placeholder="https://calendly.com/…" />
@@ -59,7 +53,6 @@ export function SettingsForm({ values }: { values: SettingsValues }) {
               label={k === "tiktok" ? "TikTok" : k === "youtube" ? "YouTube" : k === "linkedin" ? "LinkedIn" : k[0].toUpperCase() + k.slice(1)}
               type="url"
               defaultValue={s[k] ?? ""}
-              hint={issue(`social.${k}`)}
             />
           ))}
         </div>
@@ -74,13 +67,6 @@ export function SettingsForm({ values }: { values: SettingsValues }) {
           <TextField name="markets" label="Markets" defaultValue={f.markets ?? ""} className="sm:col-span-2" />
         </div>
       </Section>
-
-      <div className="flex justify-end">
-        <Button type="submit" disabled={pending}>
-          {pending && <Loader2 className="animate-spin" />}
-          {pending ? "Saving…" : "Save settings"}
-        </Button>
-      </div>
-    </form>
+    </ContentForm>
   );
 }

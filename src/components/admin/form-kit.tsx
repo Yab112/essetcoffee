@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, useActionState, useContext, useRef, useState, useTransition } from "react";
-import { ArrowDown, ArrowUp, ImageUp, Link2, Loader2, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Link2, Loader2, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -83,12 +83,12 @@ export function ContentForm({
 
 export function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border bg-card">
-      <header className="border-b px-5 py-4">
+    <section className="border bg-card">
+      <header className="border-b px-4 py-3">
         <h2 className="text-sm font-semibold">{title}</h2>
-        {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
+        {description && <p className="mt-0.5 text-[11px] text-muted-foreground">{description}</p>}
       </header>
-      <div className="space-y-5 p-5">{children}</div>
+      <div className="space-y-5 p-4">{children}</div>
     </section>
   );
 }
@@ -173,7 +173,7 @@ export function SelectField({
         id={name}
         name={name}
         defaultValue={defaultValue}
-        className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
+        className="native-select w-full outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -225,7 +225,7 @@ export function LocalizedField({
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-3">
         <label className="text-[13px] font-medium">{label}</label>
-        <div className="flex rounded-md border bg-muted/50 p-0.5" role="tablist">
+        <div className="flex border" role="tablist">
           {LOCALES.map((l) => (
             <button
               key={l}
@@ -235,8 +235,8 @@ export function LocalizedField({
               onClick={() => setTab(l)}
               title={LOCALE_META[l].label}
               className={cn(
-                "relative rounded px-2 py-0.5 text-[11px] font-semibold uppercase transition-colors",
-                tab === l ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
+                "relative px-2 py-0.5 text-[11px] font-semibold uppercase transition-colors",
+                tab === l ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-foreground",
               )}
             >
               {l}
@@ -336,10 +336,10 @@ export function ImagesField({
       {(urls.length > 0 || queue.length > 0) && (
         <ul className={cn("grid gap-3", max === 1 ? "grid-cols-1" : "grid-cols-2 sm:grid-cols-3")}>
           {urls.map((u, i) => (
-            <li key={u} className="group relative overflow-hidden rounded-md border bg-muted">
+            <li key={u} className="group relative overflow-hidden border bg-muted">
               {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of arbitrary URLs */}
               <img src={u.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_480/")} alt="" className={cn("w-full object-cover", max === 1 ? "aspect-[16/9]" : "aspect-[4/3]")} />
-              {i === 0 && max > 1 && <span className="absolute start-2 top-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">Main</span>}
+              {i === 0 && max > 1 && <span className="absolute start-2 top-2 bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">Main</span>}
               <div className="absolute end-1.5 top-1.5 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                 {max > 1 && (
                   <>
@@ -360,10 +360,10 @@ export function ImagesField({
           {queue.map((q) => (
             <li
               key={q.id}
-              className={cn("flex flex-col justify-end rounded-md border border-dashed bg-muted/50 p-3", max === 1 ? "aspect-[16/9]" : "aspect-[4/3]")}
+              className={cn("flex flex-col justify-end border border-dashed bg-muted/50 p-3", max === 1 ? "aspect-[16/9]" : "aspect-[4/3]")}
             >
               <p className="truncate text-xs text-muted-foreground">{q.name}</p>
-              <div className="mt-2 h-1 overflow-hidden rounded-full bg-border">
+              <div className="mt-2 h-1 overflow-hidden bg-border">
                 <div className="h-full bg-primary transition-[width]" style={{ width: `${Math.round(q.progress * 100)}%` }} />
               </div>
               <p className="mt-1 text-[11px] text-muted-foreground tabular-nums">
@@ -391,13 +391,12 @@ export function ImagesField({
             onFiles(e.dataTransfer.files);
           }}
           className={cn(
-            "flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border border-dashed px-4 py-7 text-center transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            "flex cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed px-4 py-7 text-center transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
             dragging ? "border-primary bg-primary/5" : "hover:border-foreground/30 hover:bg-muted/40",
           )}
         >
           <input ref={fileRef} type="file" accept="image/*" multiple={max > 1} hidden onChange={(e) => onFiles(e.target.files)} />
-          <ImageUp className="size-5 text-muted-foreground" />
-          <p className="text-sm">
+                    <p className="text-sm">
             <span className="font-medium text-primary">Choose {max > 1 ? "photos" : "a photo"}</span> or drag {max > 1 ? "them" : "it"} here
           </p>
           <p className="text-xs text-muted-foreground">JPG, PNG or WebP · large photos are resized automatically</p>
@@ -405,7 +404,7 @@ export function ImagesField({
       )}
 
       {!full && !uploads && (
-        <p className="rounded-md border border-dashed bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
+        <p className="border border-dashed bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
           Uploading from this computer needs Cloudinary to be connected (CLOUDINARY_URL). Until then, paste a link to an image.
         </p>
       )}
@@ -445,7 +444,7 @@ function IconBtn({ label, children, ...props }: React.ButtonHTMLAttributes<HTMLB
     <button
       type="button"
       title={label}
-      className="flex size-7 items-center justify-center rounded bg-black/60 text-white hover:bg-black/80 disabled:opacity-40"
+      className="flex size-7 items-center justify-center bg-black/60 text-white hover:bg-black/80 disabled:opacity-40"
       {...props}
     >
       {children}

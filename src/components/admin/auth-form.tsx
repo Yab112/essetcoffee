@@ -15,11 +15,13 @@ export function AuthForm({
   fields,
   submit,
   hidden,
+  autoFocus = true,
 }: {
   action: (s: AuthState, f: FormData) => Promise<AuthState>;
   fields: Field[];
   submit: string;
   hidden?: Record<string, string>;
+  autoFocus?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   return (
@@ -31,7 +33,7 @@ export function AuthForm({
         <div key={f.name} className="flex flex-col gap-1.5">
           <Label htmlFor={f.name}>{f.label}</Label>
           {f.type === "password" ? (
-            <PasswordInput field={f} autoFocus={i === 0} />
+            <PasswordInput field={f} autoFocus={autoFocus && i === 0} />
           ) : (
             <Input
               id={f.name}
@@ -40,7 +42,7 @@ export function AuthForm({
               autoComplete={f.autoComplete}
               defaultValue={f.name === "email" ? (state?.email ?? f.defaultValue) : f.defaultValue}
               required
-              autoFocus={i === 0}
+              autoFocus={autoFocus && i === 0}
             />
           )}
           {f.hint && <p className="text-[11px] text-muted-foreground">{f.hint}</p>}

@@ -1,5 +1,6 @@
 "use server";
 
+import { timingSafeEqual } from "node:crypto";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
@@ -16,7 +17,7 @@ import {
   revokeAllSessions,
   signInBlocked,
   startSession,
-  useToken,
+  consumeToken,
   verifyPassword,
 } from "@/lib/access/staff";
 import { roleRepo, staffRepo } from "@/lib/db";
@@ -73,8 +74,13 @@ export async function logout() {
 export async function setupOwner(_: AuthState, f: FormData): Promise<AuthState> {
   const repo = await staffRepo();
   if ((await repo.count()) > 0) return { error: "The admin is already set up. Sign in instead." };
+  if (await signInBlocked("setup")) return { error: "Too many attempts. Wait 15 minutes." };
   const key = process.env.ADMIN_PASSWORD;
-  if (!key || String(f.get("setupKey") ?? "") !== key) return { error: "The setup key is not correct." };
+  const given = Buffer.from(String(f.get("setupKey") ?? ""));
+  if (!key || given.length !== Buffer.byteLength(key) || !timingSafeEqual(given, Buffer.from(key))) {
+    await audit(null, "auth.login_failed", "setup", { reason: "setup_key" });
+    return { error: "The setup key is not correct." };
+  }
   const parsed = z
     .object({ name: z.string().trim().min(2, "Enter your name"), email: z.email("Enter a valid email") })
     .safeParse({ name: f.get("name"), email: String(f.get("email") ?? "").trim().toLowerCase() });
@@ -112,7 +118,7 @@ export async function acceptInvite(_: AuthState, f: FormData): Promise<AuthState
   const user = await repo.findOneBy({ id: token.userId });
   if (!user || user.status === "disabled") return { error: "This account is not available. Ask an owner." };
   await repo.update(user.id, { passwordHash: await hashPassword(password), status: "active", mustChangePassword: false });
-  await useToken(token.id);
+  await consumeToken(token.id);
   await audit({ id: user.id, name: user.name }, "staff.invite_accepted", `staff:${user.id}`);
   await startSession(user);
   redirect("/admin");
@@ -129,7 +135,7 @@ export async function resetPassword(_: AuthState, f: FormData): Promise<AuthStat
   const user = await repo.findOneBy({ id: token.userId });
   if (!user || user.status !== "active") return { error: "This account is not available. Ask an owner." };
   await repo.update(user.id, { passwordHash: await hashPassword(password), mustChangePassword: false });
-  await useToken(token.id);
+  await consumeToken(token.id);
   await revokeAllSessions(user.id);
   await audit({ id: user.id, name: user.name }, "auth.password_reset", `staff:${user.id}`);
   await startSession(user);
@@ -143,7 +149,7 @@ export async function forgotPassword(_: AuthState, f: FormData): Promise<AuthSta
   if (!email || (await signInBlocked(email))) return same;
   const user = await (await staffRepo()).findOneBy({ email });
   if (user?.status === "active") {
-    const link = adminUrl(`/admin/reset-password?token=${await issueToken(user.id, "reset")}`);
+    const link = await adminUrl(`/admin/reset-password?token=${await issueToken(user.id, "reset")}`);
     await sendMail(user.email, "Reset your Eset Coffee admin password", `Hello ${user.name},\n\nReset your password here (the link works for one hour):\n\n${link}\n\nIf you didn’t ask for this, ignore this email.`);
     await audit({ id: user.id, name: user.name }, "auth.reset_requested", email);
   } else await audit(null, "auth.login_failed", email, { reason: "reset_unknown" });

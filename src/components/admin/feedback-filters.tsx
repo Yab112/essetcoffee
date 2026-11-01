@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Search, Star, X } from "lucide-react";
+import { Loader2, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -46,8 +46,8 @@ export function FeedbackFiltersBar({ filters, categories }: { filters: FeedbackF
 
   return (
     <div className="space-y-3">
-      <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-        <div className="inline-flex gap-1 rounded-xl bg-muted p-1">
+      <div className="overflow-x-auto border-b">
+        <div className="flex">
           {[{ value: "all", label: "Active" }, ...FEEDBACK_STATUSES.map((s) => ({ value: s, label: STATUS_LABELS[s] }))].map(
             (s) => {
               const on = (filters.status ?? "all") === s.value;
@@ -56,11 +56,12 @@ export function FeedbackFiltersBar({ filters, categories }: { filters: FeedbackF
                   key={s.value}
                   onClick={() => apply({ status: s.value })}
                   className={cn(
-                    "rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
-                    on ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                    "relative shrink-0 px-3 py-2 text-[13px] whitespace-nowrap transition-colors",
+                    on ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {s.label}
+                  {on && <span className="absolute inset-x-0 -bottom-px h-0.5 bg-primary" />}
                 </button>
               );
             },
@@ -75,7 +76,7 @@ export function FeedbackFiltersBar({ filters, categories }: { filters: FeedbackF
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search comments, names, notes…"
-            className="h-9 pl-9"
+            className="pl-9"
           />
           {pending && (
             <Loader2 className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
@@ -83,7 +84,7 @@ export function FeedbackFiltersBar({ filters, categories }: { filters: FeedbackF
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex">
           <Select value={filters.category ?? "all"} onValueChange={(v) => apply({ category: v })}>
-            <SelectTrigger className="h-9 w-full sm:w-40">
+            <SelectTrigger className="w-full sm:w-40">
               <SelectValue placeholder="Category" />
             </SelectTrigger>
             <SelectContent>
@@ -92,14 +93,14 @@ export function FeedbackFiltersBar({ filters, categories }: { filters: FeedbackF
               <SelectSeparator />
               {categories.map((c) => (
                 <SelectItem key={c.id} value={c.id}>
-                  <span className="size-2 rounded-full" style={{ background: c.color }} />
+                  <span className="size-2" style={{ background: c.color }} />
                   {c.name}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
           <Select value={filters.sentiment ?? "all"} onValueChange={(v) => apply({ sentiment: v })}>
-            <SelectTrigger className="h-9 w-full sm:w-36">
+            <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="Sentiment" />
             </SelectTrigger>
             <SelectContent>
@@ -110,7 +111,7 @@ export function FeedbackFiltersBar({ filters, categories }: { filters: FeedbackF
             </SelectContent>
           </Select>
           <Select value={filters.sort ?? "newest"} onValueChange={(v) => apply({ sort: v === "newest" ? undefined : v })}>
-            <SelectTrigger className="h-9 w-full sm:w-36">
+            <SelectTrigger className="w-full sm:w-36">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -122,17 +123,18 @@ export function FeedbackFiltersBar({ filters, categories }: { filters: FeedbackF
           </Select>
           <Button
             variant="outline"
-            className={cn("h-9", filters.starred && "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400")}
+            size="sm"
+            className={cn(filters.starred && "border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground")}
             onClick={() => apply({ starred: filters.starred ? undefined : "1" })}
           >
-            <Star className={cn(filters.starred && "fill-current")} />
+            <span aria-hidden>{filters.starred ? "★" : "☆"}</span>
             Starred
           </Button>
         </div>
         {hasFilters && (
           <Button
             variant="ghost"
-            className="h-9"
+            size="sm"
             onClick={() => {
               setQ("");
               startTransition(() => router.push("/admin/feedback", { scroll: false }));

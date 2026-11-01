@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import { LessThan } from "typeorm";
 import { approvalRepo, getDb, staffRepo } from "@/lib/db";
 import type { ApprovalRequest } from "@/lib/db/staff-entities";
@@ -48,6 +49,8 @@ export type Outcome =
 
 /** Marks pending requests past their expiry as expired. Cheap; called on reads. */
 export async function expireStale() {
+  // Uses the current time, so it must run per request, never while prerendering.
+  await connection();
   await (await approvalRepo()).update({ status: "pending", expiresAt: LessThan(new Date()) }, { status: "expired" });
 }
 

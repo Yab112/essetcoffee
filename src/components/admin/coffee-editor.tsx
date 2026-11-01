@@ -1,16 +1,17 @@
-import { ContentForm, DeleteButton, ImagesField, LocalizedField, Section, SelectField, SwitchField, TextField } from "@/components/admin/form-kit";
+import { ContentForm, DeleteButton, ImagesField, LocalizedField, Section, SelectField, SwitchField, TextField, type WaitingChange } from "@/components/admin/form-kit";
 import type { Coffee, Origin } from "@/lib/db/content-entities";
 import { COFFEE_PROCESSES, COFFEE_STATUSES, COFFEE_TIERS } from "@/lib/db/content-entities";
 import en from "@/lib/i18n/dictionaries/en";
 import { deleteCoffee, saveCoffee } from "@/server/content-actions";
 
-export function CoffeeEditor({ coffee, origins, uploads }: { coffee?: Coffee | null; origins: Origin[]; uploads: boolean }) {
+export function CoffeeEditor({ coffee, origins, uploads, waiting }: { coffee?: Coffee | null; origins: Origin[]; uploads: boolean; waiting?: WaitingChange | null }) {
   const c = coffee;
   return (
     <ContentForm
       action={saveCoffee}
       id={c?.id}
       listHref="/admin/coffees"
+      waiting={waiting}
       aside={
         <>
           <SwitchField name="published" label="Published" hint="Visible on the offer list" defaultChecked={c?.published ?? true} />
@@ -22,7 +23,7 @@ export function CoffeeEditor({ coffee, origins, uploads }: { coffee?: Coffee | n
             options={COFFEE_STATUSES.map((s) => ({ value: s, label: en.status[s] }))}
           />
           <TextField name="sortOrder" label="Sort order" type="number" defaultValue={c?.sortOrder ?? 0} hint="Lower numbers come first" />
-          {c && <DeleteButton action={deleteCoffee.bind(null, c.id)} listHref="/admin/coffees" what="coffee" />}
+          {c && <DeleteButton action={deleteCoffee.bind(null, c.id)} what="coffee" />}
         </>
       }
     >

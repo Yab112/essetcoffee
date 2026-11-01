@@ -5,6 +5,7 @@ import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminGetPost } from "@/lib/data/admin-content";
+import { waitingChange } from "@/lib/data/waiting";
 import { uploadsEnabled } from "@/server/content-actions";
 
 export const metadata = { title: "Edit post" };
@@ -28,7 +29,7 @@ export default function EditPage({ params }: PageProps<"/admin/journal/[id]">) {
 
 async function Editor({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [row, uploads] = await Promise.all([adminGetPost(id), uploadsEnabled()]);
+  const [row, uploads, waiting] = await Promise.all([adminGetPost(id), uploadsEnabled(), waitingChange(`post:${id}`)]);
   if (!row) notFound();
   return (
     <>
@@ -40,7 +41,7 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
         </Button>
       </PageHeader>
       <PageBody>
-        <PostEditor post={row} uploads={uploads} />
+        <PostEditor post={row} uploads={uploads} waiting={waiting} />
       </PageBody>
     </>
   );

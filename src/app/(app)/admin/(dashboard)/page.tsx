@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, BookOpen, Coffee, Inbox, MessageSquareText, Plus, Trophy } from "lucide-react";
-import { timeAgo } from "@/components/admin/badges";
+import { amFor } from "@/components/admin/content-bits";
+import { InquiryStatusBadge, KIND_LABELS, STATUS_LABELS } from "@/components/admin/inquiry-bits";
+import { Notice, Panel, relTime, Stat, StatStrip } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,25 +11,12 @@ import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Overview" };
 
-const KIND_LABEL: Record<string, string> = { sample: "Samples", quote: "Price offer", contact: "Question", meeting: "Call" };
-const STATUS_LABEL: Record<string, string> = {
-  new: "New",
-  contacted: "Contacted",
-  samples_sent: "Samples sent",
-  negotiating: "Negotiating",
-  won: "Won",
-  lost: "Lost",
-  archived: "Archived",
-};
-
 export default function OverviewPage() {
   return (
     <>
-      <PageHeader title="Overview" description="Buyers, the website and guest feedback in one place.">
-        <Button variant="outline" asChild>
-          <Link href="/admin/coffees/new">
-            <Plus /> New coffee
-          </Link>
+      <PageHeader title="Overview" am={amFor("/admin")} description="Buyers, the website and guest feedback in one place.">
+        <Button variant="outline" size="sm" asChild>
+          <Link href="/admin/coffees/new">New coffee</Link>
         </Button>
       </PageHeader>
       <PageBody>
@@ -48,256 +36,196 @@ async function Overview() {
   const kindTotal = o.byKind.reduce((a, k) => a + k.n, 0) || 1;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {o.newInquiries > 0 && (
-        <Link
-          href="/admin/inquiries?status=new"
-          className="flex items-center gap-3 rounded-lg border border-primary/20 bg-primary px-4 py-3 text-sm text-primary-foreground transition-opacity hover:opacity-95"
-        >
-          <Inbox className="size-4" />
-          <span>
-            <strong>{o.newInquiries}</strong> new buyer {o.newInquiries === 1 ? "request" : "requests"} waiting for a reply
-          </span>
-          <ArrowRight className="ms-auto size-4" />
-        </Link>
+        <Notice tone="warning">
+          <strong>{o.newInquiries}</strong> new buyer {o.newInquiries === 1 ? "request is" : "requests are"} waiting for a reply.{" "}
+          <Link href="/admin/inquiries?status=new" className="font-semibold underline">
+            Open {o.newInquiries === 1 ? "it" : "them"}
+          </Link>
+        </Notice>
       )}
 
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <Kpi
-          icon={Inbox}
+      <StatStrip>
+        <Stat
           label="Requests · 30 days"
-          value={o.last30}
-          sub={
-            <span className={cn(delta > 0 ? "text-positive" : delta < 0 ? "text-negative" : "")}>
-              {delta === 0 ? "Same as the 30 days before" : `${delta > 0 ? "+" : ""}${delta} vs previous 30 days`}
-            </span>
-          }
-          href="/admin/inquiries"
+          value={<FigureLink href="/admin/inquiries">{o.last30}</FigureLink>}
+          hint={delta === 0 ? "Same as the 30 days before" : `${delta > 0 ? "+" : ""}${delta} vs previous 30 days`}
         />
-        <Kpi icon={Trophy} label="Open pipeline" value={o.open} sub={`${o.won} won all-time`} href="/admin/inquiries?status=open" />
-        <Kpi icon={Coffee} label="Lots on offer" value={o.lotsAvailable} sub={`${o.lots} published in total`} href="/admin/coffees" />
-        <Kpi
-          icon={MessageSquareText}
+        <Stat label="Open pipeline" value={<FigureLink href="/admin/inquiries?status=open">{o.open}</FigureLink>} hint={`${o.won} won all-time`} />
+        <Stat label="Lots on offer" value={<FigureLink href="/admin/coffees">{o.lotsAvailable}</FigureLink>} hint={`${o.lots} published in total`} />
+        <Stat
           label="Guest rating · 30 days"
-          value={o.feedback.n ? o.feedback.avg.toFixed(2) : "—"}
-          suffix={o.feedback.n ? "/5" : undefined}
-          sub={`${o.feedback.n} responses · ${o.feedback.fresh} unread`}
-          href="/admin/feedback/insights"
+          attention={o.feedback.fresh > 0}
+          value={
+            <FigureLink href="/admin/feedback/insights">
+              {o.feedback.n ? o.feedback.avg.toFixed(2) : "—"}
+              {o.feedback.n > 0 && <span className="text-sm font-normal text-muted-foreground">/5</span>}
+            </FigureLink>
+          }
+          hint={`${o.feedback.n} responses · ${o.feedback.fresh} unread`}
         />
-      </div>
+      </StatStrip>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card title="Latest requests" action={<CardLink href="/admin/inquiries">All requests</CardLink>} className="lg:col-span-2">
+      <div className="grid gap-8 lg:grid-cols-3">
+        <section className="lg:col-span-2">
+          <SectionHead title="Latest requests" href="/admin/inquiries" link="All requests" />
           {o.recent.length === 0 ? (
-            <p className="px-5 py-10 text-center text-sm text-muted-foreground">
+            <p className="border-t py-8 text-center text-xs text-muted-foreground">
               No requests yet. They’ll appear here as soon as a buyer uses the sample or contact form.
             </p>
           ) : (
-            <ul className="divide-y">
-              {o.recent.map((r) => (
-                <li key={r.id}>
-                  <Link href={`/admin/inquiries/${r.id}`} className="flex items-center gap-4 px-5 py-3.5 hover:bg-muted/40">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground">
-                      {r.name
-                        .split(/\s+/)
-                        .slice(0, 2)
-                        .map((s) => s[0])
-                        .join("")
-                        .toUpperCase()}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-2">
-                        <span className="truncate text-sm font-medium">{r.name}</span>
-                        {r.company && <span className="truncate text-xs text-muted-foreground">· {r.company}</span>}
-                      </span>
-                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                        {KIND_LABEL[r.kind]}
+            <div className="overflow-x-auto">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Buyer</th>
+                    <th>Asked for</th>
+                    <th>Status</th>
+                    <th className="text-end">Received</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {o.recent.map((r) => (
+                    <tr key={r.id}>
+                      <td className="max-w-64">
+                        <Link href={`/admin/inquiries/${r.id}`} className="block truncate font-medium text-primary hover:underline">
+                          {r.name}
+                        </Link>
+                        {r.company && <span className="block truncate text-[11px] text-muted-foreground">{r.company}</span>}
+                      </td>
+                      <td className="text-muted-foreground">
+                        {KIND_LABELS[r.kind] ?? r.kind}
                         {r.country ? ` · ${r.country}` : ""}
-                        {r.lots.length ? ` · ${r.lots.join(", ")}` : ""}
-                      </span>
-                    </span>
-                    <span className="hidden text-xs text-muted-foreground sm:block">{STATUS_LABEL[r.status]}</span>
-                    <span className="w-16 text-end text-xs text-muted-foreground">{timeAgo(new Date(r.createdAt))}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                        {r.lots.length > 0 && <span className="block truncate font-mono text-[11px]">{r.lots.join(", ")}</span>}
+                      </td>
+                      <td>
+                        <InquiryStatusBadge status={r.status} />
+                      </td>
+                      <td className="text-end whitespace-nowrap text-muted-foreground">{relTime(r.createdAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
-        </Card>
+        </section>
 
-        <Card title="Pipeline" action={<CardLink href="/admin/inquiries?status=open">Open</CardLink>}>
-          <ul className="space-y-3.5 p-5">
+        <section>
+          <SectionHead title="Pipeline" href="/admin/inquiries?status=open" link="Open requests" />
+          <ul className="border-t">
             {o.pipeline.map((p) => (
-              <li key={p.status}>
-                <Link href={`/admin/inquiries?status=${p.status}`} className="group block">
-                  <div className="flex justify-between text-sm">
-                    <span className="group-hover:underline">{STATUS_LABEL[p.status]}</span>
+              <li key={p.status} className="border-b">
+                <Link href={`/admin/inquiries?status=${p.status}`} className="group block py-2">
+                  <span className="flex justify-between">
+                    <span className="group-hover:underline">{STATUS_LABELS[p.status] ?? p.status}</span>
                     <span className="font-semibold tabular-nums">{p.n}</span>
-                  </div>
-                  <div className="mt-1.5 h-1.5 rounded-full bg-muted">
-                    <div
-                      className={cn("h-full rounded-full", p.status === "won" ? "bg-positive" : "bg-primary")}
-                      style={{ width: `${(p.n / maxPipe) * 100}%` }}
-                    />
-                  </div>
+                  </span>
+                  <Bar pct={(p.n / maxPipe) * 100} className={p.status === "won" ? "bg-positive" : "bg-primary"} />
                 </Link>
               </li>
             ))}
           </ul>
-        </Card>
+        </section>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card title="Where requests come from" description="Last 12 months">
+        <Panel title="Where requests come from" description="Last 12 months">
           {o.byCountry.length === 0 ? (
             <Empty />
           ) : (
-            <ul className="space-y-3 p-5">
+            <ul className="space-y-2.5">
               {o.byCountry.map((c) => (
-                <li key={c.country} className="text-sm">
-                  <div className="flex justify-between">
+                <li key={c.country}>
+                  <span className="flex justify-between">
                     <span>{c.country}</span>
                     <span className="tabular-nums text-muted-foreground">{c.n}</span>
-                  </div>
-                  <div className="mt-1.5 h-1.5 rounded-full bg-muted">
-                    <div className="h-full rounded-full bg-chart-4" style={{ width: `${(c.n / maxCountry) * 100}%` }} />
-                  </div>
+                  </span>
+                  <Bar pct={(c.n / maxCountry) * 100} className="bg-chart-4" />
                 </li>
               ))}
             </ul>
           )}
-        </Card>
+        </Panel>
 
-        <Card title="What buyers ask for" description="Last 90 days">
+        <Panel title="What buyers ask for" description="Last 90 days">
           {o.byKind.length === 0 ? (
             <Empty />
           ) : (
-            <div className="p-5">
-              <div className="flex h-2.5 overflow-hidden rounded-full bg-muted">
-                {o.byKind.map((k, i) => (
-                  <div key={k.kind} className={KIND_BAR[i % KIND_BAR.length]} style={{ width: `${(k.n / kindTotal) * 100}%` }} />
+            <table className="admin-table">
+              <tbody>
+                {o.byKind.map((k) => (
+                  <tr key={k.kind}>
+                    <td>{KIND_LABELS[k.kind] ?? k.kind}</td>
+                    <td className="text-end tabular-nums text-muted-foreground">{k.n}</td>
+                    <td className="w-14 text-end font-semibold tabular-nums">{Math.round((k.n / kindTotal) * 100)}%</td>
+                  </tr>
                 ))}
-              </div>
-              <ul className="mt-5 grid grid-cols-2 gap-4">
-                {o.byKind.map((k, i) => (
-                  <li key={k.kind}>
-                    <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span className={cn("size-2 rounded-full", KIND_BAR[i % KIND_BAR.length])} />
-                      {KIND_LABEL[k.kind]}
-                    </span>
-                    <span className="mt-1 block text-xl font-bold tabular-nums">{Math.round((k.n / kindTotal) * 100)}%</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+              </tbody>
+            </table>
           )}
-        </Card>
+        </Panel>
 
-        <Card title="Website" description="Keep the offer fresh — buyers notice">
-          <ul className="divide-y text-sm">
-            <QuickLink href="/admin/coffees/new" icon={Coffee} label="Add a new lot" />
-            <QuickLink href="/admin/journal/new" icon={BookOpen} label={`Post news or an exhibition · ${o.posts} live`} />
-            <QuickLink href="/admin/settings" icon={Inbox} label="Update contact details & offices" />
-            <QuickLink href="/admin/feedback/qr" icon={MessageSquareText} label="Print the guest feedback QR code" />
+        <Panel title="Website" description="Keep the offer fresh — buyers notice.">
+          <ul className="-my-2 divide-y">
+            <QuickLink href="/admin/coffees/new">Add a new lot</QuickLink>
+            <QuickLink href="/admin/journal/new">Post news or an exhibition · {o.posts} live</QuickLink>
+            <QuickLink href="/admin/settings">Update contact details and offices</QuickLink>
+            <QuickLink href="/admin/feedback/qr">Print the guest feedback QR code</QuickLink>
           </ul>
-        </Card>
+        </Panel>
       </div>
     </div>
   );
 }
 
-const KIND_BAR = ["bg-primary", "bg-chart-2", "bg-chart-4", "bg-chart-3"];
-
-function Kpi({
-  icon: Icon,
-  label,
-  value,
-  suffix,
-  sub,
-  href,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: React.ReactNode;
-  suffix?: string;
-  sub: React.ReactNode;
-  href: string;
-}) {
+function FigureLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="group rounded-lg border bg-card p-5 transition-colors hover:border-primary/30">
-      <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-        <Icon className="size-4" />
-        {label}
-      </span>
-      <span className="mt-3 block text-3xl font-bold tracking-tight tabular-nums">
-        {value}
-        {suffix && <span className="text-base font-medium text-muted-foreground">{suffix}</span>}
-      </span>
-      <span className="mt-1 block text-xs text-muted-foreground">{sub}</span>
-    </Link>
-  );
-}
-
-function Card({
-  title,
-  description,
-  action,
-  className,
-  children,
-}: {
-  title: string;
-  description?: string;
-  action?: React.ReactNode;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className={cn("overflow-hidden rounded-lg border bg-card", className)}>
-      <header className="flex items-center justify-between gap-4 border-b px-5 py-3.5">
-        <div>
-          <h2 className="text-sm font-semibold">{title}</h2>
-          {description && <p className="text-xs text-muted-foreground">{description}</p>}
-        </div>
-        {action}
-      </header>
+    <Link href={href} className="hover:text-primary hover:underline">
       {children}
-    </section>
-  );
-}
-
-function CardLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link href={href} className="flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-      {children} <ArrowRight className="size-3" />
     </Link>
   );
 }
 
-function QuickLink({ href, icon: Icon, label }: { href: string; icon: React.ComponentType<{ className?: string }>; label: string }) {
+function SectionHead({ title, href, link }: { title: string; href: string; link: string }) {
+  return (
+    <div className="mb-2 flex items-baseline justify-between gap-4">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <Link href={href} className="text-xs font-semibold text-primary hover:underline">
+        {link} ›
+      </Link>
+    </div>
+  );
+}
+
+function Bar({ pct, className }: { pct: number; className: string }) {
+  return (
+    <span className="mt-1 block h-1 bg-muted">
+      <span className={cn("block h-full", className)} style={{ width: `${pct}%` }} />
+    </span>
+  );
+}
+
+function QuickLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <li>
-      <Link href={href} className="flex items-center gap-3 px-5 py-3.5 hover:bg-muted/40">
-        <Icon className="size-4 text-muted-foreground" />
-        <span className="flex-1">{label}</span>
-        <ArrowRight className="size-3.5 text-muted-foreground" />
+      <Link href={href} className="flex items-center justify-between gap-3 py-2 text-primary hover:underline">
+        <span>{children}</span>
+        <span aria-hidden>›</span>
       </Link>
     </li>
   );
 }
 
 function Empty() {
-  return <p className="px-5 py-10 text-center text-sm text-muted-foreground">Nothing yet.</p>;
+  return <p className="py-6 text-center text-xs text-muted-foreground">Nothing yet.</p>;
 }
 
 function OverviewSkeleton() {
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-32" />
-        ))}
-      </div>
-      <div className="grid gap-6 lg:grid-cols-3">
+    <div className="space-y-8">
+      <Skeleton className="h-20" />
+      <div className="grid gap-8 lg:grid-cols-3">
         <Skeleton className="h-80 lg:col-span-2" />
         <Skeleton className="h-80" />
       </div>

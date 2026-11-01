@@ -1,24 +1,27 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Plus } from "lucide-react";
 import { CoffeeRowActions } from "@/components/admin/coffee-row-actions";
-import { EmptyCard, Thumb } from "@/components/admin/content-bits";
+import { amFor, EmptyCard, TableCaption, Thumb, WaitingBadge, WaitingNewNotice } from "@/components/admin/content-bits";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminListCoffees } from "@/lib/data/admin-content";
+import { waitingForList } from "@/lib/data/waiting";
 import en from "@/lib/i18n/dictionaries/en";
+import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Coffees" };
 
 export default function CoffeesAdminPage() {
   return (
     <>
-      <PageHeader title="Coffees" description="The lots on your public offer list. Changes go live as soon as you save.">
-        <Button asChild>
-          <Link href="/admin/coffees/new">
-            <Plus /> New coffee
-          </Link>
+      <PageHeader
+        title="Coffees"
+        am={amFor("/admin/coffees")}
+        description="The lots on your public offer list. Changes go live once a second person approves them."
+      >
+        <Button asChild size="sm">
+          <Link href="/admin/coffees/new">New coffee</Link>
         </Button>
       </PageHeader>
       <PageBody>
@@ -31,56 +34,69 @@ export default function CoffeesAdminPage() {
 }
 
 async function CoffeeTable() {
-  const rows = await adminListCoffees();
+  const [rows, waiting] = await Promise.all([adminListCoffees(), waitingForList("coffee")]);
+  const notice = <WaitingNewNotice count={waiting.created} what={["coffee", "coffees"]} />;
   if (rows.length === 0)
-    return <EmptyCard title="No coffees yet" body="Add your first lot and it will appear on the offer list." href="/admin/coffees/new" cta="New coffee" />;
+    return (
+      <>
+        {notice}
+        <EmptyCard title="No coffees yet" body="Add your first lot and it will appear on the offer list." href="/admin/coffees/new" cta="New coffee" />
+      </>
+    );
 
   const live = rows.filter((r) => r.published).length;
   return (
-    <div className="overflow-hidden rounded-lg border bg-card">
-      <div className="flex items-center justify-between border-b px-4 py-3 text-xs text-muted-foreground">
+    <>
+      {notice}
+      <TableCaption>
         <span>
           {rows.length} coffees · {live} published
+          {waiting.byId.size > 0 && ` · ${waiting.byId.size} with a change waiting`}
         </span>
-        <a href="/en/coffees" target="_blank" rel="noreferrer" className="hover:text-foreground">
+        <a href="/en/coffees" target="_blank" rel="noreferrer" className="hover:text-foreground hover:underline">
           View offer list ↗
         </a>
-      </div>
+      </TableCaption>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/40 text-xs text-muted-foreground">
-            <tr className="text-start">
-              <th className="px-4 py-2.5 text-start font-medium">Coffee</th>
-              <th className="px-4 py-2.5 text-start font-medium">Region</th>
-              <th className="px-4 py-2.5 text-start font-medium">Process · Grade</th>
-              <th className="px-4 py-2.5 text-start font-medium">Availability</th>
-              <th className="px-4 py-2.5 text-start font-medium">Languages</th>
-              <th className="px-4 py-2.5 text-end font-medium">Live</th>
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Coffee</th>
+              <th>Region</th>
+              <th>Process · Grade</th>
+              <th>Availability</th>
+              <th>Languages</th>
+              <th className="text-end">Live</th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody>
             {rows.map((c) => {
               const langs = (["ar", "zh", "am"] as const).filter((l) => c.name[l]);
               return (
-                <tr key={c.id} className="hover:bg-muted/30">
-                  <td className="px-4 py-3">
-                    <Link href={`/admin/coffees/${c.id}`} className="flex items-center gap-3">
+                <tr key={c.id}>
+                  <td>
+                    <Link href={`/admin/coffees/${c.id}`} className="group flex items-center gap-3">
                       <Thumb src={c.images[0]} />
                       <span className="min-w-0">
-                        <span className="block truncate font-medium hover:underline">{c.name.en}</span>
+                        <span className="block truncate font-medium text-primary group-hover:underline">{c.name.en}</span>
                         <span className="block font-mono text-[11px] text-muted-foreground">{c.lotCode}</span>
                       </span>
                     </Link>
+                    {waiting.byId.has(c.id) && (
+                      <span className="mt-1 block ps-12">
+                        <WaitingBadge kind={waiting.byId.get(c.id)} />
+                      </span>
+                    )}
                   </td>
-                  <td className="px-4 py-3 text-muted-foreground">{c.origin?.name.en ?? "—"}</td>
-                  <td className="px-4 py-3 text-muted-foreground">
+                  <td className="text-muted-foreground">{c.origin?.name.en ?? "—"}</td>
+                  <td className="text-muted-foreground">
                     {en.process[c.process]} · {c.grade}
-                    {c.featured && <span className="ms-2 rounded bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-secondary-foreground">Featured</span>}
+                    {c.featured && <span className="ms-2 border px-1 py-px text-[10px] font-semibold text-foreground">Featured</span>}
                   </td>
-                  <td className="px-4 py-3" colSpan={1}>
+                  <td>
                     <CoffeeRowActions id={c.id} status={c.status} published={c.published} part="status" />
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <span className="flex gap-1">
                       <LangTag on>EN</LangTag>
                       {(["ar", "zh", "am"] as const).map((l) => (
@@ -90,7 +106,7 @@ async function CoffeeTable() {
                       ))}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-end">
+                  <td className="text-end">
                     <CoffeeRowActions id={c.id} status={c.status} published={c.published} part="published" />
                   </td>
                 </tr>
@@ -99,7 +115,7 @@ async function CoffeeTable() {
           </tbody>
         </table>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -107,7 +123,7 @@ function LangTag({ on, children }: { on: boolean; children: React.ReactNode }) {
   return (
     <span
       title={on ? "Translated" : "Falls back to English"}
-      className={`rounded px-1 py-0.5 text-[10px] font-semibold ${on ? "bg-secondary text-secondary-foreground" : "bg-muted text-muted-foreground/50"}`}
+      className={cn("border px-1 py-px text-[10px] font-semibold", on ? "text-foreground" : "border-dashed text-muted-foreground/60")}
     >
       {children}
     </span>

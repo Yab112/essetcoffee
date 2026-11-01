@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { Loader2, Search, Star } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { KIND_LABELS } from "./inquiry-bits";
@@ -53,7 +53,7 @@ export function InquiryFilters() {
 
   return (
     <div className="space-y-3">
-      <div className="-mx-1 flex gap-1 overflow-x-auto border-b px-1">
+      <div className="flex gap-0 overflow-x-auto border-b">
         {STATUS_TABS.map((t) => {
           const active = status === t.value;
           return (
@@ -62,12 +62,12 @@ export function InquiryFilters() {
               type="button"
               onClick={() => push({ status: t.value || null })}
               className={cn(
-                "relative shrink-0 px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors",
-                active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                "relative shrink-0 px-3 py-2 text-[13px] whitespace-nowrap transition-colors",
+                active ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {t.label}
-              {active && <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary" />}
+              {active && <span className="absolute inset-x-0 -bottom-px h-0.5 bg-primary" />}
             </button>
           );
         })}
@@ -80,7 +80,7 @@ export function InquiryFilters() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search name, company, email, lot…"
-            className="h-9 ps-8"
+            className="ps-8"
             aria-label="Search inquiries"
           />
         </div>
@@ -92,7 +92,7 @@ export function InquiryFilters() {
               aria-pressed={kind === k}
               onClick={() => push({ kind: kind === k ? null : k })}
               className={cn(
-                "h-8 rounded-full border px-3 text-xs font-medium transition-colors",
+                "h-8 border px-3 text-xs font-medium transition-colors",
                 kind === k ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-foreground",
               )}
             >
@@ -104,11 +104,11 @@ export function InquiryFilters() {
             aria-pressed={starred}
             onClick={() => push({ starred: starred ? null : "1" })}
             className={cn(
-              "flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
-              starred ? "border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200" : "bg-card text-muted-foreground hover:text-foreground",
+              "flex h-8 items-center gap-1.5 border px-3 text-xs font-medium transition-colors",
+              starred ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-foreground",
             )}
           >
-            <Star className={cn("size-3.5", starred && "fill-current")} /> Starred
+            <span aria-hidden>{starred ? "★" : "☆"}</span> Starred
           </button>
         </div>
         {pending && <Loader2 className="size-4 animate-spin text-muted-foreground" />}

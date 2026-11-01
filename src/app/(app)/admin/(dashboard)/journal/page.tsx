@@ -1,23 +1,21 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Plus } from "lucide-react";
-import { EmptyCard, PublishedDot, Thumb } from "@/components/admin/content-bits";
+import { amFor, EmptyCard, PublishedDot, TableCaption, Thumb, WaitingBadge, WaitingNewNotice } from "@/components/admin/content-bits";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { POST_KIND_LABELS } from "@/components/admin/post-editor";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminListPosts } from "@/lib/data/admin-content";
+import { waitingForList } from "@/lib/data/waiting";
 
 export const metadata = { title: "Journal" };
 
 export default function JournalAdminPage() {
   return (
     <>
-      <PageHeader title="Journal" description="Exhibitions, harvest updates and news on the website.">
-        <Button asChild>
-          <Link href="/admin/journal/new">
-            <Plus /> New post
-          </Link>
+      <PageHeader title="Journal" am={amFor("/admin/journal")} description="Exhibitions, harvest updates and news on the website.">
+        <Button asChild size="sm">
+          <Link href="/admin/journal/new">New post</Link>
         </Button>
       </PageHeader>
       <PageBody>
@@ -30,47 +28,60 @@ export default function JournalAdminPage() {
 }
 
 async function PostTable() {
-  const rows = await adminListPosts();
+  const [rows, waiting] = await Promise.all([adminListPosts(), waitingForList("post")]);
+  const notice = <WaitingNewNotice count={waiting.created} what={["post", "posts"]} />;
   if (rows.length === 0)
-    return <EmptyCard title="No posts yet" body="Share an exhibition or a harvest update." href="/admin/journal/new" cta="New post" />;
+    return (
+      <>
+        {notice}
+        <EmptyCard title="No posts yet" body="Share an exhibition or a harvest update." href="/admin/journal/new" cta="New post" />
+      </>
+    );
   return (
-    <div className="overflow-hidden rounded-lg border bg-card">
+    <>
+      {notice}
+      <TableCaption>
+        <span>
+          {rows.length} {rows.length === 1 ? "post" : "posts"} · {rows.filter((r) => r.published).length} published
+        </span>
+      </TableCaption>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/40 text-xs text-muted-foreground">
+        <table className="admin-table">
+          <thead>
             <tr>
-              <th className="px-4 py-2.5 text-start font-medium">Post</th>
-              <th className="px-4 py-2.5 text-start font-medium">Type</th>
-              <th className="px-4 py-2.5 text-start font-medium">Location</th>
-              <th className="px-4 py-2.5 text-start font-medium">Date</th>
-              <th className="px-4 py-2.5 text-end font-medium">Status</th>
+              <th>Post</th>
+              <th>Type</th>
+              <th>Location</th>
+              <th>Date</th>
+              <th className="text-end">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody>
             {rows.map((p) => (
-              <tr key={p.id} className="hover:bg-muted/30">
-                <td className="px-4 py-3">
-                  <Link href={`/admin/journal/${p.id}`} className="flex items-center gap-3">
+              <tr key={p.id}>
+                <td>
+                  <Link href={`/admin/journal/${p.id}`} className="group flex items-center gap-3">
                     <Thumb src={p.cover} />
                     <span className="min-w-0">
-                      <span className="block truncate font-medium hover:underline">{p.title.en ?? p.slug}</span>
+                      <span className="block truncate font-medium text-primary group-hover:underline">{p.title.en ?? p.slug}</span>
                       <span className="block font-mono text-[11px] text-muted-foreground">/{p.slug}</span>
                     </span>
                   </Link>
                 </td>
-                <td className="px-4 py-3">
-                  <span className="rounded bg-secondary px-1.5 py-0.5 text-[11px] font-semibold text-secondary-foreground">{POST_KIND_LABELS[p.kind]}</span>
-                </td>
-                <td className="px-4 py-3 text-muted-foreground">{p.location ?? "—"}</td>
-                <td className="px-4 py-3 text-muted-foreground tabular-nums">{p.eventDate ?? "—"}</td>
-                <td className="px-4 py-3 text-end">
-                  <PublishedDot on={p.published} />
+                <td>{POST_KIND_LABELS[p.kind]}</td>
+                <td className="text-muted-foreground">{p.location ?? "—"}</td>
+                <td className="text-muted-foreground tabular-nums">{p.eventDate ?? "—"}</td>
+                <td className="text-end">
+                  <span className="inline-flex flex-wrap justify-end gap-1">
+                    <WaitingBadge kind={waiting.byId.get(p.id)} />
+                    <PublishedDot on={p.published} />
+                  </span>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-    </div>
+    </>
   );
 }

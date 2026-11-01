@@ -1,19 +1,20 @@
-import { ContentForm, DeleteButton, ImagesField, LocalizedField, Section, SwitchField, TextField } from "@/components/admin/form-kit";
+import { ContentForm, DeleteButton, ImagesField, LocalizedField, Section, SwitchField, TextField, type WaitingChange } from "@/components/admin/form-kit";
 import type { TeamMember } from "@/lib/db/content-entities";
 import { deleteTeamMember, saveTeamMember } from "@/server/content-actions";
 
-export function TeamEditor({ member, uploads }: { member?: TeamMember | null; uploads: boolean }) {
+export function TeamEditor({ member, uploads, waiting }: { member?: TeamMember | null; uploads: boolean; waiting?: WaitingChange | null }) {
   const m = member;
   return (
     <ContentForm
       action={saveTeamMember}
       id={m?.id}
       listHref="/admin/team"
+      waiting={waiting}
       aside={
         <>
           <SwitchField name="published" label="Published" hint="Shown on the About page" defaultChecked={m?.published ?? true} />
           <TextField name="sortOrder" label="Sort order" type="number" defaultValue={m?.sortOrder ?? 0} hint="Lower numbers come first" />
-          {m && <DeleteButton action={deleteTeamMember.bind(null, m.id)} listHref="/admin/team" what="team member" />}
+          {m && <DeleteButton action={deleteTeamMember.bind(null, m.id)} what="team member" />}
         </>
       }
     >

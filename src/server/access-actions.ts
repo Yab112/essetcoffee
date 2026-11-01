@@ -80,7 +80,7 @@ export async function sendResetLink(userId: string) {
     const u = await (await staffRepo()).findOneBy({ id: uuid.parse(userId) });
     if (!u || u.status !== "active") throw new AccessError("Only an active account can get a reset link.");
     if (u.id === staff.id) throw new AccessError("Change your own password on your account page.");
-    const link = adminUrl(`/admin/reset-password?token=${await issueToken(u.id, "reset")}`);
+    const link = await adminUrl(`/admin/reset-password?token=${await issueToken(u.id, "reset")}`);
     const sent = await sendMail(u.email, "Reset your Eset Coffee admin password", `Hello ${u.name},\n\nReset your password here (works for one hour):\n\n${link}`);
     await audit(staff, "staff.reset_link_sent", `staff:${u.id}`, { emailed: sent });
     return { ok: true, message: sent ? `A reset link was emailed to ${u.email}.` : "Reset link (email isn’t set up, so send it yourself):", link: sent ? null : link };

@@ -1,20 +1,23 @@
 import Link from "next/link";
-import { ImageIcon, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { DAILY, GROUPS } from "@/lib/admin-nav";
+import type { RowWaiting } from "@/lib/data/waiting";
+import { cn } from "@/lib/utils";
+import { EmptyState, Notice, StatusBadge } from "./kit";
 
-export function Thumb({ src, className = "size-10" }: { src?: string | null; className?: string }) {
-  if (!src)
-    return (
-      <span className={`flex shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground ${className}`}>
-        <ImageIcon className="size-4" />
-      </span>
-    );
+const NAV = [...DAILY, ...GROUPS.flatMap((g) => g.items)];
+
+/** The Amharic name of an admin page, from the nav. */
+export const amFor = (url: string) => NAV.find((i) => i.url === url)?.am;
+
+/** Square thumbnail; an empty hatched square when there is no photo. */
+export function Thumb({ src, className = "size-9" }: { src?: string | null; className?: string }) {
+  if (!src) return <span aria-hidden className={cn("block shrink-0 border border-dashed bg-muted", className)} />;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- tiny admin thumbnail
     <img
       src={src.replace("/image/upload/", "/image/upload/f_auto,q_auto,c_fill,w_96,h_96/")}
       alt=""
-      className={`shrink-0 rounded-md object-cover ${className}`}
+      className={cn("shrink-0 border object-cover", className)}
       loading="lazy"
     />
   );
@@ -22,23 +25,39 @@ export function Thumb({ src, className = "size-10" }: { src?: string | null; cla
 
 export function EmptyCard({ title, body, href, cta }: { title: string; body: string; href: string; cta: string }) {
   return (
-    <div className="flex flex-col items-center rounded-lg border border-dashed bg-card px-6 py-16 text-center">
-      <p className="font-semibold">{title}</p>
-      <p className="mt-1 max-w-sm text-sm text-muted-foreground">{body}</p>
-      <Button asChild className="mt-6">
-        <Link href={href}>
-          <Plus /> {cta}
-        </Link>
-      </Button>
-    </div>
+    <EmptyState title={title}>
+      <p>{body}</p>
+      <Link href={href} className="mt-3 inline-block font-semibold text-primary hover:underline">
+        {cta} ›
+      </Link>
+    </EmptyState>
   );
 }
 
 export function PublishedDot({ on }: { on: boolean }) {
+  return <StatusBadge tone={on ? "good" : "neutral"}>{on ? "Published" : "Hidden"}</StatusBadge>;
+}
+
+/** On a list row: a change to this item is waiting for approval. */
+export function WaitingBadge({ kind }: { kind?: RowWaiting }) {
+  if (!kind) return null;
+  return <StatusBadge tone="warning">{kind === "delete" ? "Deletion waiting" : "Change waiting"}</StatusBadge>;
+}
+
+/** Above a list: new items asked for but not yet approved. */
+export function WaitingNewNotice({ count, what }: { count: number; what: [string, string] }) {
+  if (count === 0) return null;
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs">
-      <span className={`size-1.5 rounded-full ${on ? "bg-positive" : "bg-muted-foreground/40"}`} />
-      {on ? "Published" : "Hidden"}
-    </span>
+    <Notice tone="warning" className="mb-4">
+      {count} new {count === 1 ? what[0] : what[1]} {count === 1 ? "is" : "are"} waiting for approval and will appear here once approved.{" "}
+      <Link href="/admin/approvals" className="font-semibold underline">
+        Approvals
+      </Link>
+    </Notice>
   );
+}
+
+/** A line of counts and links above a table. */
+export function TableCaption({ children }: { children: React.ReactNode }) {
+  return <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">{children}</div>;
 }

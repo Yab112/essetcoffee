@@ -5,6 +5,7 @@ import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminGetCoffee, adminListOrigins } from "@/lib/data/admin-content";
+import { waitingChange } from "@/lib/data/waiting";
 import { uploadsEnabled } from "@/server/content-actions";
 
 export const metadata = { title: "Edit coffee" };
@@ -28,7 +29,7 @@ export default function EditCoffeePage({ params }: PageProps<"/admin/coffees/[id
 
 async function Editor({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [coffee, origins, uploads] = await Promise.all([adminGetCoffee(id), adminListOrigins(), uploadsEnabled()]);
+  const [coffee, origins, uploads, waiting] = await Promise.all([adminGetCoffee(id), adminListOrigins(), uploadsEnabled(), waitingChange(`coffee:${id}`)]);
   if (!coffee) notFound();
   return (
     <>
@@ -40,7 +41,7 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
         </Button>
       </PageHeader>
       <PageBody>
-        <CoffeeEditor coffee={coffee} origins={origins} uploads={uploads} />
+        <CoffeeEditor coffee={coffee} origins={origins} uploads={uploads} waiting={waiting} />
       </PageBody>
     </>
   );

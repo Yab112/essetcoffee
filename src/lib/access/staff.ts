@@ -193,13 +193,22 @@ export async function findToken(raw: string, kind: TokenKind) {
   return (await tokenRepo()).findOneBy({ tokenHash: sha256(raw), kind, usedAt: IsNull(), expiresAt: MoreThan(new Date()) });
 }
 
-export async function useToken(id: string) {
+export async function consumeToken(id: string) {
   await (await tokenRepo()).update(id, { usedAt: new Date() });
 }
 
-export function adminUrl(path: string) {
-  const base = (process.env.ADMIN_BASE_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-  return `${base}${path}`;
+/**
+ * Absolute link into the admin (for invite and reset emails). Uses
+ * ADMIN_BASE_URL when set; otherwise the address this request came in on.
+ */
+export async function adminUrl(path: string) {
+  let base = process.env.ADMIN_BASE_URL;
+  if (!base) {
+    const h = await headers();
+    const host = h.get("x-forwarded-host") ?? h.get("host");
+    base = host ? `${h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https")}://${host}` : (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000");
+  }
+  return `${base.replace(/\/$/, "")}${path}`;
 }
 
 // ---------- Audit ----------

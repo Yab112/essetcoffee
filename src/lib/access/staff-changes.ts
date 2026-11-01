@@ -62,7 +62,7 @@ export async function proposeInvite(actor: Staff, input: { email: string; name: 
     target: `staff:new:${email}`,
     title: `Invite ${input.name} (${email})`,
     summary: names.length ? `Gives the role${names.length > 1 ? "s" : ""} ${names.join(", ")}.` : "No roles yet: they will be able to sign in but see nothing.",
-    payload: { email, name: input.name.trim(), roleIds: input.roleIds },
+    payload: { email, name: input.name.trim(), roleIds: input.roleIds, roleNames: names },
   });
 }
 
@@ -76,7 +76,7 @@ export async function applyInvite(p: { email: string; name: string; roleIds: str
 
 /** Issues a fresh invite link and emails it if email is set up. */
 export async function sendInvite(user: Pick<StaffUser, "id" | "email" | "name">) {
-  const link = adminUrl(`/admin/accept-invite?token=${await issueToken(user.id, "invite")}`);
+  const link = await adminUrl(`/admin/accept-invite?token=${await issueToken(user.id, "invite")}`);
   const sent = await sendMail(
     user.email,
     "You’re invited to the Eset Coffee admin",
@@ -103,7 +103,7 @@ export async function proposeSetRoles(actor: Staff, userId: string, roleIds: str
     target: `staff:${userId}`,
     title: `Change roles for ${u.name}`,
     summary: `${before.roles.map((r) => r.name).join(", ") || "No roles"} → ${roles.map((r) => r.name).join(", ") || "No roles"}.`,
-    payload: { userId, roleIds },
+    payload: { userId, roleIds, roleNames: roles.map((r) => r.name) },
     before: { roles: before.roles.map((r) => r.name), permissions: before.permissions },
     beneficiaries: gains.length ? [userId] : [],
   });

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ChevronLeft, ChevronRight, Inbox, Star } from "lucide-react";
-import { timeAgo } from "@/components/admin/badges";
+import { amFor, TableCaption } from "@/components/admin/content-bits";
 import { InquiryFilters } from "@/components/admin/inquiry-filters";
 import { InquiryStatusBadge, KindBadge, LotChips } from "@/components/admin/inquiry-bits";
+import { EmptyState, relTime } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -18,7 +18,7 @@ type SP = Record<string, string | string[] | undefined>;
 export default function InquiriesPage({ searchParams }: PageProps<"/admin/inquiries">) {
   return (
     <>
-      <Suspense fallback={<PageHeader title="Inquiries" description="Sample, quote and contact requests from the website." />}>
+      <Suspense fallback={<PageHeader title="Inquiries" am={amFor("/admin/inquiries")} description="Sample, quote and contact requests from the website." />}>
         <Header />
       </Suspense>
       <PageBody className="space-y-5">
@@ -38,6 +38,7 @@ async function Header() {
   return (
     <PageHeader
       title="Inquiries"
+      am={amFor("/admin/inquiries")}
       description={
         total > 0
           ? `${total} new ${total === 1 ? "request" : "requests"} waiting for a reply.`
@@ -57,17 +58,11 @@ async function InquiryTable({ searchParams }: { searchParams: Promise<SP> }) {
 
   if (rows.length === 0) {
     return (
-      <div className="flex flex-col items-center rounded-lg border border-dashed bg-card px-6 py-16 text-center">
-        <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-          <Inbox className="size-5" />
-        </span>
-        <p className="mt-4 font-semibold">No inquiries here</p>
-        <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-          {filters.q || filters.kind || filters.starred
-            ? "Nothing matches these filters. Try clearing the search or chips."
-            : "When buyers request samples or a price offer on the website, they appear here."}
-        </p>
-      </div>
+      <EmptyState title="No inquiries here">
+        {filters.q || filters.kind || filters.starred
+          ? "Nothing matches these filters. Try clearing the search or chips."
+          : "When buyers request samples or a price offer on the website, they appear here."}
+      </EmptyState>
     );
   }
 
@@ -83,8 +78,8 @@ async function InquiryTable({ searchParams }: { searchParams: Promise<SP> }) {
   };
 
   return (
-    <div className="overflow-hidden rounded-lg border bg-card">
-      <div className="flex items-center justify-between border-b px-4 py-3 text-xs text-muted-foreground">
+    <>
+      <TableCaption>
         <span>
           {total} {total === 1 ? "inquiry" : "inquiries"}
         </span>
@@ -93,21 +88,21 @@ async function InquiryTable({ searchParams }: { searchParams: Promise<SP> }) {
             Page {filters.page} of {pages}
           </span>
         )}
-      </div>
+      </TableCaption>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/40 text-xs text-muted-foreground">
+        <table className="admin-table">
+          <thead>
             <tr>
-              <th className="px-4 py-2.5 text-start font-medium">Type</th>
-              <th className="px-4 py-2.5 text-start font-medium">Buyer</th>
-              <th className="px-4 py-2.5 text-start font-medium">Country → port</th>
-              <th className="px-4 py-2.5 text-start font-medium">Lots</th>
-              <th className="px-4 py-2.5 text-start font-medium">Volume</th>
-              <th className="px-4 py-2.5 text-start font-medium">Status</th>
-              <th className="px-4 py-2.5 text-end font-medium">Received</th>
+              <th>Type</th>
+              <th>Buyer</th>
+              <th>Country → port</th>
+              <th>Lots</th>
+              <th>Volume</th>
+              <th>Status</th>
+              <th className="text-end">Received</th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody>
             {rows.map((i) => (
               <Row key={i.id} i={i} />
             ))}
@@ -115,32 +110,16 @@ async function InquiryTable({ searchParams }: { searchParams: Promise<SP> }) {
         </table>
       </div>
       {pages > 1 && (
-        <div className="flex items-center justify-end gap-2 border-t px-4 py-3">
+        <div className="flex items-center justify-end gap-2 border-t pt-3">
           <Button variant="outline" size="sm" asChild={filters.page > 1} disabled={filters.page <= 1}>
-            {filters.page > 1 ? (
-              <Link href={pageHref(filters.page - 1)}>
-                <ChevronLeft /> Previous
-              </Link>
-            ) : (
-              <span>
-                <ChevronLeft /> Previous
-              </span>
-            )}
+            {filters.page > 1 ? <Link href={pageHref(filters.page - 1)}>‹ Previous</Link> : <span>‹ Previous</span>}
           </Button>
           <Button variant="outline" size="sm" asChild={filters.page < pages} disabled={filters.page >= pages}>
-            {filters.page < pages ? (
-              <Link href={pageHref(filters.page + 1)}>
-                Next <ChevronRight />
-              </Link>
-            ) : (
-              <span>
-                Next <ChevronRight />
-              </span>
-            )}
+            {filters.page < pages ? <Link href={pageHref(filters.page + 1)}>Next ›</Link> : <span>Next ›</span>}
           </Button>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -148,21 +127,25 @@ function Row({ i }: { i: Inquiry }) {
   const href = `/admin/inquiries/${i.id}`;
   const isNew = i.status === "new";
   return (
-    <tr className={cn("relative hover:bg-muted/30", isNew && "bg-primary/[0.03]")}>
-      <td className="px-4 py-3 align-top">
+    <tr className="relative">
+      <td>
         <KindBadge kind={i.kind} />
       </td>
-      <td className="max-w-64 px-4 py-3 align-top">
-        <Link href={href} className="block after:absolute after:inset-0">
-          <span className={cn("flex items-center gap-1.5 truncate", isNew ? "font-semibold" : "font-medium")}>
-            {i.starred && <Star className="size-3.5 shrink-0 fill-amber-400 text-amber-400" aria-label="Starred" />}
+      <td className="max-w-64">
+        <Link href={href} className="group block after:absolute after:inset-0">
+          <span className={cn("flex items-center gap-1.5 truncate text-primary group-hover:underline", isNew ? "font-semibold" : "font-medium")}>
+            {i.starred && (
+              <span className="text-amber-500" aria-label="Starred" title="Starred">
+                ★
+              </span>
+            )}
             <span className="truncate">{i.name}</span>
             {i.company && <span className="truncate font-normal text-muted-foreground">· {i.company}</span>}
           </span>
-          <span className="block truncate text-xs text-muted-foreground">{i.email}</span>
+          <span className="block truncate text-[11px] text-muted-foreground">{i.email}</span>
         </Link>
       </td>
-      <td className="px-4 py-3 align-top text-muted-foreground">
+      <td className="text-muted-foreground">
         {i.country || i.destination ? (
           <span className="whitespace-nowrap">
             {i.country ?? "—"}
@@ -172,15 +155,15 @@ function Row({ i }: { i: Inquiry }) {
           "—"
         )}
       </td>
-      <td className="px-4 py-3 align-top">
+      <td>
         <LotChips lots={i.lots} />
       </td>
-      <td className="px-4 py-3 align-top whitespace-nowrap text-muted-foreground">{i.volume ?? "—"}</td>
-      <td className="px-4 py-3 align-top">
+      <td className="whitespace-nowrap text-muted-foreground">{i.volume ?? "—"}</td>
+      <td>
         <InquiryStatusBadge status={i.status} />
       </td>
-      <td className="px-4 py-3 text-end align-top text-xs whitespace-nowrap text-muted-foreground" title={new Date(i.createdAt).toLocaleString("en-GB")}>
-        {timeAgo(new Date(i.createdAt))}
+      <td className="text-end whitespace-nowrap text-muted-foreground" title={new Date(i.createdAt).toLocaleString("en-GB")}>
+        {relTime(i.createdAt)}
       </td>
     </tr>
   );
