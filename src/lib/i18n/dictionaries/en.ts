@@ -175,6 +175,7 @@ const en = {
     region: "Region",
     atAGlance: "Ethiopia at a glance",
     otherRegions: "Other regions",
+    mapCaption: "Our seven regions lie across Ethiopia’s southern, western and eastern highlands, at {min}–{max} m. The numbers match the table.",
   },
   quality: {
     title: "Quality & traceability",

@@ -9,6 +9,7 @@ import { TrayBar } from "@/components/site/sample-tray";
 import { getCoffees, getOrigin, getOrigins } from "@/lib/data/site";
 import { fmt, getDictionary, LOCALE_META, LOCALES, resolveLocale, splitNotes, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
+import { PHOTOS } from "@/lib/photos";
 
 export async function generateStaticParams() {
   const origins = await getOrigins();
@@ -31,6 +32,19 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/origins/[s
   };
 }
 
+const FIELD_PHOTOS = [
+  PHOTOS.handCherries,
+  PHOTOS.sorting,
+  PHOTOS.dryingBedsClose,
+  PHOTOS.elders,
+  PHOTOS.founderPicking,
+  PHOTOS.farmerBag,
+  PHOTOS.cherriesSunlit,
+  PHOTOS.dryingBedsBlue,
+  PHOTOS.community,
+  PHOTOS.cherriesBranch,
+];
+
 export default async function OriginPage({ params }: PageProps<"/[lang]/origins/[slug]">) {
   const locale = await resolveLocale(params);
   const { slug } = await params;
@@ -50,6 +64,10 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
   const bestFor = tr(origin.bestFor, locale);
   const processes = origin.processes.map((p) => t.process[p as keyof typeof t.process] ?? p).join(", ");
   const index = origins.findIndex((x) => x.id === origin.id);
+  // Field photos for the story column: rotate through the pool so each region
+  // gets a different pair, never repeating its own hero photo.
+  const pool = FIELD_PHOTOS.filter((p) => p !== origin.image);
+  const extra = [pool[(index * 2) % pool.length], pool[(index * 2 + 1) % pool.length]];
   const others = origins.filter((x) => x.id !== origin.id);
   const samplesHref = `${href(locale, "/contact")}?type=sample${lots.length ? `&lot=${encodeURIComponent(lots.map((l) => l.lotCode).join(","))}` : ""}`;
 
@@ -122,7 +140,7 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
       {/* ---------- Where it grows + story ---------- */}
       <section className="wrap py-24 md:py-32">
         <div className="grid gap-14 md:grid-cols-12 md:gap-8">
-          <div className="reveal md:col-span-5">
+          <div className="reveal md:col-span-5 md:sticky md:top-[calc(var(--header-h)+2rem)] md:self-start">
             <div className="section-rule">
               <p className="eyebrow">{o.whereTitle}</p>
             </div>
@@ -152,6 +170,23 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
                 <p className="mt-3 font-display text-2xl leading-snug text-balance">{ourWork}</p>
               </div>
             )}
+            {/* Two photos from the field, staggered, with the facts that matter beneath. */}
+            <div className="mt-14 grid grid-cols-2 gap-4">
+              <figure className="reveal-img">
+                <div className="photo aspect-[3/4]">
+                  <Image src={extra[0]} alt="" fill sizes="(min-width: 768px) 24vw, 50vw" className="object-cover" />
+                </div>
+                <figcaption className="mt-3 text-sm text-ink-mute">{zone || name}</figcaption>
+              </figure>
+              <figure className="reveal-img mt-16">
+                <div className="photo aspect-[3/4]">
+                  <Image src={extra[1]} alt="" fill sizes="(min-width: 768px) 24vw, 50vw" className="object-cover" />
+                </div>
+                <figcaption className="mt-3 text-sm text-ink-mute">
+                  {[processes, origin.grades].filter(Boolean).join(" · ")}
+                </figcaption>
+              </figure>
+            </div>
           </div>
         </div>
       </section>

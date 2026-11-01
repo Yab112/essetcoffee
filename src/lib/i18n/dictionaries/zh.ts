@@ -175,6 +175,7 @@ const zh: Dictionary = {
     region: "产区",
     atAGlance: "埃塞俄比亚概览",
     otherRegions: "其他产区",
+    mapCaption: "我们的七个产区分布在埃塞俄比亚南部、西部和东部高地，海拔 {min}–{max} 米。地图编号与表格对应。",
   },
   quality: {
     title: "品质与可追溯",

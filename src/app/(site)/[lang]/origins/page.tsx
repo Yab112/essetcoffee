@@ -4,7 +4,7 @@ import Link from "next/link";
 import { EthiopiaMap } from "@/components/site/ethiopia-map";
 import { Altitude, harvestWindow, Meter, PageIntro, Rich, TextLink } from "@/components/site/parts";
 import { getOrigins } from "@/lib/data/site";
-import { getDictionary, LOCALE_META, LOCALES, resolveLocale, splitNotes, tr } from "@/lib/i18n";
+import { fmt, getDictionary, LOCALE_META, LOCALES, resolveLocale, splitNotes, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
 import { cn } from "@/lib/utils";
 
@@ -32,12 +32,19 @@ export default async function OriginsPage({ params }: PageProps<"/[lang]/origins
       {/* ---------- Map and comparison: the overview a buyer scans first ---------- */}
       <section className="wrap pb-24 md:pb-32">
         <div className="grid gap-12 md:grid-cols-12 md:gap-8">
-          <div className="reveal md:col-span-4">
+          {/* Centred against the table, with a line of context underneath. */}
+          <div className="reveal md:col-span-4 md:self-center">
             <EthiopiaMap
               regions={origins.map((o) => ({ name: tr(o.name, locale), lat: o.lat, lng: o.lng }))}
               labels="numbers"
               className="w-full"
             />
+            <p className="mt-6 max-w-sm border-t border-line pt-4 text-sm leading-relaxed text-ink-soft">
+              {fmt(t.origins.mapCaption, {
+                min: Math.min(...origins.map((o) => o.altitudeMin ?? Infinity)).toLocaleString("en-US"),
+                max: Math.max(...origins.map((o) => o.altitudeMax ?? 0)).toLocaleString("en-US"),
+              })}
+            </p>
           </div>
           <div className="reveal md:col-span-8">
             <div className="section-rule">
