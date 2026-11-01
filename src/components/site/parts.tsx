@@ -167,3 +167,37 @@ export function harvestWindow(months: number[], names: string[]) {
   const last = names[months[months.length - 1] - 1];
   return first === last ? first : `${first} – ${last}`;
 }
+
+/** Inner-page hero over a photo: the same language as the home and region heroes. */
+export function PhotoHero({
+  label,
+  title,
+  body,
+  image,
+  children,
+}: {
+  label: string;
+  title: string;
+  body?: string;
+  image: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <section data-hero className="relative isolate flex min-h-[72svh] items-end overflow-hidden bg-forest-950 text-paper">
+      <div className="hero-photo absolute inset-0 -z-10">
+        <Image src={image} alt="" fill priority sizes="100vw" className="object-cover" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(7_29_23/0.6)_0%,rgb(7_29_23/0.15)_35%,rgb(7_29_23/0.92)_100%)]" />
+      </div>
+      <div className="wrap pt-[calc(var(--header-h)+3rem)] pb-12 md:pb-16">
+        <div className="hero-in max-w-4xl">
+          <p className="eyebrow text-paper/75!">{label}</p>
+          <h1 className="mt-6 font-display text-display-lg text-balance">
+            <Rich text={title} />
+          </h1>
+          {body && <p className="mt-8 max-w-xl text-lead text-paper/85">{body}</p>}
+          {children}
+        </div>
+      </div>
+    </section>
+  );
+}
