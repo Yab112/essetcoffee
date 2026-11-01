@@ -3,6 +3,9 @@ import { randomUUID } from "node:crypto";
 import { updateTag } from "next/cache";
 import { TAGS } from "@/lib/data/site";
 import { coffeeRepo, originRepo, postRepo, settingRepo, teamRepo } from "@/lib/db";
+import { BRAND_TAG } from "@/lib/content/brand";
+import { COPY_TAG } from "@/lib/content/copy";
+import { MEDIA_TAG } from "@/lib/content/media";
 import { requestChange, type Outcome } from "./approvals";
 import type { Staff } from "./staff";
 
@@ -165,5 +168,38 @@ export async function proposeSettings(staff: Staff, values: Record<string, unkno
 export async function applySettings(p: { values: Record<string, unknown> }) {
   await (await settingRepo()).save(Object.entries(p.values).map(([key, value]) => ({ key, value })));
   updateTag(TAGS.settings);
+  return {};
+}
+
+// ---------- Page text, photo slots, logo ----------
+
+const SITE_KEYS = /^(copy\.[a-zA-Z]+|media|brand)$/;
+
+export function siteTitle(key: string) {
+  if (key === "media") return "Update website photos";
+  if (key === "brand") return "Update the logo";
+  return `Update page text: ${key.slice(5)}`;
+}
+
+/** Asks to replace one site-content row (a text section, the photo slots, or the logo). */
+export async function proposeSiteContent(staff: Staff, key: string, value: Record<string, unknown>, label?: string): Promise<Outcome> {
+  if (!SITE_KEYS.test(key)) throw new Error("Unknown content.");
+  const row = await (await settingRepo()).findOneBy({ key });
+  const before = (row?.value ?? {}) as Record<string, unknown>;
+  const changed = [...new Set([...Object.keys(before), ...Object.keys(value)])].filter((k) => !sameValue(before[k], value[k]));
+  return requestChange(staff, {
+    action: "site.save",
+    target: `site:${key}`,
+    title: label ? `Update page text: ${label}` : siteTitle(key),
+    summary: changed.length ? `${changed.length} change${changed.length > 1 ? "s" : ""}.` : "No visible changes.",
+    payload: { key, value },
+    before: { value: plain(before) },
+  });
+}
+
+export async function applySiteContent(p: { key: string; value: Record<string, unknown> }) {
+  if (!SITE_KEYS.test(p.key)) throw new Error("Unknown content.");
+  await (await settingRepo()).save({ key: p.key, value: p.value });
+  updateTag(p.key === "media" ? MEDIA_TAG : p.key === "brand" ? BRAND_TAG : COPY_TAG);
   return {};
 }

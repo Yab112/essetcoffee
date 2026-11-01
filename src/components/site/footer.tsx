@@ -4,14 +4,15 @@ import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_META, LOCALES, type Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/i18n/paths";
 import { ArrowUpRight } from "./icons";
-import { Logo } from "./logo";
+import { Logo, type LogoBrand } from "./logo";
 
 export function SiteFooter({
   locale,
   t,
   settings,
   year,
-}: { locale: Locale; t: Dictionary; settings: SiteSettings; year: number }) {
+  brand,
+}: { locale: Locale; t: Dictionary; settings: SiteSettings; year: number; brand: LogoBrand }) {
   const { contact, social } = settings;
   const explore = [
     ["/coffees", t.nav.coffees],
@@ -31,7 +32,7 @@ export function SiteFooter({
       <div className="wrap pt-20 pb-10 md:pt-20">
         <div className="grid gap-14 md:grid-cols-12">
           <div className="md:col-span-5">
-            <Logo className="h-14 text-paper md:h-16" />
+            <Logo className="h-14 text-paper md:h-16" label={t.meta.siteName} brand={brand} />
             <p className="mt-8 max-w-sm text-[0.95rem] leading-relaxed text-forest-300">{t.footer.blurb}</p>
             <div className="mt-8 space-y-1.5 text-sm">
               {contact.email && (

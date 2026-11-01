@@ -5,7 +5,7 @@ import { PhotoHero, SectionHead } from "@/components/site/parts";
 import { getSettings, getTeam } from "@/lib/data/site";
 import { getDictionary, LOCALE_META, LOCALES, resolveLocale, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
-import { PHOTOS } from "@/lib/photos";
+import { getMedia } from "@/lib/content/media";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/about">): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -29,16 +29,16 @@ const initials = (name: string) =>
 
 export default async function AboutPage({ params }: PageProps<"/[lang]/about">) {
   const locale = await resolveLocale(params);
-  const [t, team, settings] = await Promise.all([getDictionary(locale), getTeam(), getSettings()]);
+  const [t, team, settings, m] = await Promise.all([getDictionary(locale), getTeam(), getSettings(), getMedia()]);
   const a = t.about;
 
   return (
     <>
-      <PhotoHero label={t.nav.about} title={a.title} body={a.intro} image={PHOTOS.founderPicking} />
+      <PhotoHero label={t.nav.about} title={a.title} body={a.intro} image={m["about.hero"]} />
 
       {/* Facts over a green leaf photograph, continuing the hero */}
       <section className="relative isolate overflow-hidden text-paper">
-        <LeafBackdrop src={PHOTOS.cherriesSunlit} />
+        <LeafBackdrop src={m["about.facts"]} />
         <dl className="wrap grid grid-cols-2 md:grid-cols-4">
           {[
             { v: String(settings.facts.tradingSince), l: `${t.common.since} · ${t.home.factsTrading}` },
@@ -70,7 +70,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
               <h2 className="reveal font-display text-display-md text-balance">{a.storyTitle}</h2>
               <figure className="reveal-img mt-10">
                 <div className="photo aspect-[4/5]">
-                  <Image src={PHOTOS.founderBaskets} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
+                  <Image src={m["about.story"]} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
                 </div>
               </figure>
             </div>
@@ -84,7 +84,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
               ))}
             </div>
             <div className="reveal-img photo mt-12 aspect-[16/10]">
-              <Image src={PHOTOS.founderBeds} alt="" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
+              <Image src={m["about.story2"]} alt="" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
             </div>
           </div>
         </div>
@@ -96,7 +96,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           <div className="md:col-span-4">
             <h2 className="reveal font-display text-display-md text-balance">{a.valuesTitle}</h2>
             <div className="reveal-img photo mt-10 hidden aspect-[4/3] md:block">
-              <Image src={PHOTOS.elders} alt="" fill sizes="30vw" className="object-cover" />
+              <Image src={m["about.values"]} alt="" fill sizes="30vw" className="object-cover" />
             </div>
           </div>
           <ol className="md:col-span-7 md:col-start-6">
@@ -117,10 +117,10 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         <div className="wrap grid items-center gap-12 py-16 md:grid-cols-12 md:gap-8 md:py-24">
           <div className="grid grid-cols-2 gap-4 md:col-span-6">
             <div className="reveal-img photo aspect-[3/4]">
-              <Image src={PHOTOS.sorting} alt="" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
+              <Image src={m["about.impact1"]} alt="" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
             </div>
             <div className="reveal-img photo mt-16 aspect-[3/4]">
-              <Image src={PHOTOS.community} alt="" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
+              <Image src={m["about.impact2"]} alt="" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
             </div>
           </div>
           <div className="reveal md:col-span-5 md:col-start-8">

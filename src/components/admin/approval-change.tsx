@@ -1,4 +1,5 @@
 import { permissionDef } from "@/lib/access/permissions";
+import { MEDIA_SLOTS } from "@/lib/content/media";
 import { LOCALES } from "@/lib/i18n/config";
 
 // The "Now / After approval" view of an approval request: exactly what will
@@ -74,7 +75,7 @@ function DiffTable({ rows }: { rows: { key: string; now: unknown; after: unknown
       <tbody>
         {rows.map((r) => (
           <tr key={r.key}>
-            <td className="text-muted-foreground">{label(r.key)}</td>
+            <td className="text-muted-foreground">{/[ ›·]/.test(r.key) ? r.key : label(r.key)}</td>
             <td className="text-muted-foreground">
               <Value v={r.now} />
             </td>
@@ -140,6 +141,23 @@ export function ApprovalChange({ action, payload, before }: { action: string; pa
       for (const [k, x] of Object.entries(v as Rec)) if (!same(b[k], x)) rows.push({ key: `${group} · ${label(k)}`, now: b[k], after: x });
     }
     return <DiffTable rows={rows} />;
+  }
+  if (action === "site.save") {
+    const after = (payload.value ?? {}) as Rec;
+    const now = ((before?.value as Rec) ?? {}) as Rec;
+    const key = String(payload.key);
+    const keys = [...new Set([...Object.keys(now), ...Object.keys(after)])].filter((k) => !same(now[k], after[k]));
+    const name = (k: string) =>
+      key === "media" ? (MEDIA_SLOTS.find((m) => m.key === k)?.label ?? k) + ` · ${MEDIA_SLOTS.find((m) => m.key === k)?.page ?? ""}` : k.split(".").map(label).join(" › ");
+    return (
+      <DiffTable
+        rows={keys.map((k) => ({
+          key: name(k),
+          now: key === "media" ? (now[k] ?? MEDIA_SLOTS.find((m) => m.key === k)?.fallback) : now[k],
+          after: key === "media" ? (after[k] ?? MEDIA_SLOTS.find((m) => m.key === k)?.fallback) : after[k],
+        }))}
+      />
+    );
   }
   if (action === "staff.set_roles") {
     const b = (before ?? {}) as { roles?: string[]; permissions?: string[] };
