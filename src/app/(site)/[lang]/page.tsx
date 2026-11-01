@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Arrow, ArrowUpRight } from "@/components/site/icons";
+import { CoffeeBranch } from "@/components/site/coffee-branch";
 import { EthiopiaMap } from "@/components/site/ethiopia-map";
 import { Altitude, CoffeeRow, harvestWindow, Meter, Rich, SectionHead, TextLink } from "@/components/site/parts";
 import { TrayBar } from "@/components/site/sample-tray";
@@ -75,9 +76,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <Seal className="absolute end-[var(--gutter)] bottom-28 hidden size-36 text-paper/80 lg:block xl:size-40" />
       </section>
 
-      {/* ---------- Facts ---------- */}
-      <section className="wrap">
-        <dl className="grid grid-cols-2 border-b border-line md:grid-cols-4">
+      {/* ---------- Facts: dark, so the hero flows straight into it ---------- */}
+      <section className="relative isolate overflow-hidden bg-forest-950 text-paper">
+        <CoffeeBranch className="pointer-events-none absolute -end-16 -top-24 -z-10 w-[26rem] text-forest-700 opacity-60 md:w-[34rem]" />
+        <div className="wrap">
+        <dl className="grid grid-cols-2 md:grid-cols-4">
           {[
             { v: String(facts.tradingSince), l: h.factsTrading, prefix: t.common.since },
             { v: String(facts.coffeeSince), l: h.factsCoffee, prefix: t.common.since },
@@ -86,19 +89,21 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           ].map((f, i) => (
             <div
               key={f.l}
-              className={`reveal py-10 md:py-14 ${i % 2 === 1 ? "ps-6 md:ps-8" : ""} ${i > 0 ? "md:border-s md:border-line md:ps-8" : ""} ${i < 2 ? "border-b border-line md:border-b-0" : ""}`}
+              className={`reveal py-10 md:py-14 ${i % 2 === 1 ? "ps-6 md:ps-8" : ""} ${i > 0 ? "md:border-s md:border-white/12 md:ps-8" : ""} ${i < 2 ? "border-b border-white/12 md:border-b-0" : ""}`}
             >
-              <dt className="eyebrow">{f.prefix ? `${f.prefix} · ${f.l}` : f.l}</dt>
+              <dt className="eyebrow text-forest-300!">{f.prefix ? `${f.prefix} · ${f.l}` : f.l}</dt>
               <dd className={`num mt-4 font-display ${f.small ? "text-[1.6rem] leading-tight italic md:text-[2rem]" : "text-[3.2rem] leading-none md:text-[4.5rem]"}`}>
                 {f.v}
               </dd>
             </div>
           ))}
         </dl>
+        </div>
       </section>
 
       {/* ---------- Intro: the name, the family, the farm ---------- */}
-      <section className="wrap pt-20 pb-24 md:pt-28 md:pb-36">
+      <section className="wrap relative isolate pt-20 pb-24 md:pt-28 md:pb-36">
+        <CoffeeBranch className="pointer-events-none absolute end-0 top-40 -z-10 hidden w-[30rem] -scale-x-100 text-forest/15 md:block lg:w-[38rem]" />
         <div className="section-rule reveal">
           <p className="eyebrow">{h.introLabel}</p>
           <span className="num ms-auto font-display text-sm text-ink-mute italic">01</span>
@@ -194,12 +199,24 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           <div className="hidden md:col-span-6 md:col-start-7 md:block lg:col-span-5 lg:col-start-8">
             <div className="sticky top-[calc(var(--header-h)+2rem)]">
               <div className="rx-photos photo grid aspect-[4/3]">
+                {/* Loaded up front at low priority: hover must swap instantly, and
+                    browsers hold back lazy images that are hidden. */}
                 <div className="rx-layer relative" data-layer="0">
-                  <Image src={PHOTOS.aerialValley} alt="" fill sizes="40vw" className="object-cover" />
+                  <Image src={PHOTOS.aerialValley} alt="" fill sizes="(min-width: 1024px) 34vw, 45vw" className="object-cover" />
                 </div>
                 {origins.map((o, i) => (
                   <div key={o.id} className="rx-layer relative" data-layer={i + 1}>
-                    {o.image && <Image src={o.image} alt="" fill sizes="40vw" className="object-cover" />}
+                    {o.image && (
+                      <Image
+                        src={o.image}
+                        alt=""
+                        fill
+                        loading="eager"
+                        fetchPriority="low"
+                        sizes="(min-width: 1024px) 34vw, 45vw"
+                        className="object-cover"
+                      />
+                    )}
                   </div>
                 ))}
               </div>

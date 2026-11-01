@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Arrow, Check } from "@/components/site/icons";
-import { PageIntro, SectionHead } from "@/components/site/parts";
+import { PhotoHero, SectionHead } from "@/components/site/parts";
 import { getDictionary, LOCALE_META, LOCALES, resolveLocale } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
 import { PHOTOS } from "@/lib/photos";
@@ -20,6 +20,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/export">):
   };
 }
 
+const STEP_PHOTOS = [PHOTOS.dubai, PHOTOS.packCups, PHOTOS.london, PHOTOS.sorting, PHOTOS.farmerBag, PHOTOS.aerialRidge];
+
 export default async function ExportPage({ params }: PageProps<"/[lang]/export">) {
   const locale = await resolveLocale(params);
   const t = await getDictionary(locale);
@@ -27,56 +29,100 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
 
   return (
     <>
-      <PageIntro label={t.nav.export} title={e.title} body={e.intro} />
+      <PhotoHero label={t.nav.export} title={e.title} body={e.intro} image={PHOTOS.dryingBedsAerial} />
 
-      {/* Steps */}
-      <section className="wrap pb-24 md:pb-32">
-        <h2 className="reveal eyebrow">{e.stepsTitle}</h2>
-        <ol className="mt-10 grid md:grid-cols-3 md:gap-x-8">
-          {e.steps.map((s, i) => (
-            <li
-              key={s.title}
-              className="reveal relative grid grid-cols-[3rem_1fr] gap-x-4 border-s border-line ps-6 pb-12 md:block md:border-s-0 md:border-t md:ps-0 md:pt-8 md:pb-16"
+      {/* Key figures: the four numbers a buyer asks about first */}
+      <section className="bg-forest-950 text-paper">
+        <dl className="wrap grid grid-cols-2 md:grid-cols-4">
+          {e.figures.map((f, i) => (
+            <div
+              key={f.label}
+              className={`reveal py-10 md:py-14 ${i % 2 ? "ps-6 md:ps-8" : ""} ${i > 0 ? "md:border-s md:border-white/12 md:ps-8" : ""} ${i < 2 ? "border-b border-white/12 md:border-b-0" : ""}`}
             >
-              <span className="absolute -start-[5px] top-1 size-[9px] rounded-full bg-forest md:start-0 md:-top-[5px]" />
-              <p className="num font-display text-[2.6rem] leading-none text-forest">{String(i + 1).padStart(2, "0")}</p>
-              <div>
-                <h3 className="font-display text-[1.75rem] leading-tight md:mt-6">{s.title}</h3>
-                <p className="mt-3 max-w-sm leading-relaxed text-ink-soft">{s.body}</p>
+              <dt className="sr-only">{f.label}</dt>
+              <dd>
+                <span className="num block font-display text-[3rem] leading-none md:text-[4.25rem]">{f.value}</span>
+                <span className="mt-4 block max-w-[16rem] text-sm leading-relaxed text-forest-300">{f.label}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* Route */}
+      <section className="wrap pt-24 md:pt-32">
+        <div className="section-rule reveal">
+          <p className="eyebrow">{e.routeTitle}</p>
+        </div>
+        <div className="reveal relative mt-14 md:mt-16">
+          <div className="absolute inset-x-[1.25rem] top-[0.6rem] h-px bg-line md:inset-x-[16%]">
+            <span aria-hidden className="route-runner absolute -top-[3px] size-[7px] rounded-full bg-sun" />
+          </div>
+          <ol className="relative grid grid-cols-3 text-center">
+            {[
+              [e.routeFrom, e.routeFromNote],
+              [e.routeVia, e.routeViaNote],
+              [e.routeTo, e.routeToNote],
+            ].map(([place, note], i) => (
+              <li key={place} className="flex flex-col items-center px-2">
+                <span className={`size-5 rounded-full border-2 ${i === 2 ? "border-sun bg-sun" : "border-forest bg-paper"}`} />
+                <p className="mt-5 font-display text-2xl md:text-4xl">{place}</p>
+                <p className="mt-2 max-w-[14rem] text-sm text-ink-mute">{note}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Steps, each with a photo */}
+      <section className="wrap py-24 md:py-32">
+        <SectionHead label={t.nav.export} title={e.stepsTitle} />
+        <ol className="snap-row -mx-[var(--gutter)] mt-14 flex gap-5 overflow-x-auto px-[var(--gutter)] pb-2 md:mx-0 md:mt-20 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-16 md:overflow-visible md:px-0">
+          {e.steps.map((st, i) => (
+            <li key={st.title} className="reveal w-[78vw] shrink-0 sm:w-[46vw] md:w-auto">
+              <div className="photo aspect-[4/3]">
+                <Image src={STEP_PHOTOS[i % STEP_PHOTOS.length]} alt="" fill sizes="(min-width: 768px) 30vw, 78vw" className="object-cover" />
               </div>
+              <div className="mt-6 flex items-baseline gap-4 border-t border-line pt-5">
+                <span className="num font-display text-2xl text-sun italic">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="font-display text-[1.6rem] leading-tight">{st.title}</h3>
+              </div>
+              <p className="mt-3 max-w-sm leading-relaxed text-ink-soft">{st.body}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      {/* Terms */}
+      {/* Terms as figures */}
       <section className="bg-mist py-24 md:py-32">
-        <div className="wrap grid gap-12 md:grid-cols-12 md:gap-8">
-          <div className="md:col-span-4">
-            <h2 className="reveal font-display text-display-md text-balance">{e.termsTitle}</h2>
-            <div className="reveal-img photo mt-10 hidden aspect-[4/5] md:block">
-              <Image src={PHOTOS.farmerBag} alt="" fill sizes="30vw" className="object-cover" />
-            </div>
-          </div>
-          <dl className="md:col-span-7 md:col-start-6">
-            {e.terms.map((term) => (
-              <div key={term.label} className="reveal grid gap-2 border-t border-line py-6 last:border-b sm:grid-cols-[12rem_1fr] sm:gap-8">
-                <dt className="eyebrow pt-1">{term.label}</dt>
-                <dd className="text-[1.1rem] leading-relaxed">{term.value}</dd>
+        <div className="wrap">
+          <SectionHead label={t.nav.export} title={e.termsTitle} />
+          <dl className="mt-14 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3 md:mt-20">
+            {e.terms.map((term, i) => (
+              <div key={term.label} className="reveal bg-mist p-6 md:p-8">
+                <dt className="eyebrow">{term.label}</dt>
+                <dd>
+                  <span className="num mt-5 block font-display text-[2.6rem] leading-none text-forest md:text-[3.2rem]">{e.termBig[i]}</span>
+                  <span className="mt-4 block leading-relaxed text-ink-soft">{term.value}</span>
+                </dd>
               </div>
             ))}
           </dl>
         </div>
       </section>
 
-      {/* Documents */}
+      {/* Documents as paper */}
       <section className="wrap py-24 md:py-32">
         <SectionHead label={t.common.lot} title={e.docsTitle} />
-        <ul className="mt-14 grid gap-x-8 sm:grid-cols-2 md:mt-20">
-          {e.docs.map((d) => (
-            <li key={d} className="reveal flex items-center gap-4 border-t border-line py-5 text-[1.05rem]">
-              <Check className="size-4 shrink-0 text-forest" />
-              {d}
+        <ul className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-3 md:mt-20 lg:grid-cols-4 lg:gap-6">
+          {e.docs.map((d, i) => (
+            <li key={d} className="reveal doc-card">
+              <span className="num font-display text-sm text-ink-mute italic">{String(i + 1).padStart(2, "0")}</span>
+              <span aria-hidden className="doc-lines" />
+              <span className="flex items-start gap-2 leading-snug font-medium">
+                <Check className="mt-0.5 size-4 shrink-0 text-forest" />
+                {d}
+              </span>
             </li>
           ))}
         </ul>
