@@ -175,6 +175,7 @@ const am: Dictionary = {
     region: "አካባቢ",
     atAGlance: "ኢትዮጵያ በጨረፍታ",
     otherRegions: "ሌሎች አካባቢዎች",
+    mapCaption: "ሰባቱ አካባቢዎቻችን በኢትዮጵያ ደቡብ፣ ምዕራብና ምሥራቅ ደጋማ ቦታዎች ከ{min}–{max} ሜ ከፍታ ላይ ይገኛሉ። ቁጥሮቹ ከሰንጠረዡ ጋር ይዛመዳሉ።",
   },
   quality: {
     title: "ጥራትና ተከታታይነት",
