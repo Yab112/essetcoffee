@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { LOCALE_META, LOCALES, type Locale } from "@/lib/i18n/config";
 
 // The only client code in the header: active-link state and the language
@@ -73,4 +74,27 @@ export function CloseOnNavigate({ children }: { children: React.ReactNode }) {
       {children}
     </div>
   );
+}
+
+/**
+ * Tells the header whether the current page opens with a photo hero.
+ * CSS alone (`body:has([data-hero])`) is fooled after client navigation:
+ * Next keeps visited pages in the DOM, hidden, so a previous page's hero still
+ * matches. This checks for a *visible* hero after every route change.
+ */
+export function HeroWatcher() {
+  const path = usePathname();
+  useEffect(() => {
+    const root = document.documentElement;
+    const check = () => {
+      const visible = [...document.querySelectorAll("[data-hero]")].some((el) => el.checkVisibility());
+      root.toggleAttribute("data-has-hero", visible);
+      root.setAttribute("data-hero-checked", "");
+    };
+    check();
+    // The new page may paint a frame later than this effect.
+    const id = requestAnimationFrame(check);
+    return () => cancelAnimationFrame(id);
+  }, [path]);
+  return null;
 }

@@ -28,7 +28,7 @@ export function SiteFooter({
 
   return (
     <footer className="overflow-hidden bg-forest-950 text-paper">
-      <div className="wrap pt-20 pb-10 md:pt-28">
+      <div className="wrap pt-20 pb-10 md:pt-20">
         <div className="grid gap-14 md:grid-cols-12">
           <div className="md:col-span-5">
             <Logo className="h-14 text-paper md:h-16" />

@@ -101,6 +101,7 @@ const zh: Dictionary = {
     calendarBody: "以下为典型年份。具体时间因海拔和降雨而异——欢迎咨询本季供应情况。",
     calendarRows: { harvest: "采收", drying: "处理与干燥", shipping: "出口装运" },
     mapOrigin: "埃塞俄比亚",
+    introPoints: [{"title": "家族企业", "body": "由 Esete Barega 创立并领导；自 2004 年起从埃塞俄比亚开展贸易。"}, {"title": "自有庄园", "body": "位于西达摩本萨的 150 公顷庄园，并与合作水洗站协作。"}, {"title": "各个等级", "body": "从精品微批次到商业等级，每种咖啡都有公平的市场。"}],
     introGloss: "阿姆哈拉语名词 · 价值",
     marketsLabel: "我们的咖啡销往何处",
     marketsTitle: "遍布四大洲的烘焙商与进口商。",

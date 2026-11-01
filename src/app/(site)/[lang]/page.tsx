@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Arrow, ArrowUpRight } from "@/components/site/icons";
-import { CoffeeBranch } from "@/components/site/coffee-branch";
 import { EthiopiaMap } from "@/components/site/ethiopia-map";
+import { LeafBackdrop } from "@/components/site/leaf-backdrop";
 import { Altitude, CoffeeRow, harvestWindow, Meter, Rich, SectionHead, TextLink } from "@/components/site/parts";
 import { TrayBar } from "@/components/site/sample-tray";
 import { WorldRoutes } from "@/components/site/world-routes";
@@ -78,7 +78,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       {/* ---------- Facts: dark, so the hero flows straight into it ---------- */}
       <section className="relative isolate overflow-hidden bg-forest-950 text-paper">
-        <CoffeeBranch className="pointer-events-none absolute -end-16 -top-24 -z-10 w-[26rem] text-forest-700 opacity-60 md:w-[34rem]" />
+        <LeafBackdrop />
         <div className="wrap">
         <dl className="grid grid-cols-2 md:grid-cols-4">
           {[
@@ -101,50 +101,56 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      {/* ---------- Intro: the name, the family, the farm ---------- */}
-      <section className="wrap relative isolate pt-20 pb-24 md:pt-28 md:pb-36">
-        <CoffeeBranch className="pointer-events-none absolute end-0 top-40 -z-10 hidden w-[30rem] -scale-x-100 text-forest/15 md:block lg:w-[38rem]" />
+      {/* ---------- Intro: photos beside the story, three facts, the name ---------- */}
+      <section className="wrap py-16 md:py-24">
         <div className="section-rule reveal">
           <p className="eyebrow">{h.introLabel}</p>
           <span className="num ms-auto font-display text-sm text-ink-mute italic">01</span>
         </div>
-        <div className="mt-10 grid gap-12 md:grid-cols-12 md:gap-8">
-          <div className="reveal md:col-span-8">
-            <h2 className="font-display text-display-lg text-balance">
+        <div className="mt-10 grid gap-14 md:mt-14 md:grid-cols-12 md:items-center md:gap-8">
+          <div className="relative md:col-span-5">
+            <div className="reveal-img photo aspect-[4/5]">
+              <Image src={PHOTOS.founderBeds} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
+            </div>
+            <div className="reveal-img photo absolute -end-6 -bottom-8 hidden aspect-square w-[46%] border-[6px] border-paper md:block">
+              <Image src={PHOTOS.handCherries} alt="" fill sizes="20vw" className="object-cover" />
+            </div>
+          </div>
+
+          <div className="md:col-span-6 md:col-start-7">
+            <h2 className="reveal font-display text-display-md text-balance">
               <Rich text={h.introTitle} />
             </h2>
-          </div>
-          <div className="reveal flex flex-col justify-end md:col-span-3 md:col-start-10" lang="am">
-            <p className="font-display text-[clamp(4.5rem,9vw,8rem)] leading-none text-forest" aria-hidden>
-              እሴት
-            </p>
-            <p className="mt-4 border-t border-line pt-4 text-sm text-ink-mute" lang={locale}>
-              <span className="font-display text-base text-ink italic">Eset</span> — {h.introGloss}
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-16 grid gap-12 md:mt-24 md:grid-cols-12 md:gap-8">
-          <div className="reveal-img photo aspect-[4/5] md:col-span-5">
-            <Image src={PHOTOS.founderBeds} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
-          </div>
-          <div className="md:col-span-6 md:col-start-7 md:pt-24">
-            <div className="reveal max-w-xl space-y-5 text-lead text-ink-soft">
-              <p className="text-ink">{h.introBody1}</p>
-              <p className="text-base leading-relaxed">{h.introBody2}</p>
+            <div className="reveal mt-6 max-w-xl space-y-4">
+              <p className="text-lead">{h.introBody1}</p>
+              <p className="leading-relaxed text-ink-soft">{h.introBody2}</p>
             </div>
-            <TextLink to={href(locale, "/about")} className="reveal mt-10">
-              {h.introLink}
-            </TextLink>
-            <div className="reveal-img photo mt-16 aspect-[16/10] md:w-4/5">
-              <Image src={PHOTOS.handCherries} alt="" fill sizes="(min-width: 768px) 35vw, 100vw" className="object-cover" />
+            <ul className="reveal mt-10 grid gap-6 border-t border-line pt-8 sm:grid-cols-3 sm:gap-6">
+              {h.introPoints.map((pt, i) => (
+                <li key={pt.title}>
+                  <span className="num font-display text-sm text-sun italic">{String(i + 1).padStart(2, "0")}</span>
+                  <p className="mt-2 font-display text-xl leading-tight">{pt.title}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-soft">{pt.body}</p>
+                </li>
+              ))}
+            </ul>
+            <div className="reveal mt-10 flex flex-wrap items-center justify-between gap-6 border-t border-line pt-6">
+              <TextLink to={href(locale, "/about")}>{h.introLink}</TextLink>
+              <p className="flex items-baseline gap-3">
+                <span lang="am" aria-hidden className="font-display text-3xl text-forest">
+                  እሴት
+                </span>
+                <span className="text-sm text-ink-mute">
+                  <span className="font-display text-base text-ink italic">Eset</span> — {h.introGloss}
+                </span>
+              </p>
             </div>
           </div>
         </div>
       </section>
 
       {/* ---------- Current offer ---------- */}
-      <section className="bg-mist py-24 md:py-32">
+      <section className="bg-mist py-16 md:py-24">
         <div className="wrap">
           <SectionHead
             label={h.offerLabel}
@@ -162,7 +168,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* ---------- Origins: region explorer ---------- */}
-      <section className="rx wrap py-24 md:py-36">
+      <section className="rx wrap py-16 md:py-24">
         <SectionHead label={h.originsLabel} index={3} title={h.originsTitle} body={h.originsBody} />
         {/* Which layer and map dot belong to which row: one rule per region. */}
         <style>
@@ -265,7 +271,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       {/* ---------- Journey: sticky heading, staggered steps ---------- */}
       <section className="bg-forest text-paper">
-        <div className="wrap grid gap-14 py-24 md:grid-cols-12 md:gap-8 md:py-36">
+        <div className="wrap grid gap-14 py-16 md:grid-cols-12 md:gap-8 md:py-24">
           <div className="md:col-span-4">
             <div className="reveal md:sticky md:top-[calc(var(--header-h)+3rem)]">
               <div className="section-rule" data-tone="dark">
@@ -298,7 +304,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* ---------- Calendar ---------- */}
-      <section className="wrap py-24 md:py-32">
+      <section className="wrap py-16 md:py-24">
         <SectionHead label={h.calendarLabel} index={5} title={h.calendarTitle} body={h.calendarBody} />
         <HarvestCalendar
           months={t.months}
@@ -312,9 +318,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       {/* ---------- Markets: routes out of Ethiopia ---------- */}
       <section className="overflow-hidden bg-forest-950 text-paper">
-        <div className="wrap py-24 md:py-32">
+        <div className="wrap py-16 md:py-24">
           <SectionHead label={h.marketsLabel} index={6} title={h.marketsTitle} tone="dark" />
-          <div className="reveal mt-12 md:mt-16">
+          <div className="reveal mt-10 md:mt-12">
             <WorldRoutes labels={h.markets.map((m) => m.name)} origin={h.mapOrigin} />
           </div>
           <ul className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 md:mt-16 lg:grid-cols-4">
@@ -331,7 +337,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       {/* ---------- Roasted ---------- */}
       <section className="bg-cream">
-        <div className="wrap grid items-center gap-12 py-24 md:grid-cols-12 md:gap-8 md:py-32">
+        <div className="wrap grid items-center gap-12 py-16 md:grid-cols-12 md:gap-8 md:py-24">
           <div className="reveal md:col-span-5">
             <div className="section-rule">
               <p className="eyebrow">{h.roastedLabel}</p>
@@ -355,7 +361,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       {/* ---------- Journal: latest story, then the timeline that led here ---------- */}
       {latest && (
-        <section className="wrap py-24 md:py-32">
+        <section className="wrap py-16 md:py-24">
           <SectionHead
             label={h.journalLabel}
             index={8}
@@ -389,7 +395,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </div>
           </article>
 
-          <div className="reveal mt-20 md:mt-28">
+          <div className="reveal mt-14 md:mt-20">
             <p className="eyebrow">{t.journal.timelineTitle}</p>
             <ol className="snap-row -mx-[var(--gutter)] mt-8 flex gap-6 overflow-x-auto px-[var(--gutter)] pb-2 md:mx-0 md:gap-8 md:overflow-visible md:px-0">
               {timeline.map((m) => (
@@ -423,7 +429,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       {/* ---------- CTA ---------- */}
       <section className="relative isolate overflow-hidden bg-forest-950 text-paper">
         <Image src={PHOTOS.dryingBedsAerial} alt="" fill sizes="100vw" className="-z-10 object-cover opacity-35" />
-        <div className="wrap py-28 md:py-40">
+        <div className="wrap py-20 md:py-28">
           <div className="reveal max-w-3xl">
             <h2 className="font-display text-display-lg text-balance">
               <Rich text={h.ctaTitle} />

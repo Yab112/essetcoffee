@@ -72,7 +72,7 @@ export default async function CoffeePage({ params }: PageProps<"/[lang]/coffees/
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <article className="wrap pt-[calc(var(--header-h)+2.5rem)] pb-24 md:pt-[calc(var(--header-h)+4rem)] md:pb-32">
+      <article className="wrap pt-[calc(var(--header-h)+2.5rem)] pb-16 md:pt-[calc(var(--header-h)+4rem)] md:pb-24">
         <nav className="text-sm text-ink-mute" aria-label="Breadcrumb">
           <Link href={href(locale, "/coffees")} className="link">
             {t.coffees.title}
@@ -145,7 +145,7 @@ export default async function CoffeePage({ params }: PageProps<"/[lang]/coffees/
 
       {origin && (
         <section className="bg-mist">
-          <div className="wrap grid gap-10 py-20 md:grid-cols-12 md:gap-8 md:py-28">
+          <div className="wrap grid gap-10 py-20 md:grid-cols-12 md:gap-8 md:py-20">
             <div className="md:col-span-5">
               <p className="eyebrow">{t.coffees.aboutOrigin}</p>
               <h2 className="mt-4 font-display text-display-md">{originName}</h2>

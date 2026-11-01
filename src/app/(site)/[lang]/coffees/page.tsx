@@ -45,7 +45,7 @@ export default async function CoffeesPage({ params }: PageProps<"/[lang]/coffees
   return (
     <>
       <PageIntro label={t.nav.coffees} title={t.coffees.title} body={t.coffees.intro} />
-      <section className="wrap pb-28 md:pb-40">
+      <section className="wrap pb-28 md:pb-28">
         <OfferList
           items={items}
           labels={{

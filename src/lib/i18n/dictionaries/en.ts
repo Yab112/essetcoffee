@@ -101,6 +101,7 @@ const en = {
     calendarBody: "A typical year. Exact timing shifts with altitude and rains — ask us for this season’s positions.",
     calendarRows: { harvest: "Harvest", drying: "Processing & drying", shipping: "Export shipments" },
     mapOrigin: "Ethiopia",
+    introPoints: [{"title": "Family owned", "body": "Founded and led by Esete Barega; trading from Ethiopia since 2004."}, {"title": "Our own farm", "body": "150 hectares in Bensa, Sidama, alongside partner washing stations."}, {"title": "Every grade", "body": "From specialty micro lots to commercial grades, each with a fair market."}],
     introGloss: "noun, Amharic · value, worth",
     marketsLabel: "Where our coffee goes",
     marketsTitle: "Roasters and importers on *four continents.*",

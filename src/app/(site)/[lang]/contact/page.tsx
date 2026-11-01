@@ -22,7 +22,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
   const wa = contact.whatsapp?.replace(/[^\d]/g, "");
 
   return (
-    <div className="wrap pt-[calc(var(--header-h)+4rem)] pb-28 md:pt-[calc(var(--header-h)+7rem)] md:pb-40">
+    <div className="wrap pt-[calc(var(--header-h)+4rem)] pb-28 md:pt-[calc(var(--header-h)+7rem)] md:pb-28">
       <div className="grid gap-16 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-7">
           <div className="hero-in">
@@ -30,7 +30,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
             <h1 className="mt-5 font-display text-display-lg text-balance">{c.title}</h1>
             <p className="mt-8 max-w-xl text-lead text-ink-soft">{c.intro}</p>
           </div>
-          <div className="mt-14 md:mt-20">
+          <div className="mt-10 md:mt-14">
             <InquiryForm
               locale={locale}
               offerHref={href(locale, "/coffees")}

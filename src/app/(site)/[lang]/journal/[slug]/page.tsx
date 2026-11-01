@@ -46,7 +46,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/journal/[s
     .filter(Boolean);
 
   return (
-    <article className="pt-[calc(var(--header-h)+4rem)] pb-24 md:pt-[calc(var(--header-h)+6rem)] md:pb-36">
+    <article className="pt-[calc(var(--header-h)+4rem)] pb-16 md:pt-[calc(var(--header-h)+6rem)] md:pb-24">
       <header className="wrap hero-in max-w-4xl text-center">
         <Link href={href(locale, "/journal")} className="eyebrow link">
           {t.journal.title}
@@ -59,7 +59,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/journal/[s
       </header>
 
       {post.cover && (
-        <div className="wrap mt-14 md:mt-20">
+        <div className="wrap mt-10 md:mt-14">
           <div className="reveal-img photo mx-auto aspect-[4/3] max-w-6xl md:aspect-[16/9]">
             <Image src={post.cover} alt="" fill priority sizes="(min-width: 1200px) 72rem, 100vw" className="object-cover object-[50%_30%]" />
           </div>
@@ -88,7 +88,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/journal/[s
         </div>
       )}
 
-      <div className="wrap mt-20 md:mt-28">
+      <div className="wrap mt-14 md:mt-20">
         <div className="mx-auto flex max-w-2xl justify-between gap-6 border-t border-line pt-8">
           <TextLink to={href(locale, "/journal")}>{t.common.viewAll}</TextLink>
           <TextLink to={href(locale, "/contact")}>{t.nav.contact}</TextLink>

@@ -33,7 +33,7 @@ export default async function JournalPage({ params }: PageProps<"/[lang]/journal
     <>
       <PageIntro label={t.nav.journal} title={t.journal.title} body={t.journal.intro} />
 
-      <section className="wrap pb-24 md:pb-36">
+      <section className="wrap pb-16 md:pb-24">
         {!first ? (
           <p className="border-t border-line pt-8 text-ink-soft">{t.journal.empty}</p>
         ) : (

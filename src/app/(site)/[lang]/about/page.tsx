@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { PageIntro, SectionHead } from "@/components/site/parts";
+import { LeafBackdrop } from "@/components/site/leaf-backdrop";
+import { PhotoHero, SectionHead } from "@/components/site/parts";
 import { getSettings, getTeam } from "@/lib/data/site";
 import { getDictionary, LOCALE_META, LOCALES, resolveLocale, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
@@ -33,36 +34,64 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
 
   return (
     <>
-      <PageIntro label={t.nav.about} title={a.title} body={a.intro} />
+      <PhotoHero label={t.nav.about} title={a.title} body={a.intro} image={PHOTOS.founderPicking} />
 
-      {/* Story */}
-      <section className="wrap pb-24 md:pb-36">
-        <div className="grid gap-4 md:grid-cols-12">
-          <div className="reveal-img photo aspect-[4/5] md:col-span-7 md:aspect-[7/6]">
-            <Image src={PHOTOS.founderPicking} alt="" fill priority sizes="(min-width: 768px) 58vw, 100vw" className="object-cover" />
-          </div>
-          <div className="reveal-img photo hidden aspect-[3/4] self-end md:col-span-4 md:col-start-9 md:block">
-            <Image src={PHOTOS.founderBaskets} alt="" fill sizes="33vw" className="object-cover" />
-          </div>
+      {/* Facts over a green leaf photograph, continuing the hero */}
+      <section className="relative isolate overflow-hidden text-paper">
+        <LeafBackdrop src={PHOTOS.cherriesSunlit} />
+        <dl className="wrap grid grid-cols-2 md:grid-cols-4">
+          {[
+            { v: String(settings.facts.tradingSince), l: `${t.common.since} · ${t.home.factsTrading}` },
+            { v: String(settings.facts.coffeeSince), l: `${t.common.since} · ${t.home.factsCoffee}` },
+            { v: String(settings.facts.farmHectares), l: t.home.factsFarm },
+            { v: t.home.factsOfficesValue, l: t.home.factsOffices, small: true },
+          ].map((f, i) => (
+            <div
+              key={f.l}
+              className={`reveal py-10 md:py-12 ${i % 2 ? "ps-6 md:ps-8" : ""} ${i > 0 ? "md:border-s md:border-white/12 md:ps-8" : ""} ${i < 2 ? "border-b border-white/12 md:border-b-0" : ""}`}
+            >
+              <dt className="eyebrow text-forest-300!">{f.l}</dt>
+              <dd className={`num mt-4 font-display ${f.small ? "text-[1.6rem] leading-tight italic md:text-[2rem]" : "text-[3rem] leading-none md:text-[4.25rem]"}`}>
+                {f.v}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* Story: the founder beside the words */}
+      <section className="wrap py-16 md:py-24">
+        <div className="section-rule reveal">
+          <p className="eyebrow">{a.storyLabel}</p>
         </div>
-
-        <div className="mt-20 grid gap-12 md:mt-28 md:grid-cols-12 md:gap-8">
+        <div className="mt-10 grid gap-12 md:mt-14 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-5">
-            <p className="reveal eyebrow">{a.storyLabel}</p>
-            <h2 className="reveal mt-5 font-display text-display-md text-balance">{a.storyTitle}</h2>
+            <div className="md:sticky md:top-[calc(var(--header-h)+2rem)]">
+              <h2 className="reveal font-display text-display-md text-balance">{a.storyTitle}</h2>
+              <figure className="reveal-img mt-10">
+                <div className="photo aspect-[4/5]">
+                  <Image src={PHOTOS.founderBaskets} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
+                </div>
+              </figure>
+            </div>
           </div>
-          <div className="reveal space-y-6 md:col-span-6 md:col-start-7">
-            {a.story.map((p, i) => (
-              <p key={i} className={i === 0 ? "text-lead" : "leading-relaxed text-ink-soft"}>
-                {p}
-              </p>
-            ))}
+          <div className="md:col-span-6 md:col-start-7">
+            <div className="reveal space-y-6">
+              {a.story.map((p, i) => (
+                <p key={i} className={i === 0 ? "text-lead" : "leading-relaxed text-ink-soft"}>
+                  {p}
+                </p>
+              ))}
+            </div>
+            <div className="reveal-img photo mt-12 aspect-[16/10]">
+              <Image src={PHOTOS.founderBeds} alt="" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Values */}
-      <section className="bg-mist py-24 md:py-32">
+      <section className="bg-mist py-16 md:py-24">
         <div className="wrap grid gap-12 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-4">
             <h2 className="reveal font-display text-display-md text-balance">{a.valuesTitle}</h2>
@@ -86,7 +115,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
 
       {/* Impact */}
       <section className="bg-cream">
-        <div className="wrap grid items-center gap-12 py-24 md:grid-cols-12 md:gap-8 md:py-32">
+        <div className="wrap grid items-center gap-12 py-16 md:grid-cols-12 md:gap-8 md:py-24">
           <div className="grid grid-cols-2 gap-4 md:col-span-6">
             <div className="reveal-img photo aspect-[3/4]">
               <Image src={PHOTOS.sorting} alt="" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
@@ -105,7 +134,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
 
       {/* Team */}
       {team.length > 0 && (
-        <section className="wrap py-24 md:py-32">
+        <section className="wrap py-16 md:py-24">
           <SectionHead label={t.nav.about} title={a.teamTitle} />
           <ul className="mt-14 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3 md:mt-20">
             {team.map((m) => (
@@ -139,7 +168,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       {/* Offices */}
       {settings.contact.offices.length > 0 && (
         <section className="border-t border-line">
-          <div className="wrap grid gap-12 py-24 md:grid-cols-12 md:gap-8 md:py-32">
+          <div className="wrap grid gap-12 py-16 md:grid-cols-12 md:gap-8 md:py-24">
             <h2 className="reveal font-display text-display-md md:col-span-4">{a.officesTitle}</h2>
             <ul className="grid gap-px bg-line sm:grid-cols-2 md:col-span-7 md:col-start-6">
               {settings.contact.offices.map((o) => (
