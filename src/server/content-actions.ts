@@ -159,7 +159,20 @@ const originSchema = z.object({
   name: z.object({ en: z.string().min(2, "English name is required") }).passthrough(),
   harvestMonths: z.array(z.number().int().min(1).max(12)),
   image: z.string().url().max(600).nullable(),
+  keyAreas: z.string().max(240).nullable(),
+  varieties: z.string().max(240).nullable(),
+  grades: z.string().max(40).nullable(),
+  rainfall: z.string().max(40).nullable(),
+  // Ethiopia's bounding box, so a typo cannot put a region in the sea.
+  lat: z.number().min(3).max(15).nullable(),
+  lng: z.number().min(33).max(48).nullable(),
 });
+
+/** A 1–5 rating, or null when left empty. */
+const scale = (f: FormData, k: string) => {
+  const n = int(f, k);
+  return n == null ? null : Math.min(5, Math.max(1, n));
+};
 
 export async function saveOrigin(_: SaveState, f: FormData): Promise<SaveState> {
   await requireAdmin();
@@ -177,6 +190,20 @@ export async function saveOrigin(_: SaveState, f: FormData): Promise<SaveState> 
       .getAll("harvestMonths")
       .map((m) => Number(m))
       .filter((m) => m >= 1 && m <= 12),
+    zone: localized(f, "zone"),
+    keyAreas: opt(f, "keyAreas"),
+    varieties: opt(f, "varieties"),
+    processes: f.getAll("processes").map(String).filter((p) => (COFFEE_PROCESSES as readonly string[]).includes(p)),
+    grades: opt(f, "grades"),
+    soil: localized(f, "soil"),
+    rainfall: opt(f, "rainfall"),
+    acidity: scale(f, "acidity"),
+    body: scale(f, "body"),
+    sweetness: scale(f, "sweetness"),
+    bestFor: localized(f, "bestFor"),
+    ourWork: localized(f, "ourWork"),
+    lat: num(f, "lat"),
+    lng: num(f, "lng"),
     image: json<string[]>(f, "image", [])[0] ?? null,
     published: bool(f, "published"),
     sortOrder: int(f, "sortOrder") ?? 0,

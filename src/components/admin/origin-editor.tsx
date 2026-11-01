@@ -1,11 +1,16 @@
-import { ContentForm, DeleteButton, ImagesField, LocalizedField, Section, SwitchField, TextField } from "@/components/admin/form-kit";
-import type { Origin } from "@/lib/db/content-entities";
+import { ContentForm, DeleteButton, ImagesField, LocalizedField, Section, SelectField, SwitchField, TextField } from "@/components/admin/form-kit";
+import { COFFEE_PROCESSES, type Origin } from "@/lib/db/content-entities";
 import en from "@/lib/i18n/dictionaries/en";
 import { deleteOrigin, saveOrigin } from "@/server/content-actions";
 
 export function OriginEditor({ origin, uploads }: { origin?: Origin | null; uploads: boolean }) {
   const o = origin;
   const months = new Set(o?.harvestMonths ?? [10, 11, 12, 1]);
+  const processes = new Set(o?.processes ?? []);
+  const scaleOptions = [
+    { value: "", label: "Not set" },
+    ...["1", "2", "3", "4", "5"].map((v) => ({ value: v, label: `${v} / 5` })),
+  ];
   return (
     <ContentForm
       action={saveOrigin}
@@ -45,6 +50,44 @@ export function OriginEditor({ origin, uploads }: { origin?: Origin | null; uplo
             ))}
           </div>
         </fieldset>
+      </Section>
+
+      <Section title="For buyers" description="Shown on the region page and in the comparison table. Use typical values for the region; lots vary.">
+        <LocalizedField name="zone" label="Zone / regional state" value={o?.zone} placeholder="Gedeo Zone, South Ethiopia" />
+        <TextField name="keyAreas" label="Main growing districts" defaultValue={o?.keyAreas ?? ""} placeholder="Yirgacheffe, Kochere, Gedeb" hint="Comma separated" />
+        <TextField name="varieties" label="Varieties" defaultValue={o?.varieties ?? ""} placeholder="Ethiopian landraces, JARC 74110" />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField name="grades" label="Typical grades" defaultValue={o?.grades ?? ""} placeholder="G1–G2" />
+          <TextField name="rainfall" label="Annual rainfall" defaultValue={o?.rainfall ?? ""} placeholder="1,200–1,800 mm" />
+        </div>
+        <fieldset className="space-y-2">
+          <legend className="text-[13px] font-medium">Processes the region is known for</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {COFFEE_PROCESSES.map((p) => (
+              <label key={p} className="cursor-pointer">
+                <input type="checkbox" name="processes" value={p} defaultChecked={processes.has(p)} className="peer sr-only" />
+                <span className="inline-flex h-8 items-center justify-center rounded-full border px-3 text-xs font-medium text-muted-foreground transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
+                  {en.process[p]}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <LocalizedField name="soil" label="Soil" value={o?.soil} placeholder="Deep, fertile red-brown soils" />
+        <div className="grid gap-5 sm:grid-cols-3">
+          <SelectField name="acidity" label="Acidity" options={scaleOptions} defaultValue={o?.acidity?.toString() ?? ""} />
+          <SelectField name="body" label="Body" options={scaleOptions} defaultValue={o?.body?.toString() ?? ""} />
+          <SelectField name="sweetness" label="Sweetness" options={scaleOptions} defaultValue={o?.sweetness?.toString() ?? ""} />
+        </div>
+        <LocalizedField name="bestFor" label="Best for" value={o?.bestFor} multiline rows={2} hint="How roasters use it: roast style, menus, blends" />
+        <LocalizedField name="ourWork" label="What we do here" value={o?.ourWork} multiline rows={2} hint="Your farm, partner stations, what you can offer from this region" />
+      </Section>
+
+      <Section title="Map" description="Centre of the growing area. Find it on Google Maps: right-click a spot and copy the numbers.">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField name="lat" label="Latitude" defaultValue={o?.lat ?? ""} placeholder="6.16" inputMode="decimal" hint="Between 3 and 15" />
+          <TextField name="lng" label="Longitude" defaultValue={o?.lng ?? ""} placeholder="38.20" inputMode="decimal" hint="Between 33 and 48" />
+        </div>
       </Section>
 
       <Section title="Photo" description="Used on the Origins page and as the hero of the region page.">

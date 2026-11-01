@@ -438,39 +438,93 @@ details > summary::-webkit-details-marker {
   }
 }
 
-/* ---------- Origins list: hovering a name swaps the photo (CSS :has) ---------- */
-.origin-stage img {
+/* ---------- Region explorer (home): hovering a region swaps photo, facts and map dot ----------
+   Pure CSS. The per-index rules (which layer belongs to which row) are written
+   inline by the page, because the number of regions comes from the database. */
+.rx-layer {
+  grid-area: 1 / 1;
   opacity: 0;
+  visibility: hidden;
   transition:
-    opacity 0.6s var(--ease-out-soft),
-    scale 1.2s var(--ease-out-soft);
-  scale: 1.04;
+    opacity 0.45s var(--ease-out-soft),
+    visibility 0s linear 0.45s;
 }
-.origin-stage img[data-default] {
+.rx-layer[data-layer="0"] {
   opacity: 1;
-  scale: 1;
+  visibility: visible;
+  transition-delay: 0s;
 }
-.origin-list:has(li:hover) ~ .origin-stage img[data-default],
-.origin-list:has(li:focus-within) ~ .origin-stage img[data-default] {
-  opacity: 0;
+/* The default photo never fades: a region photo that is still loading
+   reveals it instead of a blank frame. */
+.rx-photos .rx-layer[data-layer="0"] {
+  opacity: 1 !important;
+  visibility: visible !important;
 }
-.origin-list li a {
+.rx-photos .rx-layer img {
+  scale: 1.04;
+  transition: scale 1.2s var(--ease-out-soft);
+}
+.rx-list li a {
   transition:
     color 0.3s,
     padding 0.4s var(--ease-out-soft);
 }
-.origin-list:has(li:hover) li a {
+.rx-list:has(li:hover) li a {
   color: var(--color-ink-mute);
 }
-.origin-list li:hover a,
-.origin-list li:focus-within a {
+.rx-list li:hover a,
+.rx-list li:focus-within a {
   color: var(--color-ink);
   padding-inline-start: 0.75rem;
+}
+
+/* Map dots */
+.map-dot-core {
+  fill: var(--color-forest);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill 0.3s,
+    scale 0.4s var(--ease-out-soft);
+}
+.map-dot[data-on] .map-dot-core {
+  fill: var(--color-sun);
+}
+.map-dot-label {
+  fill: var(--color-ink);
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+.map-dot a:hover .map-dot-core {
+  fill: var(--color-sun);
+}
+
+/* Cup character meter: five short bars */
+.meter {
+  display: inline-grid;
+  grid-template-columns: repeat(5, 1.5rem);
+  gap: 3px;
+}
+.meter > span {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-line);
+}
+.meter > span[data-on] {
+  background: var(--color-forest);
+}
+[data-tone="dark"] .meter > span {
+  background: rgb(255 255 255 / 0.15);
+}
+[data-tone="dark"] .meter > span[data-on] {
+  background: var(--color-sun);
 }
 
 /* Horizontal scroller with snap, for the journey steps on small screens. */
 .snap-row {
   scroll-snap-type: x mandatory;
+  /* Snap to the page margin, not the screen edge. */
+  scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
 }
 .snap-row::-webkit-scrollbar {

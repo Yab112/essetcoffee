@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Arrow, ArrowUpRight } from "@/components/site/icons";
-import { CoffeeRow, Rich, SectionHead, TextLink } from "@/components/site/parts";
+import { EthiopiaMap } from "@/components/site/ethiopia-map";
+import { Altitude, CoffeeRow, harvestWindow, Meter, Rich, SectionHead, TextLink } from "@/components/site/parts";
 import { TrayBar } from "@/components/site/sample-tray";
 import { WorldRoutes } from "@/components/site/world-routes";
 import { getCoffees, getOrigins, getPosts, getSettings } from "@/lib/data/site";
-import { getDictionary, resolveLocale, tr } from "@/lib/i18n";
+import { fmt, getDictionary, resolveLocale, splitNotes, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
 import { PHOTOS } from "@/lib/photos";
 
@@ -30,6 +31,18 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const h = t.home;
   const featured = (coffees.filter((c) => c.featured).length ? coffees.filter((c) => c.featured) : coffees).slice(0, 5);
   const facts = settings.facts;
+  const latest = posts[0];
+  // Company milestones from Settings, then every dated post, oldest first.
+  const timeline: { year: string; text: string; place?: string | null; href?: string }[] = [
+    { year: String(facts.tradingSince), text: t.journal.mTrading },
+    { year: String(facts.coffeeSince), text: t.journal.mCoffee },
+    ...posts
+      .filter((p) => p.eventDate)
+      .sort((x, y) => x.eventDate!.localeCompare(y.eventDate!))
+      .map((p) => ({ year: p.eventDate!.slice(0, 4), text: tr(p.title, locale), place: p.location, href: href(locale, `/journal/${p.slug}`) })),
+  ];
+  const lotsByOrigin = new Map<string, number>();
+  for (const c of coffees) if (c.originId && c.status !== "sold_out") lotsByOrigin.set(c.originId, (lotsByOrigin.get(c.originId) ?? 0) + 1);
 
   return (
     <>
@@ -85,11 +98,14 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* ---------- Intro: the name, the family, the farm ---------- */}
-      <section className="wrap py-24 md:py-36">
-        <div className="grid gap-12 md:grid-cols-12 md:gap-8">
+      <section className="wrap pt-20 pb-24 md:pt-28 md:pb-36">
+        <div className="section-rule reveal">
+          <p className="eyebrow">{h.introLabel}</p>
+          <span className="num ms-auto font-display text-sm text-ink-mute italic">01</span>
+        </div>
+        <div className="mt-10 grid gap-12 md:grid-cols-12 md:gap-8">
           <div className="reveal md:col-span-8">
-            <p className="eyebrow">{h.introLabel}</p>
-            <h2 className="mt-6 font-display text-display-lg text-balance">
+            <h2 className="font-display text-display-lg text-balance">
               <Rich text={h.introTitle} />
             </h2>
           </div>
@@ -127,7 +143,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <div className="wrap">
           <SectionHead
             label={h.offerLabel}
-            index={1}
+            index={2}
             title={h.offerTitle}
             body={h.offerBody}
             action={<TextLink to={href(locale, "/coffees")}>{h.offerAll}</TextLink>}
@@ -140,31 +156,92 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      {/* ---------- Origins ---------- */}
-      <section className="wrap py-24 md:py-36">
-        <SectionHead label={h.originsLabel} index={2} title={h.originsTitle} body={h.originsBody} />
+      {/* ---------- Origins: region explorer ---------- */}
+      <section className="rx wrap py-24 md:py-36">
+        <SectionHead label={h.originsLabel} index={3} title={h.originsTitle} body={h.originsBody} />
+        {/* Which layer and map dot belong to which row: one rule per region. */}
+        <style>
+          {origins
+            .map(
+              (_, i) =>
+                `.rx:has(.rx-list li:nth-child(${i + 1}):is(:hover,:focus-within)) [data-layer="${i + 1}"]{opacity:1;visibility:visible;transition-delay:0s}` +
+                `.rx:has(.rx-list li:nth-child(${i + 1}):is(:hover,:focus-within)) [data-dot="${i + 1}"] .map-dot-core{fill:var(--color-sun);scale:1.6}`,
+            )
+            .join("") + `.rx:has(.rx-list li:is(:hover,:focus-within)) .rx-facts [data-layer="0"]{opacity:0;visibility:hidden}`}
+        </style>
         <div className="mt-14 grid gap-10 md:mt-20 md:grid-cols-12 md:gap-8">
-          <ol className="origin-list md:col-span-6">
-            {origins.map((o, i) => (
-              <li key={o.id} className="border-t border-line last:border-b">
-                <Link href={href(locale, `/origins/${o.slug}`)} className="flex items-baseline gap-5 py-5 md:py-6">
-                  <span className="num w-6 text-xs text-ink-mute">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="font-display text-[2rem] leading-none md:text-[2.6rem]">{tr(o.name, locale)}</span>
-                  <span className="num ms-auto hidden text-sm text-ink-mute sm:block" dir="ltr">
-                    {o.altitudeMin?.toLocaleString("en-US")}–{o.altitudeMax?.toLocaleString("en-US")} m
-                  </span>
-                </Link>
-              </li>
-            ))}
+          <ol className="rx-list md:col-span-6">
+            {origins.map((o, i) => {
+              const n = lotsByOrigin.get(o.id) ?? 0;
+              return (
+                <li key={o.id} className="border-t border-line last:border-b">
+                  <Link href={href(locale, `/origins/${o.slug}`)} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-x-4 py-5 md:py-6">
+                    <span className="num text-xs text-ink-mute">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="font-display text-[2rem] leading-none md:text-[2.6rem]">{tr(o.name, locale)}</span>
+                    <span className="text-end text-sm text-ink-mute">
+                      <Altitude min={o.altitudeMin} max={o.altitudeMax} unit="m" />
+                    </span>
+                    <span className="col-start-2 col-end-4 mt-2 text-sm text-ink-soft md:hidden">
+                      {splitNotes(o.profile, locale).slice(0, 3).join(" · ")}
+                      {n > 0 && <span className="text-forest"> · {fmt(t.origins.lotsOnOffer, { n })}</span>}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ol>
-          <div className="origin-stage photo relative hidden aspect-[4/5] md:col-span-5 md:col-start-8 md:block">
-            <Image src={PHOTOS.aerialValley} alt="" fill sizes="40vw" className="object-cover" data-default />
-            {origins.map(
-              (o) =>
-                o.image && (
-                  <Image key={o.id} src={o.image} alt="" fill sizes="40vw" className="object-cover" loading="lazy" />
-                ),
-            )}
+
+          <div className="hidden md:col-span-6 md:col-start-7 md:block lg:col-span-5 lg:col-start-8">
+            <div className="sticky top-[calc(var(--header-h)+2rem)]">
+              <div className="rx-photos photo grid aspect-[4/3]">
+                <div className="rx-layer relative" data-layer="0">
+                  <Image src={PHOTOS.aerialValley} alt="" fill sizes="40vw" className="object-cover" />
+                </div>
+                {origins.map((o, i) => (
+                  <div key={o.id} className="rx-layer relative" data-layer={i + 1}>
+                    {o.image && <Image src={o.image} alt="" fill sizes="40vw" className="object-cover" />}
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6 grid grid-cols-[10rem_1fr] gap-6 lg:grid-cols-[13rem_1fr]">
+                <EthiopiaMap regions={origins.map((o) => ({ name: tr(o.name, locale), lat: o.lat, lng: o.lng }))} labels="none" dot={9} className="w-full" />
+                <div className="rx-facts grid">
+                  <div className="rx-layer" data-layer="0">
+                    <p className="eyebrow">{t.origins.atAGlance}</p>
+                    <p className="mt-3 font-display text-2xl leading-snug">{t.origins.intro.split(". ")[0]}.</p>
+                  </div>
+                  {origins.map((o, i) => {
+                    const n = lotsByOrigin.get(o.id) ?? 0;
+                    return (
+                      <div key={o.id} className="rx-layer" data-layer={i + 1}>
+                        <p className="eyebrow">{tr(o.zone, locale) || tr(o.name, locale)}</p>
+                        <p className="mt-2 font-display text-2xl leading-snug">{splitNotes(o.profile, locale).join(" · ")}</p>
+                        <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                          <dt className="text-ink-mute">{t.origins.harvestWindow}</dt>
+                          <dd>{harvestWindow(o.harvestMonths, t.months)}</dd>
+                          <dt className="text-ink-mute">{t.origins.processes}</dt>
+                          <dd>{o.processes.map((p) => t.process[p as keyof typeof t.process] ?? p).join(", ") || "—"}</dd>
+                          <dt className="text-ink-mute">{t.origins.grades}</dt>
+                          <dd className="num">{o.grades ?? "—"}</dd>
+                          <dt className="text-ink-mute">{t.origins.acidity}</dt>
+                          <dd className="self-center">
+                            <Meter value={o.acidity} label={t.origins.acidity} />
+                          </dd>
+                          <dt className="text-ink-mute">{t.origins.body}</dt>
+                          <dd className="self-center">
+                            <Meter value={o.body} label={t.origins.body} />
+                          </dd>
+                        </dl>
+                        <p className={`mt-4 text-sm font-semibold ${n ? "text-forest" : "text-ink-mute"}`}>
+                          {n ? fmt(t.origins.lotsOnOffer, { n }) : t.origins.noneOnOffer}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -176,7 +253,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             <div className="reveal md:sticky md:top-[calc(var(--header-h)+3rem)]">
               <div className="section-rule" data-tone="dark">
                 <p className="eyebrow text-forest-300!">{h.journeyLabel}</p>
-                <span className="num ms-auto font-display text-sm text-forest-300 italic">03</span>
+                <span className="num ms-auto font-display text-sm text-forest-300 italic">04</span>
               </div>
               <h2 className="mt-10 font-display text-display-md text-balance">
                 <Rich text={h.journeyTitle} />
@@ -205,7 +282,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       {/* ---------- Calendar ---------- */}
       <section className="wrap py-24 md:py-32">
-        <SectionHead label={h.calendarLabel} index={4} title={h.calendarTitle} body={h.calendarBody} />
+        <SectionHead label={h.calendarLabel} index={5} title={h.calendarTitle} body={h.calendarBody} />
         <HarvestCalendar
           months={t.months}
           rows={[
@@ -219,7 +296,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       {/* ---------- Markets: routes out of Ethiopia ---------- */}
       <section className="overflow-hidden bg-forest-950 text-paper">
         <div className="wrap py-24 md:py-32">
-          <SectionHead label={h.marketsLabel} index={5} title={h.marketsTitle} tone="dark" />
+          <SectionHead label={h.marketsLabel} index={6} title={h.marketsTitle} tone="dark" />
           <div className="reveal mt-12 md:mt-16">
             <WorldRoutes labels={h.markets.map((m) => m.name)} origin={h.mapOrigin} />
           </div>
@@ -241,7 +318,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           <div className="reveal md:col-span-5">
             <div className="section-rule">
               <p className="eyebrow">{h.roastedLabel}</p>
-              <span className="num ms-auto font-display text-sm text-ink-mute italic">06</span>
+              <span className="num ms-auto font-display text-sm text-ink-mute italic">07</span>
             </div>
             <h2 className="mt-10 font-display text-display-md text-balance">
               <Rich text={h.roastedTitle} />
@@ -259,35 +336,70 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      {/* ---------- Journal ---------- */}
-      {posts.length > 0 && (
+      {/* ---------- Journal: latest story, then the timeline that led here ---------- */}
+      {latest && (
         <section className="wrap py-24 md:py-32">
           <SectionHead
             label={h.journalLabel}
-            index={7}
+            index={8}
             title={h.journalTitle}
             action={<TextLink to={href(locale, "/journal")}>{t.common.viewAll}</TextLink>}
           />
-          <ul className="mt-14 grid gap-12 md:mt-20 md:grid-cols-2 md:gap-8">
-            {posts.slice(0, 2).map((p) => (
-              <li key={p.id} className="reveal group relative">
-                <div className="photo photo-zoom aspect-[4/3]">
-                  {p.cover && <Image src={p.cover} alt="" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />}
-                </div>
-                <p className="eyebrow mt-6">
-                  {t.journal.kinds[p.kind]}
-                  {p.location ? ` · ${p.location}` : ""}
-                  {p.eventDate ? ` · ${p.eventDate.slice(0, 4)}` : ""}
+
+          <article className="reveal group relative mt-14 grid gap-8 md:mt-20 md:grid-cols-12 md:items-end md:gap-8">
+            <div className="photo photo-zoom aspect-[16/10] md:col-span-7">
+              {latest.cover && <Image src={latest.cover} alt="" fill sizes="(min-width: 768px) 58vw, 100vw" className="object-cover" />}
+            </div>
+            <div className="md:col-span-5 md:col-start-8">
+              <p className="eyebrow">
+                {t.journal.latest} · {t.journal.kinds[latest.kind]}
+                {latest.location ? ` · ${latest.location}` : ""}
+              </p>
+              {latest.eventDate && (
+                <p className="num mt-4 font-display text-[clamp(4.5rem,9vw,8.5rem)] leading-none text-forest italic">
+                  {latest.eventDate.slice(0, 4)}
                 </p>
-                <h3 className="mt-3 font-display text-[2rem] leading-tight">
-                  <Link href={href(locale, `/journal/${p.slug}`)} className="after:absolute after:inset-0">
-                    {tr(p.title, locale)}
-                  </Link>
-                </h3>
-                <p className="mt-3 max-w-lg leading-relaxed text-ink-soft">{tr(p.excerpt, locale)}</p>
+              )}
+              <h3 className="mt-6 font-display text-display-sm text-balance">
+                <Link href={href(locale, `/journal/${latest.slug}`)} className="after:absolute after:inset-0">
+                  {tr(latest.title, locale)}
+                </Link>
+              </h3>
+              <p className="mt-4 max-w-md leading-relaxed text-ink-soft">{tr(latest.excerpt, locale)}</p>
+              <span className="mt-8 inline-flex items-center gap-2 text-[0.95rem] font-semibold">
+                <span className="link-static">{t.journal.read}</span> <Arrow />
+              </span>
+            </div>
+          </article>
+
+          <div className="reveal mt-20 md:mt-28">
+            <p className="eyebrow">{t.journal.timelineTitle}</p>
+            <ol className="snap-row -mx-[var(--gutter)] mt-8 flex gap-6 overflow-x-auto px-[var(--gutter)] pb-2 md:mx-0 md:gap-8 md:overflow-visible md:px-0">
+              {timeline.map((m) => (
+                <li key={`${m.year}-${m.text}`} className="group relative w-[62vw] shrink-0 border-t border-line pt-6 sm:w-[38vw] md:w-auto md:flex-1">
+                  <span aria-hidden className="absolute -top-[5px] start-0 size-[9px] rounded-full bg-forest" />
+                  <p className="num font-display text-4xl text-forest">{m.year}</p>
+                  {m.href ? (
+                    <Link href={m.href} className="mt-3 block leading-snug font-medium after:absolute after:inset-0 group-hover:underline">
+                      {m.text}
+                    </Link>
+                  ) : (
+                    <p className="mt-3 leading-snug font-medium">{m.text}</p>
+                  )}
+                  {m.place && <p className="mt-1 text-sm text-ink-mute">{m.place}</p>}
+                </li>
+              ))}
+              <li className="relative w-[70vw] shrink-0 bg-forest p-6 text-paper sm:w-[44vw] md:w-auto md:flex-[1.4]">
+                <p className="font-display text-2xl leading-snug">
+                  <Rich text={t.journal.meetTitle} />
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-forest-100/80">{t.journal.meetBody}</p>
+                <Link href={href(locale, "/contact?type=meeting")} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold after:absolute after:inset-0">
+                  <span className="link-static">{t.journal.meetCta}</span> <Arrow />
+                </Link>
               </li>
-            ))}
-          </ul>
+            </ol>
+          </div>
         </section>
       )}
 
