@@ -165,8 +165,8 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
               </div>
             )}
             {ourWork && (
-              <div className="reveal mt-10 border-s-2 border-sun ps-6">
-                <p className="eyebrow">{o.ourWork}</p>
+              <div className="reveal mt-10 border-t border-line pt-6">
+                <p className="eyebrow text-forest!">{o.ourWork}</p>
                 <p className="mt-3 font-display text-2xl leading-snug text-balance">{ourWork}</p>
               </div>
             )}
@@ -252,8 +252,8 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
           </div>
           {lots.length > 0 ? (
             <ul className="mt-14 border-b border-line md:mt-20">
-              {lots.map((c, i) => (
-                <CoffeeRow key={c.id} coffee={c} locale={locale} t={t} index={i} />
+              {lots.map((c) => (
+                <CoffeeRow key={c.id} coffee={c} locale={locale} t={t} />
               ))}
             </ul>
           ) : (

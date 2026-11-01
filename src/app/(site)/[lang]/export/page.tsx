@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Arrow, Check } from "@/components/site/icons";
+import { Arrow } from "@/components/site/icons";
 import { PhotoHero, SectionHead } from "@/components/site/parts";
 import { getDictionary, LOCALE_META, LOCALES, resolveLocale } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
@@ -56,7 +56,6 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
         </div>
         <div className="reveal relative mt-14 md:mt-16">
           <div className="absolute inset-x-[1.25rem] top-[0.6rem] h-px bg-line md:inset-x-[16%]">
-            <span aria-hidden className="route-runner absolute -top-[3px] size-[7px] rounded-full bg-sun" />
           </div>
           <ol className="relative grid grid-cols-3 text-center">
             {[
@@ -115,14 +114,10 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
       <section className="wrap py-16 md:py-24">
         <SectionHead label={t.common.lot} title={e.docsTitle} />
         <ul className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-3 md:mt-20 lg:grid-cols-4 lg:gap-6">
-          {e.docs.map((d, i) => (
+          {e.docs.map((d) => (
             <li key={d} className="reveal doc-card">
-              <span className="num font-display text-sm text-ink-mute italic">{String(i + 1).padStart(2, "0")}</span>
               <span aria-hidden className="doc-lines" />
-              <span className="flex items-start gap-2 leading-snug font-medium">
-                <Check className="mt-0.5 size-4 shrink-0 text-forest" />
-                {d}
-              </span>
+              <span className="leading-snug font-medium">{d}</span>
             </li>
           ))}
         </ul>

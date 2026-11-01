@@ -100,9 +100,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             </div>
           </div>
           <ol className="md:col-span-7 md:col-start-6">
-            {a.values.map((v, i) => (
-              <li key={v.title} className="reveal grid grid-cols-[3rem_1fr] gap-x-4 border-t border-line py-8 last:border-b md:grid-cols-[4rem_1fr]">
-                <span className="num pt-2 text-xs text-ink-mute">{String(i + 1).padStart(2, "0")}</span>
+            {a.values.map((v) => (
+              <li key={v.title} className="reveal border-t border-line py-8 last:border-b">
                 <div>
                   <h3 className="font-display text-[1.9rem] leading-tight">{v.title}</h3>
                   <p className="mt-3 max-w-lg leading-relaxed text-ink-soft">{v.body}</p>

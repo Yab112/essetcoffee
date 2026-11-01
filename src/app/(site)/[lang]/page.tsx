@@ -73,7 +73,6 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             <p>{h.heroCaption}</p>
           </div>
         </div>
-        <Seal className="absolute end-[var(--gutter)] bottom-28 hidden size-36 text-paper/80 lg:block xl:size-40" />
       </section>
 
       {/* ---------- Facts: dark, so the hero flows straight into it ---------- */}
@@ -126,10 +125,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               <p className="leading-relaxed text-ink-soft">{h.introBody2}</p>
             </div>
             <ul className="reveal mt-10 grid gap-6 border-t border-line pt-8 sm:grid-cols-3 sm:gap-6">
-              {h.introPoints.map((pt, i) => (
+              {h.introPoints.map((pt) => (
                 <li key={pt.title}>
-                  <span className="num font-display text-sm text-sun italic">{String(i + 1).padStart(2, "0")}</span>
-                  <p className="mt-2 font-display text-xl leading-tight">{pt.title}</p>
+                  <p className="font-display text-xl leading-tight">{pt.title}</p>
                   <p className="mt-2 text-sm leading-relaxed text-ink-soft">{pt.body}</p>
                 </li>
               ))}
@@ -160,8 +158,8 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             action={<TextLink to={href(locale, "/coffees")}>{h.offerAll}</TextLink>}
           />
           <ul className="mt-14 border-b border-line md:mt-20">
-            {featured.map((c, i) => (
-              <CoffeeRow key={c.id} coffee={c} locale={locale} t={t} index={i} />
+            {featured.map((c) => (
+              <CoffeeRow key={c.id} coffee={c} locale={locale} t={t} />
             ))}
           </ul>
         </div>
@@ -324,10 +322,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             <WorldRoutes labels={h.markets.map((m) => m.name)} origin={h.mapOrigin} />
           </div>
           <ul className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 md:mt-16 lg:grid-cols-4">
-            {h.markets.map((m, i) => (
+            {h.markets.map((m) => (
               <li key={m.name} className="reveal border-t border-white/15 pt-6">
-                <p className="num font-display text-sm text-sun italic">{String(i + 1).padStart(2, "0")}</p>
-                <h3 className="mt-3 font-display text-[1.75rem] leading-tight">{m.name}</h3>
+                <h3 className="font-display text-[1.75rem] leading-tight">{m.name}</h3>
                 <p className="mt-3 text-[0.95rem] leading-relaxed text-forest-100/75">{m.body}</p>
               </li>
             ))}
@@ -495,23 +492,5 @@ function HarvestCalendar({
         </tbody>
       </table>
     </div>
-  );
-}
-
-/** Circular brand seal for the hero: text set on a circle, turning slowly. */
-function Seal({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 200 200" className={className} aria-hidden>
-      <defs>
-        <path id="seal-circle" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0" />
-      </defs>
-      <g className="seal-spin origin-center [transform-box:fill-box]">
-        <text fill="currentColor" fontSize="13.2" letterSpacing="4.2" fontWeight="600">
-          <textPath href="#seal-circle">ESET COFFEE · ETHIOPIA · SINCE 2004 ·</textPath>
-        </text>
-      </g>
-      <circle cx="100" cy="100" r="58" fill="none" stroke="currentColor" strokeOpacity="0.35" />
-      <path d="M100 76v48M84 108l16 16 16-16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }

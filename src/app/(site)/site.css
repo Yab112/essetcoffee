@@ -564,18 +564,6 @@ details > summary::-webkit-details-marker {
   border-color: rgb(255 255 255 / 0.14);
 }
 
-/* Rotating seal in the hero: slow, quiet, stops for reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .seal-spin {
-    animation: seal-spin 40s linear infinite;
-  }
-}
-@keyframes seal-spin {
-  to {
-    rotate: 360deg;
-  }
-}
-
 /* Dotted world map, drawn as a mask so it takes any colour. */
 .world-dots {
   background-color: currentColor;
@@ -592,25 +580,10 @@ details > summary::-webkit-details-marker {
       animation-range: entry 30% cover 55%;
     }
   }
-  .pulse-ring {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: pulse-ring 2.6s var(--ease-out-soft) infinite;
-  }
 }
 @keyframes route-draw {
   to {
     stroke-dashoffset: 0;
-  }
-}
-@keyframes pulse-ring {
-  from {
-    scale: 0.6;
-    opacity: 0.9;
-  }
-  to {
-    scale: 2.6;
-    opacity: 0;
   }
 }
 
@@ -619,5 +592,40 @@ details > summary::-webkit-details-marker {
   font-size: clamp(4.5rem, 19vw, 19rem);
   line-height: 0.8;
   letter-spacing: -0.04em;
+}
+
+/* Shipping documents drawn as sheets of paper with a folded corner. */
+.doc-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  aspect-ratio: 3 / 3.6;
+  padding: 1.25rem;
+  background: #fbf8f2;
+  border: 1px solid var(--color-line);
+  clip-path: polygon(0 0, calc(100% - 1.5rem) 0, 100% 1.5rem, 100% 100%, 0 100%);
+}
+.doc-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: linear-gradient(225deg, var(--color-paper) 50%, var(--color-line) 50%);
+}
+[dir="rtl"] .doc-card {
+  clip-path: polygon(1.5rem 0, 100% 0, 100% 100%, 0 100%, 0 1.5rem);
+}
+[dir="rtl"] .doc-card::after {
+  background: linear-gradient(135deg, var(--color-paper) 50%, var(--color-line) 50%);
+}
+.doc-lines {
+  flex: 1;
+  background: repeating-linear-gradient(180deg, transparent 0 11px, var(--color-line) 11px 12px);
+  mask: linear-gradient(90deg, #000 70%, transparent);
+  opacity: 0.8;
 }
 

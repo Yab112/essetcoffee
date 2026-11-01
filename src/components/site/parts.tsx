@@ -95,14 +95,13 @@ export function StatusDot({ status, label }: { status: string; label: string }) 
 }
 
 /** One lot as a spec row, from a database coffee (home page, region pages). */
-export function CoffeeRow({ coffee, locale, t, index }: { coffee: CoffeeWithOrigin; locale: Locale; t: Dictionary; index?: number }) {
+export function CoffeeRow({ coffee, locale, t }: { coffee: CoffeeWithOrigin; locale: Locale; t: Dictionary }) {
   const alt =
     coffee.altitudeMin || coffee.altitudeMax
       ? [coffee.altitudeMin, coffee.altitudeMax].filter(Boolean).map((n) => n!.toLocaleString("en-US")).join("–") + ` ${t.common.masl}`
       : "—";
   return (
     <LotRow
-      index={index}
       lot={{
         href: href(locale, `/coffees/${coffee.slug}`),
         image: coffee.images[0] ?? null,

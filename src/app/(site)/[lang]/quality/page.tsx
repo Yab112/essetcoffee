@@ -43,10 +43,7 @@ export default async function QualityPage({ params }: PageProps<"/[lang]/quality
               <div className="photo aspect-[4/5]">
                 <Image src={PRINCIPLE_PHOTOS[i % PRINCIPLE_PHOTOS.length]} alt="" fill sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 100vw" className="object-cover" />
               </div>
-              <div className="mt-6 flex items-baseline gap-4 border-t border-line pt-5">
-                <span className="num font-display text-2xl text-sun italic">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="font-display text-[1.5rem] leading-tight">{p.title}</h3>
-              </div>
+              <h3 className="mt-6 border-t border-line pt-5 font-display text-[1.5rem] leading-tight">{p.title}</h3>
               <p className="mt-3 leading-relaxed text-ink-soft">{p.body}</p>
             </li>
           ))}
@@ -110,7 +107,7 @@ export default async function QualityPage({ params }: PageProps<"/[lang]/quality
           </div>
           {example && (
             <div className="reveal md:col-span-5 md:col-start-8">
-              <div className="bg-paper p-6 text-ink shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)] md:p-8">
+              <div className="bg-paper p-6 text-ink md:p-8">
                 <div className="flex items-start justify-between gap-4 border-b border-line pb-5">
                   <div>
                     <p className="eyebrow">
@@ -118,7 +115,6 @@ export default async function QualityPage({ params }: PageProps<"/[lang]/quality
                     </p>
                     <p className="num mt-2 font-display text-3xl">{example.lotCode}</p>
                   </div>
-                  <span className="mt-1 size-10 shrink-0 rounded-full border border-forest/30 bg-[radial-gradient(circle,var(--color-forest)_2px,transparent_2.5px)] bg-[length:8px_8px] opacity-70" aria-hidden />
                 </div>
                 <dl className="divide-y divide-line text-sm">
                   {(
@@ -151,8 +147,7 @@ export default async function QualityPage({ params }: PageProps<"/[lang]/quality
         <ol className="mt-14 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3 md:mt-20">
           {q.checks.map((c, i) => (
             <li key={c} className="reveal bg-paper p-6 md:p-8">
-              <span className="num font-display text-sm text-sun italic">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="mt-4 font-display text-[1.6rem] leading-tight">{c}</h3>
+              <h3 className="font-display text-[1.6rem] leading-tight">{c}</h3>
               <p className="mt-3 text-sm leading-relaxed text-ink-soft">{q.checkNotes[i]}</p>
             </li>
           ))}

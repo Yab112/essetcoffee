@@ -70,13 +70,6 @@ export function WorldRoutes({
               fill="var(--color-paper)"
             />
           ))}
-          <circle
-            cx={ORIGIN.x}
-            cy={ORIGIN.y}
-            r={5}
-            fill="var(--color-sun)"
-            className="pulse-ring"
-          />
           <circle cx={ORIGIN.x} cy={ORIGIN.y} r={5} fill="var(--color-sun)" />
         </svg>
 
