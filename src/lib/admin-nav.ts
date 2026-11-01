@@ -1,66 +1,66 @@
-import {
-  BookOpen,
-  Coffee,
-  Inbox,
-  LayoutDashboard,
-  type LucideIcon,
-  MapPinned,
-  MessageSquareText,
-  PieChart,
-  QrCode,
-  Settings,
-  Tags,
-  Users,
-} from "lucide-react";
+// The admin menu. Daily work sits directly in the tab bar; everything else is
+// grouped in drop-downs. Each item names the permission it needs, so people
+// only see what they can use (the server checks again on every request).
 
 export interface AdminNavItem {
   title: string;
+  am: string;
   url: string;
-  icon: LucideIcon;
-  /** Match only the exact path (for /admin). */
+  perm?: string;
+  /** Match only the exact path. */
   exact?: boolean;
+  hint?: string;
 }
 
 export interface AdminNavGroup {
-  label?: string;
-  hint?: string;
+  label: string;
+  am: string;
+  hint: string;
   items: AdminNavItem[];
 }
 
-export const SIDEBAR_COOKIE = "eset_admin_sidebar";
+export const DAILY: AdminNavItem[] = [
+  { title: "Overview", am: "አጠቃላይ", url: "/admin", perm: "overview.view", exact: true },
+  { title: "Inquiries", am: "ጥያቄዎች", url: "/admin/inquiries", perm: "inquiries.view" },
+  { title: "Approvals", am: "ማጽደቂያ", url: "/admin/approvals" },
+];
 
-export const ADMIN_NAV: AdminNavGroup[] = [
-  { items: [{ title: "Overview", url: "/admin", icon: LayoutDashboard, exact: true }] },
-  {
-    label: "Buyers",
-    hint: "Sample, quote and contact requests from the website",
-    items: [{ title: "Inquiries", url: "/admin/inquiries", icon: Inbox }],
-  },
+export const GROUPS: AdminNavGroup[] = [
   {
     label: "Website",
-    hint: "Everything visitors see on esetcoffee.com",
+    am: "ድረ-ገጽ",
+    hint: "Everything visitors see on the website. Changes go live after approval.",
     items: [
-      { title: "Coffees", url: "/admin/coffees", icon: Coffee },
-      { title: "Origins", url: "/admin/origins", icon: MapPinned },
-      { title: "Journal", url: "/admin/journal", icon: BookOpen },
-      { title: "Team", url: "/admin/team", icon: Users },
-      { title: "Settings", url: "/admin/settings", icon: Settings },
+      { title: "Coffees", am: "ቡናዎች", url: "/admin/coffees", perm: "content.view", hint: "Lots on the offer list" },
+      { title: "Origins", am: "አካባቢዎች", url: "/admin/origins", perm: "content.view", hint: "Growing regions and their data" },
+      { title: "Journal", am: "ዜናዎች", url: "/admin/journal", perm: "content.view", hint: "Exhibitions and news" },
+      { title: "Team", am: "ቡድን", url: "/admin/team", perm: "content.view", hint: "People on the About page" },
+      { title: "Settings", am: "ቅንብሮች", url: "/admin/settings", perm: "settings.view", hint: "Contact, offices, social links" },
     ],
   },
   {
     label: "Guest feedback",
-    hint: "The QR questionnaire for café guests",
+    am: "አስተያየት",
+    hint: "The café QR questionnaire.",
     items: [
-      { title: "Insights", url: "/admin/feedback/insights", icon: PieChart },
-      { title: "Responses", url: "/admin/feedback", icon: MessageSquareText, exact: true },
-      { title: "Categories", url: "/admin/categories", icon: Tags },
-      { title: "QR code", url: "/admin/feedback/qr", icon: QrCode },
+      { title: "Insights", am: "ትንታኔ", url: "/admin/feedback/insights", perm: "feedback.view" },
+      { title: "Responses", am: "ምላሾች", url: "/admin/feedback", perm: "feedback.view", exact: true },
+      { title: "Categories", am: "ምድቦች", url: "/admin/categories", perm: "feedback.manage" },
+      { title: "QR code", am: "QR ኮድ", url: "/admin/feedback/qr", perm: "feedback.view" },
+    ],
+  },
+  {
+    label: "Access",
+    am: "ፈቃዶች",
+    hint: "Who can sign in, what they may do, and the record of it.",
+    items: [
+      { title: "Staff", am: "ሰራተኞች", url: "/admin/access/staff", perm: "staff.view", hint: "Accounts, invites, roles" },
+      { title: "Roles", am: "ሚናዎች", url: "/admin/access/roles", perm: "roles.view", hint: "Bundles of permissions" },
+      { title: "Permissions", am: "ፈቃዶች", url: "/admin/access/permissions", perm: "roles.view", hint: "Every permission and who holds it" },
+      { title: "Audit log", am: "መዝገብ", url: "/admin/access/audit", perm: "audit.view", hint: "Every sign-in and change" },
     ],
   },
 ];
 
-export function isActive(path: string | null, item: AdminNavItem) {
-  if (!path) return false;
-  if (item.exact) return path === item.url;
-  return path === item.url || path.startsWith(`${item.url}/`);
-}
+export const isActive = (item: Pick<AdminNavItem, "url" | "exact">, path: string) =>
+  item.exact ? path === item.url : path === item.url || path.startsWith(`${item.url}/`);

@@ -1,9 +1,11 @@
 import { SignJWT, jwtVerify } from "jose";
 
-// Edge-safe helpers shared by proxy.ts and server code.
+// Edge-safe helpers shared by proxy.ts and server code. The signed cookie only
+// says "staff member X, session Y"; the database decides whether that session
+// is still valid (not expired, revoked, or belonging to a disabled account).
 
-export const SESSION_COOKIE = "gf_admin";
-export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
+export const SESSION_COOKIE = "eset_staff";
+export const SESSION_MAX_AGE = 60 * 60 * 12; // 12 hours
 
 function secret() {
   const s = process.env.SESSION_SECRET;
@@ -11,8 +13,8 @@ function secret() {
   return new TextEncoder().encode(s);
 }
 
-export async function signSession(username: string) {
-  return new SignJWT({ sub: username, role: "admin" })
+export async function signSession(userId: string, sessionId: string) {
+  return new SignJWT({ sub: userId, sid: sessionId, kind: "staff" })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${SESSION_MAX_AGE}s`)
@@ -23,7 +25,9 @@ export async function verifySession(token: string | undefined) {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secret(), { algorithms: ["HS256"] });
-    return payload.role === "admin" && typeof payload.sub === "string" ? { username: payload.sub } : null;
+    return payload.kind === "staff" && typeof payload.sub === "string" && typeof payload.sid === "string"
+      ? { userId: payload.sub, sessionId: payload.sid }
+      : null;
   } catch {
     return null;
   }

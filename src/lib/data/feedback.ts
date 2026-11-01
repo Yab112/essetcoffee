@@ -1,6 +1,6 @@
 import "server-only";
 import { Brackets } from "typeorm";
-import { requireAdmin } from "@/lib/auth";
+import { requireStaff } from "@/lib/access/staff";
 import { categoryRepo, feedbackRepo, getDb, type Feedback } from "@/lib/db";
 import { RATING_QUESTIONS, type RatingKey } from "@/lib/questions";
 import { FEEDBACK_STATUSES, SENTIMENTS, type FeedbackStatus, type Sentiment } from "@/lib/validation";
@@ -41,7 +41,7 @@ export function parseFilters(params: RawParams): FeedbackFilters {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function listFeedback(filters: FeedbackFilters) {
-  await requireAdmin();
+  await requireStaff("feedback.view");
   const repo = await feedbackRepo();
   const qb = repo.createQueryBuilder("f").leftJoinAndSelect("f.category", "c");
 
@@ -84,14 +84,14 @@ export async function listFeedback(filters: FeedbackFilters) {
 }
 
 export async function getFeedback(id: string) {
-  await requireAdmin();
+  await requireStaff("feedback.view");
   if (!UUID.test(id)) return null;
   const repo = await feedbackRepo();
   return repo.findOne({ where: { id }, relations: { category: true } });
 }
 
 export async function listCategories() {
-  await requireAdmin();
+  await requireStaff("feedback.view");
   const [rows, counts] = await Promise.all([
     (await categoryRepo()).find({ order: { name: "ASC" } }),
     (await getDb()).query(
@@ -105,7 +105,7 @@ export async function listCategories() {
 export type DashboardStats = Awaited<ReturnType<typeof getDashboardStats>>;
 
 export async function getDashboardStats(days = 30) {
-  await requireAdmin();
+  await requireStaff("feedback.view");
   const db = await getDb();
 
   const avgCols = RATING_QUESTIONS.map(
@@ -184,6 +184,6 @@ export async function getDashboardStats(days = 30) {
 }
 
 export async function exportFeedback(): Promise<Feedback[]> {
-  await requireAdmin();
+  await requireStaff("feedback.manage");
   return (await feedbackRepo()).find({ order: { createdAt: "DESC" }, relations: { category: true } });
 }

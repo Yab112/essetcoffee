@@ -1,24 +1,38 @@
 import type { Metadata } from "next";
-import { BrandLogo } from "@/components/brand";
-import { LoginForm } from "./login-form";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { AuthCard } from "@/components/admin/auth-card";
+import { AuthForm } from "@/components/admin/auth-form";
+import { currentStaff } from "@/lib/access/staff";
+import { staffRepo } from "@/lib/db";
+import { login } from "@/server/auth-actions";
 
-export const metadata: Metadata = { title: "Admin sign in" };
+export const metadata: Metadata = { title: "Staff sign in", robots: { index: false } };
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: PageProps<"/admin/login">) {
+  if (await currentStaff()) redirect("/admin");
+  if ((await (await staffRepo()).count()) === 0) redirect("/admin/setup");
+  const next = (await searchParams).next;
   return (
-    <main className="relative flex min-h-dvh items-center justify-center px-4 py-12">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,color-mix(in_oklch,var(--primary)_16%,transparent),transparent)]"
+    <AuthCard
+      title="Staff sign in"
+      am="የሰራተኛ መግቢያ"
+      intro="For Eset Coffee staff. Use the account you were invited to."
+      footer={
+        <Link href="/admin/forgot-password" className="text-primary hover:underline">
+          Forgot your password?
+        </Link>
+      }
+    >
+      <AuthForm
+        action={login}
+        submit="Sign in"
+        hidden={typeof next === "string" ? { next } : undefined}
+        fields={[
+          { name: "email", label: "Email", type: "email", autoComplete: "username" },
+          { name: "password", label: "Password", type: "password", autoComplete: "current-password" },
+        ]}
       />
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex flex-col items-center text-center">
-          <BrandLogo className="mb-6 h-16 text-primary" />
-          <h1 className="font-heading text-2xl font-semibold">Welcome back</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Sign in to manage guest feedback</p>
-        </div>
-        <LoginForm />
-      </div>
-    </main>
+    </AuthCard>
   );
 }

@@ -1,25 +1,32 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/shell";
-import { SIDEBAR_COOKIE } from "@/lib/admin-nav";
+import { waitingForMe } from "@/lib/access/approvals";
+import { currentStaff } from "@/lib/access/staff";
 
 export const metadata: Metadata = { title: { default: "Admin", template: "%s · Eset admin" }, robots: { index: false } };
 
 async function Shell({ children }: { children: React.ReactNode }) {
-  const collapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === "collapsed";
-  return <AdminShell initialCollapsed={collapsed}>{children}</AdminShell>;
+  const staff = await currentStaff();
+  if (!staff) redirect("/admin/login");
+  const waiting = await waitingForMe(staff);
+  return (
+    <AdminShell staff={{ name: staff.name, email: staff.email, permissions: staff.permissions, roleNames: staff.roleNames }} waiting={waiting}>
+      {children}
+    </AdminShell>
+  );
 }
 
-// The shell reads a cookie and the current path, so it streams in behind
-// Suspense; the fallback is a static sidebar silhouette.
+// Who is signed in comes from the session cookie and the database, so the
+// shell streams in behind Suspense; the fallback is the empty chrome.
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-dvh">
-          <div className="hidden w-60 shrink-0 bg-sidebar lg:block" />
-          <div className="flex-1" />
+        <div className="admin-root min-h-dvh bg-background">
+          <div className="h-11 bg-[var(--ink)]" />
+          <div className="hidden h-11 border-b bg-card lg:block" />
         </div>
       }
     >

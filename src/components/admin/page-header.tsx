@@ -1,48 +1,57 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-import { ThemeToggle } from "@/components/theme-toggle";
 
-/** Top of every admin page: breadcrumb, title, optional description and actions. */
+/**
+ * Top of every admin page: optional "back" link and trail, a title with its
+ * Amharic name, one line saying what the page is for, and actions on the right.
+ */
 export function PageHeader({
   title,
+  am,
   description,
   crumbs,
   children,
 }: {
   title: string;
+  am?: string;
   description?: string;
   crumbs?: { label: string; href: string }[];
   children?: React.ReactNode;
 }) {
+  const back = crumbs?.at(-1);
   return (
-    <header className="border-b bg-card">
-      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-end gap-4 px-4 pt-16 pb-5 sm:px-6 lg:px-8 lg:pt-7">
-        <div className="min-w-0 flex-1">
-          {crumbs && crumbs.length > 0 && (
-            <nav className="mb-2 flex items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb">
-              {crumbs.map((c) => (
-                <span key={c.href} className="flex items-center gap-1">
-                  <Link href={c.href} className="hover:text-foreground">
-                    {c.label}
-                  </Link>
-                  <ChevronRight className="size-3" />
+    <header className="px-4 pt-6 lg:px-8">
+      {back && (
+        <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1.5 text-xs">
+          <Link href={back.href} className="font-semibold text-primary hover:underline">
+            ‹ Back to {back.label}
+          </Link>
+          {crumbs!.length > 1 && (
+            <span className="text-muted-foreground">
+              {crumbs!.map((c) => (
+                <span key={c.href}>
+                  {" "}
+                  · <Link href={c.href} className="hover:text-foreground">{c.label}</Link>
                 </span>
               ))}
-            </nav>
+            </span>
           )}
-          <h1 className="truncate text-xl font-bold tracking-tight sm:text-2xl">{title}</h1>
-          {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+        </nav>
+      )}
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-xl font-semibold tracking-tight">
+            {title}
+            {am && <span className="font-normal text-muted-foreground"> · {am}</span>}
+          </h1>
+          {description && <p className="mt-1 max-w-2xl text-xs text-muted-foreground">{description}</p>}
         </div>
-        <div className="flex items-center gap-2">
-          {children}
-          <ThemeToggle />
-        </div>
+        {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
       </div>
     </header>
   );
 }
 
-/** Centered page body with consistent gutters. */
+/** Page content: full width with consistent gutters. */
 export function PageBody({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8 ${className}`}>{children}</div>;
+  return <div className={`px-4 py-6 lg:px-8 ${className}`}>{children}</div>;
 }

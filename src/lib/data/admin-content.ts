@@ -1,6 +1,6 @@
 import "server-only";
 import { Brackets } from "typeorm";
-import { requireAdmin } from "@/lib/auth";
+import { requireStaff } from "@/lib/access/staff";
 import { coffeeRepo, feedbackRepo, inquiryRepo, originRepo, postRepo, settingRepo, teamRepo } from "@/lib/db";
 import { INQUIRY_KINDS, INQUIRY_STATUSES, type InquiryKind, type InquiryStatus } from "@/lib/db/content-entities";
 
@@ -11,18 +11,18 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (s: string) => UUID.test(s);
 
 export async function adminListCoffees() {
-  await requireAdmin();
+  await requireStaff("content.view");
   return plain(await (await coffeeRepo()).find({ relations: { origin: true }, order: { sortOrder: "ASC", createdAt: "DESC" } }));
 }
 export async function adminGetCoffee(id: string) {
-  await requireAdmin();
+  await requireStaff("content.view");
   if (!isUuid(id)) return null;
   const row = await (await coffeeRepo()).findOneBy({ id });
   return row ? plain(row) : null;
 }
 
 export async function adminListOrigins() {
-  await requireAdmin();
+  await requireStaff("content.view");
   const [rows, counts] = await Promise.all([
     (await originRepo()).find({ order: { sortOrder: "ASC" } }),
     (await coffeeRepo())
@@ -36,36 +36,36 @@ export async function adminListOrigins() {
   return plain(rows).map((o) => ({ ...o, coffeeCount: byId.get(o.id) ?? 0 }));
 }
 export async function adminGetOrigin(id: string) {
-  await requireAdmin();
+  await requireStaff("content.view");
   if (!isUuid(id)) return null;
   const row = await (await originRepo()).findOneBy({ id });
   return row ? plain(row) : null;
 }
 
 export async function adminListPosts() {
-  await requireAdmin();
+  await requireStaff("content.view");
   return plain(await (await postRepo()).find({ order: { eventDate: "DESC", createdAt: "DESC" } }));
 }
 export async function adminGetPost(id: string) {
-  await requireAdmin();
+  await requireStaff("content.view");
   if (!isUuid(id)) return null;
   const row = await (await postRepo()).findOneBy({ id });
   return row ? plain(row) : null;
 }
 
 export async function adminListTeam() {
-  await requireAdmin();
+  await requireStaff("content.view");
   return plain(await (await teamRepo()).find({ order: { sortOrder: "ASC", createdAt: "ASC" } }));
 }
 export async function adminGetTeamMember(id: string) {
-  await requireAdmin();
+  await requireStaff("content.view");
   if (!isUuid(id)) return null;
   const row = await (await teamRepo()).findOneBy({ id });
   return row ? plain(row) : null;
 }
 
 export async function adminGetSettings() {
-  await requireAdmin();
+  await requireStaff("settings.view");
   const rows = await (await settingRepo()).find();
   return Object.fromEntries(rows.map((r) => [r.key, r.value])) as Record<string, unknown>;
 }
@@ -94,7 +94,7 @@ export function parseInquiryFilters(params: Record<string, string | string[] | u
 }
 
 export async function adminListInquiries(f: InquiryFilters) {
-  await requireAdmin();
+  await requireStaff("inquiries.view");
   const qb = (await inquiryRepo()).createQueryBuilder("i");
   if (f.status === "open") qb.andWhere("i.status IN (:...open)", { open: ["new", "contacted", "samples_sent", "negotiating"] });
   else if (f.status === "all") {
@@ -123,7 +123,7 @@ export async function adminListInquiries(f: InquiryFilters) {
 }
 
 export async function adminGetInquiry(id: string) {
-  await requireAdmin();
+  await requireStaff("inquiries.view");
   if (!isUuid(id)) return null;
   const row = await (await inquiryRepo()).findOneBy({ id });
   return row ? plain(row) : null;
@@ -131,7 +131,7 @@ export async function adminGetInquiry(id: string) {
 
 /** Numbers for the admin overview. */
 export async function adminOverview() {
-  await requireAdmin();
+  await requireStaff("overview.view");
   const inq = await inquiryRepo();
   const since = (days: number) => new Date(Date.now() - days * 864e5);
 

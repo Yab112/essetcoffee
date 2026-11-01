@@ -4,28 +4,11 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { In } from "typeorm";
 import { z } from "zod";
-import { checkCredentials, endSession, requireAdmin, startSession } from "@/lib/auth";
+import { requireStaff } from "@/lib/access/staff";
 import { categoryRepo, feedbackRepo } from "@/lib/db";
 import { categorySchema, FEEDBACK_STATUSES } from "@/lib/validation";
 
 export type ActionState = { error?: string; ok?: boolean; username?: string } | undefined;
-
-// ---------- Auth ----------
-
-export async function login(_: ActionState, formData: FormData): Promise<ActionState> {
-  const username = String(formData.get("username") ?? "");
-  const password = String(formData.get("password") ?? "");
-  if (!checkCredentials(username, password)) {
-    return { error: "Invalid username or password.", username };
-  }
-  await startSession(username);
-  redirect("/admin");
-}
-
-export async function logout() {
-  await endSession();
-  redirect("/admin/login");
-}
 
 // ---------- Feedback ----------
 
@@ -40,7 +23,7 @@ const patchSchema = z.object({
 export type FeedbackPatch = z.infer<typeof patchSchema>;
 
 export async function updateFeedback(ids: string | string[], patch: FeedbackPatch) {
-  await requireAdmin();
+  await requireStaff("feedback.manage");
   const idList = z.array(uuid).min(1).max(500).parse(Array.isArray(ids) ? ids : [ids]);
   const data = patchSchema.parse(patch);
   if (Object.keys(data).length === 0) return { ok: true };
@@ -50,7 +33,7 @@ export async function updateFeedback(ids: string | string[], patch: FeedbackPatc
 }
 
 export async function deleteFeedback(ids: string | string[], redirectTo?: string) {
-  await requireAdmin();
+  await requireStaff("feedback.manage");
   const idList = z.array(uuid).min(1).max(500).parse(Array.isArray(ids) ? ids : [ids]);
   await (await feedbackRepo()).delete({ id: In(idList) });
   if (redirectTo) redirect(redirectTo);
@@ -61,7 +44,7 @@ export async function deleteFeedback(ids: string | string[], redirectTo?: string
 // ---------- Categories ----------
 
 export async function saveCategory(_: ActionState, formData: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requireStaff("feedback.manage");
   const parsed = categorySchema.safeParse({
     name: formData.get("name"),
     color: formData.get("color"),
@@ -83,7 +66,7 @@ export async function saveCategory(_: ActionState, formData: FormData): Promise<
 }
 
 export async function deleteCategory(id: string) {
-  await requireAdmin();
+  await requireStaff("feedback.manage");
   await (await categoryRepo()).delete({ id: uuid.parse(id) });
   refresh();
   return { ok: true };

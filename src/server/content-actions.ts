@@ -3,7 +3,9 @@
 import { createHash } from "node:crypto";
 import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth";
+import type { Outcome } from "@/lib/access/approvals";
+import { proposeDelete, proposePatch, proposeSave, proposeSettings, type ContentKind } from "@/lib/access/content-changes";
+import { AccessError, requireStaff } from "@/lib/access/staff";
 import { TAGS } from "@/lib/data/site";
 import { coffeeRepo, inquiryRepo, originRepo, postRepo, settingRepo, teamRepo } from "@/lib/db";
 import {
@@ -18,7 +20,44 @@ import { LOCALES, type Localized } from "@/lib/i18n/config";
 // Admin mutations for website content. Each save updates the cache tag the
 // public pages read, so the site shows the change on the very next request.
 
-export type SaveState = { ok?: boolean; id?: string; error?: string; issues?: Record<string, string> } | undefined;
+export type SaveState =
+  | { ok?: boolean; id?: string; error?: string; issues?: Record<string, string>; pending?: boolean; message?: string }
+  | undefined;
+
+/** What a form shows after asking for a change: it waits for a second person. */
+function proposed(o: Outcome): SaveState {
+  if (o.kind === "waived") return { ok: true, id: (o.result.id as string) ?? undefined, message: "Saved." };
+  return {
+    ok: true,
+    pending: true,
+    message: o.replaced
+      ? "Your earlier waiting change was replaced with this version. It goes live once someone approves it."
+      : "Sent for approval. It goes live once a second person approves it.",
+  };
+}
+
+/** Turns permission and rule errors into a form message instead of a crash. */
+async function guarded(run: () => Promise<SaveState>): Promise<SaveState> {
+  try {
+    return await run();
+  } catch (err) {
+    if (err instanceof AccessError || (err instanceof Error && !("digest" in err))) return { error: err.message };
+    throw err;
+  }
+}
+
+export type ActionResult = { ok: true; pending?: boolean; message: string } | { ok: false; error: string };
+
+async function guardedAction(run: () => Promise<Outcome>): Promise<ActionResult> {
+  try {
+    const o = await run();
+    const st = proposed(o);
+    return { ok: true, pending: st?.pending, message: st?.message ?? "Done." };
+  } catch (err) {
+    if (err instanceof AccessError || (err instanceof Error && !("digest" in err))) return { ok: false, error: err.message };
+    throw err;
+  }
+}
 
 // ---------- FormData helpers ----------
 
@@ -95,7 +134,7 @@ const coffeeSchema = z.object({
 });
 
 export async function saveCoffee(_: SaveState, f: FormData): Promise<SaveState> {
-  await requireAdmin();
+  const staff = await requireStaff("content.edit");
   const id = opt(f, "id");
   const name = localized(f, "name");
   const data = {
@@ -130,26 +169,22 @@ export async function saveCoffee(_: SaveState, f: FormData): Promise<SaveState> 
   const clash = await uniqueSlugError(repo, data.slug, id);
   if (clash) return clash;
 
-  const row = id ? { ...data, id } : data;
-  const saved = await repo.save(repo.create(row as never));
-  updateTag(TAGS.coffees);
-  return { ok: true, id: (saved as unknown as { id: string }).id };
+  return guarded(async () => proposed(await proposeSave(staff, "coffee", id, data)));
 }
 
-export async function setCoffeeFlags(id: string, patch: { published?: boolean; featured?: boolean; status?: string }) {
-  await requireAdmin();
+export async function setCoffeeFlags(id: string, patch: { published?: boolean; featured?: boolean; status?: string }): Promise<ActionResult> {
+  const staff = await requireStaff("content.edit");
   const safe = z
     .object({ published: z.boolean().optional(), featured: z.boolean().optional(), status: z.enum(COFFEE_STATUSES).optional() })
     .parse(patch);
-  await (await coffeeRepo()).update({ id: z.uuid().parse(id) }, safe);
-  updateTag(TAGS.coffees);
+  const res = await guardedAction(() => proposePatch(staff, "coffee", z.uuid().parse(id), safe));
   refresh();
+  return res;
 }
 
-export async function deleteCoffee(id: string) {
-  await requireAdmin();
-  await (await coffeeRepo()).delete({ id: z.uuid().parse(id) });
-  updateTag(TAGS.coffees);
+export async function deleteCoffee(id: string): Promise<ActionResult> {
+  const staff = await requireStaff("content.edit");
+  return guardedAction(() => proposeDelete(staff, "coffee", z.uuid().parse(id)));
 }
 
 // ---------- Origins ----------
@@ -175,7 +210,7 @@ const scale = (f: FormData, k: string) => {
 };
 
 export async function saveOrigin(_: SaveState, f: FormData): Promise<SaveState> {
-  await requireAdmin();
+  const staff = await requireStaff("content.edit");
   const id = opt(f, "id");
   const name = localized(f, "name");
   const data = {
@@ -213,17 +248,12 @@ export async function saveOrigin(_: SaveState, f: FormData): Promise<SaveState> 
   const repo = await originRepo();
   const clash = await uniqueSlugError(repo, data.slug, id);
   if (clash) return clash;
-  const saved = await repo.save(repo.create((id ? { ...data, id } : data) as never));
-  updateTag(TAGS.origins);
-  updateTag(TAGS.coffees);
-  return { ok: true, id: (saved as unknown as { id: string }).id };
+  return guarded(async () => proposed(await proposeSave(staff, "origin", id, data)));
 }
 
-export async function deleteOrigin(id: string) {
-  await requireAdmin();
-  await (await originRepo()).delete({ id: z.uuid().parse(id) });
-  updateTag(TAGS.origins);
-  updateTag(TAGS.coffees);
+export async function deleteOrigin(id: string): Promise<ActionResult> {
+  const staff = await requireStaff("content.edit");
+  return guardedAction(() => proposeDelete(staff, "origin", z.uuid().parse(id)));
 }
 
 // ---------- Journal ----------
@@ -238,7 +268,7 @@ const postSchema = z.object({
 });
 
 export async function savePost(_: SaveState, f: FormData): Promise<SaveState> {
-  await requireAdmin();
+  const staff = await requireStaff("content.edit");
   const id = opt(f, "id");
   const title = localized(f, "title");
   const data = {
@@ -258,21 +288,18 @@ export async function savePost(_: SaveState, f: FormData): Promise<SaveState> {
   const repo = await postRepo();
   const clash = await uniqueSlugError(repo, data.slug, id);
   if (clash) return clash;
-  const saved = await repo.save(repo.create((id ? { ...data, id } : data) as never));
-  updateTag(TAGS.posts);
-  return { ok: true, id: (saved as unknown as { id: string }).id };
+  return guarded(async () => proposed(await proposeSave(staff, "post", id, data)));
 }
 
-export async function deletePost(id: string) {
-  await requireAdmin();
-  await (await postRepo()).delete({ id: z.uuid().parse(id) });
-  updateTag(TAGS.posts);
+export async function deletePost(id: string): Promise<ActionResult> {
+  const staff = await requireStaff("content.edit");
+  return guardedAction(() => proposeDelete(staff, "post", z.uuid().parse(id)));
 }
 
 // ---------- Team ----------
 
 export async function saveTeamMember(_: SaveState, f: FormData): Promise<SaveState> {
-  await requireAdmin();
+  const staff = await requireStaff("content.edit");
   const id = opt(f, "id");
   const data = {
     name: str(f, "name"),
@@ -289,22 +316,18 @@ export async function saveTeamMember(_: SaveState, f: FormData): Promise<SaveSta
     .object({ name: z.string().min(2, "Required").max(120), email: z.email().nullable(), photo: z.string().url().nullable() })
     .safeParse(data);
   if (!parsed.success) return fail("Please fix the highlighted fields.", issuesOf(parsed.error));
-  const repo = await teamRepo();
-  const saved = await repo.save(repo.create((id ? { ...data, id } : data) as never));
-  updateTag(TAGS.team);
-  return { ok: true, id: (saved as unknown as { id: string }).id };
+  return guarded(async () => proposed(await proposeSave(staff, "team", id, data)));
 }
 
-export async function deleteTeamMember(id: string) {
-  await requireAdmin();
-  await (await teamRepo()).delete({ id: z.uuid().parse(id) });
-  updateTag(TAGS.team);
+export async function deleteTeamMember(id: string): Promise<ActionResult> {
+  const staff = await requireStaff("content.edit");
+  return guardedAction(() => proposeDelete(staff, "team", z.uuid().parse(id)));
 }
 
 // ---------- Settings ----------
 
 export async function saveSettings(_: SaveState, f: FormData): Promise<SaveState> {
-  await requireAdmin();
+  const staff = await requireStaff("settings.edit");
   const offices = [0, 1, 2, 3]
     .map((i) => ({ city: str(f, `office.${i}.city`), country: str(f, `office.${i}.country`), address: str(f, `office.${i}.address`) }))
     .filter((o) => o.city);
@@ -330,14 +353,7 @@ export async function saveSettings(_: SaveState, f: FormData): Promise<SaveState
     .safeParse({ email: contact.email, social });
   if (!check.success) return fail("Please fix the highlighted fields.", issuesOf(check.error));
 
-  const repo = await settingRepo();
-  await repo.save([
-    { key: "contact", value: contact },
-    { key: "social", value: social },
-    { key: "facts", value: facts },
-  ]);
-  updateTag(TAGS.settings);
-  return { ok: true };
+  return guarded(async () => proposed(await proposeSettings(staff, { contact, social, facts })));
 }
 
 // ---------- Inquiries ----------
@@ -349,45 +365,45 @@ const inquiryPatch = z.object({
 });
 
 export async function updateInquiry(id: string, patch: z.infer<typeof inquiryPatch>) {
-  await requireAdmin();
+  await requireStaff("inquiries.manage");
   await (await inquiryRepo()).update({ id: z.uuid().parse(id) }, inquiryPatch.parse(patch));
   refresh();
 }
 
 export async function deleteInquiry(id: string) {
-  await requireAdmin();
+  await requireStaff("inquiries.delete");
   await (await inquiryRepo()).delete({ id: z.uuid().parse(id) });
 }
 
 // ---------- Image upload (Cloudinary, signed) ----------
 
-export async function uploadImage(f: FormData): Promise<{ url?: string; error?: string }> {
-  await requireAdmin();
-  const cfg = process.env.CLOUDINARY_URL; // cloudinary://API_KEY:API_SECRET@CLOUD_NAME
-  const m = cfg?.match(/^cloudinary:\/\/([^:]+):([^@]+)@(.+)$/);
-  if (!m) return { error: "Uploads are not set up yet. Add CLOUDINARY_URL, or paste an image URL." };
-  const file = f.get("file");
-  if (!(file instanceof File) || file.size === 0) return { error: "No file selected." };
-  if (file.size > 15 * 1024 * 1024) return { error: "Images must be under 15 MB." };
-  if (!/^image\//.test(file.type)) return { error: "Only image files can be uploaded." };
+/** Parsed CLOUDINARY_URL (cloudinary://API_KEY:API_SECRET@CLOUD_NAME), or null. */
+function cloudinaryConfig() {
+  const m = process.env.CLOUDINARY_URL?.match(/^cloudinary:\/\/([^:]+):([^@]+)@(.+)$/);
+  return m ? { key: m[1], secret: m[2], cloud: m[3] } : null;
+}
 
-  const [, key, secret, cloud] = m;
+/**
+ * A short-lived signature so the browser can upload a photo straight to
+ * Cloudinary. The file never passes through our server (no body-size limits,
+ * real progress), and the API secret never leaves it. Cloudinary rejects a
+ * signature after about an hour.
+ */
+export async function signUpload(): Promise<
+  { ok: true; cloud: string; key: string; timestamp: string; folder: string; signature: string } | { ok: false; error: string }
+> {
+  const staff = await requireStaff();
+  if (!staff.permissions.some((p) => p === "content.edit" || p === "settings.edit"))
+    return { ok: false, error: "You don’t have permission to upload photos." };
+  const cfg = cloudinaryConfig();
+  if (!cfg) return { ok: false, error: "Photo uploads are not set up yet: add CLOUDINARY_URL to the environment." };
   const timestamp = Math.floor(Date.now() / 1000).toString();
   const folder = "eset";
-  const signature = createHash("sha1").update(`folder=${folder}&timestamp=${timestamp}${secret}`).digest("hex");
-  const body = new FormData();
-  body.set("file", file);
-  body.set("api_key", key);
-  body.set("timestamp", timestamp);
-  body.set("folder", folder);
-  body.set("signature", signature);
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/image/upload`, { method: "POST", body });
-  const out = (await res.json().catch(() => ({}))) as { secure_url?: string; error?: { message?: string } };
-  if (!res.ok || !out.secure_url) return { error: out.error?.message ?? "Upload failed." };
-  return { url: out.secure_url };
+  const signature = createHash("sha1").update(`folder=${folder}&timestamp=${timestamp}${cfg.secret}`).digest("hex");
+  return { ok: true, cloud: cfg.cloud, key: cfg.key, timestamp, folder, signature };
 }
 
 export async function uploadsEnabled() {
-  await requireAdmin();
-  return /^cloudinary:\/\//.test(process.env.CLOUDINARY_URL ?? "");
+  await requireStaff();
+  return cloudinaryConfig() !== null;
 }

@@ -16,6 +16,20 @@ import {
   type TeamMember,
 } from "./content-entities";
 import { CategoryEntity, FeedbackEntity, type Category, type Feedback } from "./entities";
+import {
+  ApprovalRequestEntity,
+  AuditEntryEntity,
+  StaffRoleEntity,
+  StaffSessionEntity,
+  StaffTokenEntity,
+  StaffUserEntity,
+  type ApprovalRequest,
+  type AuditEntry,
+  type StaffRole,
+  type StaffSession,
+  type StaffToken,
+  type StaffUser,
+} from "./staff-entities";
 
 const DEFAULT_CATEGORIES: Pick<Category, "name" | "color" | "description">[] = [
   { name: "Food & Drink", color: "#c2410c", description: "Quality, taste and menu" },
@@ -46,6 +60,12 @@ function createDataSource() {
       TeamMemberEntity,
       InquiryEntity,
       SettingEntity,
+      StaffUserEntity,
+      StaffSessionEntity,
+      StaffTokenEntity,
+      StaffRoleEntity,
+      ApprovalRequestEntity,
+      AuditEntryEntity,
     ],
     synchronize: process.env.DB_SYNCHRONIZE !== "false",
     logging: false,
@@ -96,5 +116,12 @@ export const postRepo = () => repo<Post>("Post");
 export const teamRepo = () => repo<TeamMember>("TeamMember");
 export const inquiryRepo = () => repo<Inquiry>("Inquiry");
 export const settingRepo = () => repo<Setting>("Setting");
+
+export const staffRepo = () => repo<StaffUser>("StaffUser");
+export const sessionRepo = () => repo<StaffSession>("StaffSession");
+export const tokenRepo = () => repo<StaffToken>("StaffToken");
+export const roleRepo = () => repo<StaffRole>("StaffRole");
+export const approvalRepo = () => repo<ApprovalRequest>("ApprovalRequest");
+export const auditRepo = () => repo<AuditEntry>("AuditEntry");
 
 export type { Category, Coffee, Feedback, Inquiry, Origin, Post, Setting, TeamMember };
