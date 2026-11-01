@@ -2,20 +2,27 @@ import {
   Amiri,
   IBM_Plex_Sans_Arabic,
   Instrument_Sans,
-  Instrument_Serif,
   Noto_Sans_Ethiopic,
   Noto_Serif_Ethiopic,
 } from "next/font/google";
+import localFont from "next/font/local";
 
 // Latin fonts are preloaded on every page. Arabic and Ethiopic are declared
 // without preload: their @font-face rules carry a unicode-range, so browsers
 // fetch them only on pages that contain those scripts.
-const serif = Instrument_Serif({
-  weight: "400",
-  style: ["normal", "italic"],
-  subsets: ["latin"],
+
+// Newsreader's display cut (optical size 72), self-hosted as two static files:
+// roman 400 for headlines and a light 300 italic for emphasis. The variable
+// font from Google is ~280 KB; these two are ~46 KB together. Latin subset (OFL).
+const serif = localFont({
+  src: [
+    { path: "./fonts/newsreader-display-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/newsreader-display-300-italic.woff2", weight: "300", style: "italic" },
+  ],
   variable: "--font-serif-display",
   display: "swap",
+  fallback: ["Iowan Old Style", "Georgia", "serif"],
+  adjustFontFallback: "Times New Roman",
 });
 const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans-body", display: "swap" });
 const arDisplay = Amiri({ weight: ["400", "700"], subsets: ["arabic"], variable: "--font-ar-display", preload: false });

@@ -8,11 +8,25 @@ import { cn } from "@/lib/utils";
 import { Arrow } from "./icons";
 import { TrayToggle } from "./sample-tray";
 
+/** Headline copy may mark emphasis with *asterisks*; it renders as an italic accent. */
+export function Rich({ text }: { text: string }) {
+  if (!text.includes("*")) return <>{text}</>;
+  return (
+    <>
+      {text.split(/\*(.+?)\*/g).map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part))}
+    </>
+  );
+}
+
+/** Strips the emphasis markers, for metadata and aria labels. */
+export const plainText = (s: string) => s.replace(/\*/g, "");
+
 export function SectionHead({
   label,
   title,
   body,
   action,
+  index,
   className,
   tone = "light",
 }: {
@@ -20,21 +34,32 @@ export function SectionHead({
   title: string;
   body?: string;
   action?: React.ReactNode;
+  index?: number;
   className?: string;
   tone?: "light" | "dark";
 }) {
+  const dark = tone === "dark";
   return (
-    <div className={cn("reveal grid gap-6 md:grid-cols-12 md:items-end", className)}>
-      <div className="md:col-span-7">
-        <p className={cn("eyebrow", tone === "dark" && "text-forest-300!")}>{label}</p>
-        <h2 className="mt-5 font-display text-display-md text-balance">{title}</h2>
+    <div className={cn("reveal", className)}>
+      <div className="section-rule" data-tone={tone}>
+        <p className={cn("eyebrow", dark && "text-forest-300!")}>{label}</p>
+        {index !== undefined && (
+          <span className={cn("num ms-auto font-display text-sm italic", dark ? "text-forest-300" : "text-ink-mute")}>
+            {String(index).padStart(2, "0")}
+          </span>
+        )}
       </div>
-      {(body || action) && (
-        <div className="md:col-span-4 md:col-start-9">
-          {body && <p className={cn("leading-relaxed", tone === "dark" ? "text-forest-100/80" : "text-ink-soft")}>{body}</p>}
-          {action && <div className="mt-6">{action}</div>}
-        </div>
-      )}
+      <div className="mt-8 grid gap-6 md:mt-10 md:grid-cols-12 md:items-end">
+        <h2 className="font-display text-display-md text-balance md:col-span-7">
+          <Rich text={title} />
+        </h2>
+        {(body || action) && (
+          <div className="md:col-span-4 md:col-start-9">
+            {body && <p className={cn("leading-relaxed", dark ? "text-forest-100/80" : "text-ink-soft")}>{body}</p>}
+            {action && <div className="mt-6">{action}</div>}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -113,7 +138,9 @@ export function PageIntro({ label, title, body, children }: { label?: string; ti
     <section className="wrap pt-[calc(var(--header-h)+4rem)] pb-14 md:pt-[calc(var(--header-h)+7rem)] md:pb-20">
       <div className="hero-in max-w-5xl">
         {label && <p className="eyebrow">{label}</p>}
-        <h1 className="mt-5 font-display text-display-lg text-balance">{title}</h1>
+        <h1 className="mt-5 font-display text-display-lg text-balance">
+          <Rich text={title} />
+        </h1>
         {body && <p className="mt-8 max-w-2xl text-lead text-ink-soft">{body}</p>}
         {children}
       </div>

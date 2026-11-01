@@ -27,7 +27,7 @@ export function SiteFooter({
   const socials = Object.entries(social).filter(([, url]) => !!url) as [string, string][];
 
   return (
-    <footer className="bg-forest-950 text-paper">
+    <footer className="overflow-hidden bg-forest-950 text-paper">
       <div className="wrap pt-20 pb-10 md:pt-28">
         <div className="grid gap-14 md:grid-cols-12">
           <div className="md:col-span-5">
@@ -123,6 +123,9 @@ export function SiteFooter({
           </ul>
         </div>
       </div>
+      <p aria-hidden className="wordmark wrap -mb-[0.12em] font-display whitespace-nowrap text-forest-900 select-none">
+        Eset <em>Coffee</em>
+      </p>
     </footer>
   );
 }

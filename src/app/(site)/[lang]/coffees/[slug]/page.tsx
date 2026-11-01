@@ -87,8 +87,9 @@ export default async function CoffeePage({ params }: PageProps<"/[lang]/coffees/
           )}
         </nav>
 
-        <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-7">
+        <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-8">
+          {/* The gallery is the shorter column, so it is the one that stays in view. */}
+          <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:col-span-7">
             <div className="photo aspect-[4/3] lg:aspect-[5/4]">
               {hero && <Image src={hero} alt={name} fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />}
             </div>
@@ -104,7 +105,7 @@ export default async function CoffeePage({ params }: PageProps<"/[lang]/coffees/
           </div>
 
           <div className="lg:col-span-4 lg:col-start-9">
-            <div className="hero-in lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+            <div className="hero-in">
               <p className="num text-xs font-semibold tracking-[0.16em] text-ink-mute uppercase">{coffee.lotCode}</p>
               <h1 className="mt-3 font-display text-display-md text-balance">{name}</h1>
               <div className="mt-5">

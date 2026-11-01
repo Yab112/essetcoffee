@@ -12,30 +12,33 @@
   --color-forest-900: #0b2b22;
   --color-forest-950: #071d17;
   --color-forest-700: #1b5444;
-  --color-forest-300: #8fb3a6;
-  --color-forest-100: #dde8e3;
-  --color-paper: #f7f9f9;
-  --color-mist: #edf1ef;
-  --color-ink: #0d1a16;
-  --color-ink-soft: #3f4d48;
-  --color-ink-mute: #6b7a74;
-  --color-line: #d6dedb;
+  --color-forest-300: #93b5a7;
+  --color-forest-100: #dbe6df;
+  /* Warm parchment rather than clinical white: coffee is an earth product. */
+  --color-paper: #f5f0e7;
+  --color-mist: #ece5d7;
+  --color-ink: #15201b;
+  --color-ink-soft: #46504a;
+  --color-ink-mute: #7a7d72;
+  --color-line: #d9d0bf;
   --color-cherry: #a33a2a;
-  --color-cream: #f3efe6;
+  --color-cream: #ebe1cd;
+  /* The sunburst in the logo: used for small highlights only. */
+  --color-sun: #b5843a;
 
   --font-display: var(--font-serif-display), var(--font-script-display), "Iowan Old Style", Georgia, serif;
   --font-sans: var(--font-sans-body), var(--font-script-body), ui-sans-serif, system-ui, sans-serif;
 
-  --text-display-xl: clamp(3.25rem, 1.6rem + 6.6vw, 8.5rem);
-  --text-display-xl--line-height: 0.94;
-  --text-display-lg: clamp(2.6rem, 1.6rem + 4vw, 5.75rem);
-  --text-display-lg--line-height: 1;
-  --text-display-md: clamp(2rem, 1.4rem + 2.4vw, 3.75rem);
-  --text-display-md--line-height: 1.04;
-  --text-display-sm: clamp(1.5rem, 1.2rem + 1.1vw, 2.25rem);
-  --text-display-sm--line-height: 1.12;
-  --text-lead: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
-  --text-lead--line-height: 1.55;
+  --text-display-xl: clamp(3rem, 1.3rem + 6.2vw, 7.75rem);
+  --text-display-xl--line-height: 0.98;
+  --text-display-lg: clamp(2.5rem, 1.5rem + 3.8vw, 5.25rem);
+  --text-display-lg--line-height: 1.02;
+  --text-display-md: clamp(2rem, 1.35rem + 2.3vw, 3.6rem);
+  --text-display-md--line-height: 1.06;
+  --text-display-sm: clamp(1.45rem, 1.2rem + 1vw, 2.1rem);
+  --text-display-sm--line-height: 1.15;
+  --text-lead: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  --text-lead--line-height: 1.6;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -81,6 +84,39 @@
     -webkit-font-smoothing: antialiased;
     font-feature-settings: "ss01", "cv11";
   }
+  /* Film grain over the whole page: one fixed, composited layer, so scrolling
+     stays free. Gives flat colour fields the feel of printed paper. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .font-display {
+    font-weight: 400;
+    letter-spacing: -0.018em;
+  }
+  /* Emphasis inside headlines: a lighter italic, the editorial accent. */
+  .font-display em {
+    font-style: italic;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+  }
+  /* These scripts have no true italic; a synthesised slant looks broken. */
+  :lang(ar) .font-display em,
+  :lang(zh-Hans) .font-display em,
+  :lang(am) .font-display em {
+    font-style: normal;
+    font-weight: inherit;
+  }
+  :lang(ar) .italic,
+  :lang(zh-Hans) .italic,
+  :lang(am) .italic {
+    font-style: normal;
+  }
   ::selection {
     background: var(--color-forest);
     color: var(--color-paper);
@@ -94,6 +130,7 @@
   :lang(am) .font-display {
     line-height: 1.3;
     letter-spacing: 0;
+    font-weight: 400;
   }
   :lang(zh-Hans) .font-display {
     letter-spacing: 0.02em;
@@ -109,9 +146,9 @@
     padding-inline: var(--gutter);
   }
   .eyebrow {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 600;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--color-ink-mute);
   }
@@ -453,4 +490,74 @@ details > summary::-webkit-details-marker {
   font-size: var(--text-lead);
   line-height: var(--text-lead--line-height);
   color: var(--color-ink);
+}
+
+
+/* ---------- Section heading: a hairline with label and index, like a printed journal ---------- */
+.section-rule {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-line);
+}
+.section-rule[data-tone="dark"] {
+  border-color: rgb(255 255 255 / 0.14);
+}
+
+/* Rotating seal in the hero: slow, quiet, stops for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .seal-spin {
+    animation: seal-spin 40s linear infinite;
+  }
+}
+@keyframes seal-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Dotted world map, drawn as a mask so it takes any colour. */
+.world-dots {
+  background-color: currentColor;
+  -webkit-mask: url("/world-dots.svg") center / contain no-repeat;
+  mask: url("/world-dots.svg") center / contain no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .route {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: route-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 55%;
+    }
+  }
+  .pulse-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulse-ring 2.6s var(--ease-out-soft) infinite;
+  }
+}
+@keyframes route-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pulse-ring {
+  from {
+    scale: 0.6;
+    opacity: 0.9;
+  }
+  to {
+    scale: 2.6;
+    opacity: 0;
+  }
+}
+
+/* Footer wordmark that sits on the bottom edge. */
+.wordmark {
+  font-size: clamp(4.5rem, 19vw, 19rem);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
 }

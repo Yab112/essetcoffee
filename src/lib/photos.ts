@@ -20,5 +20,4 @@ export const PHOTOS = {
   packCups: `${CDN}/v1734354082/sset_logo_with_cups_fqkzsq.jpg`,
   london: `${CDN}/v1734465182/e75fcf84-b79c-4d83-8d77-02d8e0bb2b15_2-2880w_r0kxib.jpg`,
   dubai: `${CDN}/v1734465819/IMG-20230111-WA0025-2880w_dd9spf.jpg`,
-  marketing: `${CDN}/v1740667563/1c563b5c-c5cc-4302-89d8-470ad28740e8.png`,
 };
