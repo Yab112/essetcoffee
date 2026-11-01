@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Loader2, Lightbulb, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { deleteFeedback, updateFeedback, type FeedbackPatch } from "@/app/admin/actions";
+import { deleteFeedback, updateFeedback, type FeedbackPatch } from "@/server/admin-actions";
 import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

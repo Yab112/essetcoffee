@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Download, ExternalLink, LayoutDashboard, LogOut, MessageSquareText, Tags } from "lucide-react";
 import { BrandMark } from "@/components/brand";
-import { logout } from "@/app/admin/actions";
+import { logout } from "@/server/admin-actions";
 import {
   Sidebar,
   SidebarContent,
@@ -74,7 +74,7 @@ export function AppSidebar({ businessName }: { businessName: string }) {
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Open guest form">
-                  <a href="/" target="_blank" rel="noreferrer">
+                  <a href="/feedback" target="_blank" rel="noreferrer">
                     <ExternalLink />
                     <span>Open guest form</span>
                   </a>

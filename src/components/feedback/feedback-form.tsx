@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Check, Loader2, Send } from "lucide-react";
 import { BrandLogo } from "@/components/brand";
 import { toast } from "sonner";
-import { submitFeedback } from "@/app/actions";
+import { submitFeedback } from "@/server/feedback-submit";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -178,7 +178,7 @@ export function FeedbackForm({ businessName }: { businessName: string }) {
         ) : (
           <form onSubmit={onSubmit} noValidate className="space-y-6">
             <section className="animate-in space-y-3 duration-500 fade-in slide-in-from-bottom-2">
-              <h1 className="font-heading text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
+              <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
                 {t.title}
               </h1>
               <p className="text-sm leading-relaxed text-pretty text-muted-foreground sm:text-base">{t.intro}</p>
@@ -187,7 +187,7 @@ export function FeedbackForm({ businessName }: { businessName: string }) {
             {/* Ratings */}
             <section className="rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
               <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h2 className="font-heading text-xl font-semibold">{t.ratingsHeading}</h2>
+                <h2 className="font-display text-xl font-semibold">{t.ratingsHeading}</h2>
                 <p className="text-xs text-muted-foreground">{t.ratingsHint}</p>
               </div>
               <ol className="space-y-1">
@@ -228,7 +228,7 @@ export function FeedbackForm({ businessName }: { businessName: string }) {
 
             {/* Additional questions */}
             <section className="space-y-6 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
-              <h2 className="font-heading text-xl font-semibold">{t.moreHeading}</h2>
+              <h2 className="font-display text-xl font-semibold">{t.moreHeading}</h2>
 
               <ChoiceQuestion
                 id="q-wouldReturn"
@@ -391,7 +391,7 @@ function ThankYou({ title, body, again, onAgain }: { title: string; body: string
           <Check className="size-10" strokeWidth={2.5} />
         </span>
       </div>
-      <h1 className="font-heading text-3xl font-semibold text-balance sm:text-4xl">{title}</h1>
+      <h1 className="font-display text-3xl font-semibold text-balance sm:text-4xl">{title}</h1>
       <p className="mt-3 max-w-md text-pretty text-muted-foreground">{body}</p>
       <Button variant="outline" size="lg" className="mt-8 rounded-xl" onClick={onAgain}>
         {again}

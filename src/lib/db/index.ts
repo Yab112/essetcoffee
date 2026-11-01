@@ -1,6 +1,20 @@
 import "server-only";
 import pg from "pg";
 import { DataSource, type Repository } from "typeorm";
+import {
+  CoffeeEntity,
+  InquiryEntity,
+  OriginEntity,
+  PostEntity,
+  SettingEntity,
+  TeamMemberEntity,
+  type Coffee,
+  type Inquiry,
+  type Origin,
+  type Post,
+  type Setting,
+  type TeamMember,
+} from "./content-entities";
 import { CategoryEntity, FeedbackEntity, type Category, type Feedback } from "./entities";
 
 const DEFAULT_CATEGORIES: Pick<Category, "name" | "color" | "description">[] = [
@@ -23,7 +37,16 @@ function createDataSource() {
     driver: pg,
     url,
     ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
-    entities: [CategoryEntity, FeedbackEntity],
+    entities: [
+      CategoryEntity,
+      FeedbackEntity,
+      OriginEntity,
+      CoffeeEntity,
+      PostEntity,
+      TeamMemberEntity,
+      InquiryEntity,
+      SettingEntity,
+    ],
     synchronize: process.env.DB_SYNCHRONIZE !== "false",
     logging: false,
     extra: { max: 5 },
@@ -63,4 +86,15 @@ export async function categoryRepo(): Promise<Repository<Category>> {
   return (await getDb()).getRepository<Category>("Category");
 }
 
-export type { Category, Feedback };
+async function repo<T extends object>(name: string): Promise<Repository<T>> {
+  return (await getDb()).getRepository<T>(name);
+}
+
+export const originRepo = () => repo<Origin>("Origin");
+export const coffeeRepo = () => repo<Coffee>("Coffee");
+export const postRepo = () => repo<Post>("Post");
+export const teamRepo = () => repo<TeamMember>("TeamMember");
+export const inquiryRepo = () => repo<Inquiry>("Inquiry");
+export const settingRepo = () => repo<Setting>("Setting");
+
+export type { Category, Coffee, Feedback, Inquiry, Origin, Post, Setting, TeamMember };
