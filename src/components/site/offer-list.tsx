@@ -1,10 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { cn } from "@/lib/utils";
-import { TrayToggle } from "./sample-tray";
+import { LotRow } from "./lot-row";
 
 // Client-side filtering over the (static, cached) offer list. Filters live in
 // the URL query so a filtered view can be shared, but the page itself stays a
@@ -160,99 +157,37 @@ export function OfferList({ items, labels }: { items: OfferItem[]; labels: Label
         <p className="border-t border-line py-16 text-center text-ink-mute">{labels.empty}</p>
       ) : (
         <>
-          {/* Desktop: a real data table */}
-          <table className="hidden w-full border-collapse text-sm lg:table">
-            <thead>
-              <tr className="border-t border-line text-start text-xs text-ink-mute">
-                <th className="py-3 text-start font-medium" colSpan={2}>
-                  {labels.colLot}
-                </th>
-                <th className="py-3 text-start font-medium">{labels.colProcess}</th>
-                <th className="py-3 text-start font-medium">{labels.colGrade}</th>
-                <th className="py-3 text-start font-medium">{labels.colAltitude}</th>
-                <th className="py-3 text-start font-medium">{labels.colNotes}</th>
-                <th className="py-3 text-start font-medium">{labels.colStatus}</th>
-                <th className="w-12" />
-              </tr>
-            </thead>
-            <tbody>
-              {shown.map((i) => (
-                <tr key={i.id} className="group relative border-t border-line align-middle transition-colors hover:bg-mist/70">
-                  <td className="w-20 py-5 pe-4">
-                    <div className="photo relative aspect-square w-16">
-                      {i.image && <Image src={i.image} alt="" fill sizes="64px" className="object-cover" />}
-                    </div>
-                  </td>
-                  <td className="py-5 pe-6">
-                    <p className="num text-[0.7rem] font-semibold tracking-[0.14em] text-ink-mute uppercase">{i.lotCode}</p>
-                    <Link href={i.href} className="mt-1 block font-display text-[1.45rem] leading-tight after:absolute after:inset-0">
-                      {i.name}
-                    </Link>
-                  </td>
-                  <td className="py-5 pe-6 text-ink-soft">{i.processLabel}</td>
-                  <td className="py-5 pe-6 text-ink-soft">
-                    <span className="num">{i.grade}</span> · {i.tierLabel}
-                  </td>
-                  <td className="num py-5 pe-6 whitespace-nowrap text-ink-soft" dir="ltr">
-                    {i.altitude}
-                  </td>
-                  <td className="max-w-64 py-5 pe-6 text-ink-soft">{i.notes.join(" · ")}</td>
-                  <td className="py-5 pe-4">
-                    <Status status={i.status} label={i.statusLabel} />
-                  </td>
-                  <td className="py-5">
-                    {i.status !== "sold_out" && <TrayToggle code={i.lotCode} addLabel={labels.addSample} addedLabel={labels.added} />}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {/* Mobile and tablet: stacked rows */}
-          <ul className="border-b border-line lg:hidden">
+          {/* One list for every screen size: rows reflow instead of switching layouts. */}
+          <ul className="border-b border-line">
             {shown.map((i) => (
-              <li key={i.id} className="relative grid grid-cols-[4.5rem_1fr_auto] gap-4 border-t border-line py-5">
-                <div className="photo relative aspect-square">
-                  {i.image && <Image src={i.image} alt="" fill sizes="72px" className="object-cover" />}
-                </div>
-                <div className="min-w-0">
-                  <p className="num text-[0.68rem] font-semibold tracking-[0.12em] text-ink-mute uppercase">{i.lotCode}</p>
-                  <Link href={i.href} className="mt-1 block font-display text-xl leading-tight after:absolute after:inset-0">
-                    {i.name}
-                  </Link>
-                  <p className="mt-2 text-sm text-ink-soft">
-                    {i.processLabel} · <span className="num">{i.grade}</span> ·{" "}
-                    <span className="num" dir="ltr">
-                      {i.altitude}
-                    </span>
-                  </p>
-                  <p className="mt-1 truncate text-sm text-ink-mute">{i.notes.join(" · ")}</p>
-                  <div className="mt-2">
-                    <Status status={i.status} label={i.statusLabel} />
-                  </div>
-                </div>
-                <div>
-                  {i.status !== "sold_out" && <TrayToggle code={i.lotCode} addLabel={labels.addSample} addedLabel={labels.added} />}
-                </div>
-              </li>
+              <LotRow
+                key={i.id}
+                lot={{
+                  href: i.href,
+                  image: i.image,
+                  lotCode: i.lotCode,
+                  name: i.name,
+                  origin: i.origin,
+                  process: i.processLabel,
+                  grade: `${i.grade} · ${i.tierLabel}`,
+                  altitude: i.altitude,
+                  notes: i.notes,
+                  status: i.status,
+                  statusLabel: i.statusLabel,
+                }}
+                labels={{
+                  process: labels.colProcess,
+                  grade: labels.colGrade,
+                  altitude: labels.colAltitude,
+                  status: labels.colStatus,
+                  addSample: labels.addSample,
+                  added: labels.added,
+                }}
+              />
             ))}
           </ul>
         </>
       )}
     </div>
-  );
-}
-
-function Status({ status, label }: { status: string; label: string }) {
-  return (
-    <span className="inline-flex items-center gap-2 text-sm whitespace-nowrap">
-      <span
-        className={cn(
-          "size-1.5 rounded-full",
-          status === "spot" ? "bg-forest" : status === "sold_out" ? "bg-ink-mute/40" : status === "afloat" ? "bg-[#c9973b]" : "bg-cherry",
-        )}
-      />
-      {label}
-    </span>
   );
 }

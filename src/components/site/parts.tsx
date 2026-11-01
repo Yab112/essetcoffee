@@ -6,7 +6,7 @@ import { splitNotes, tr, type Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/i18n/paths";
 import { cn } from "@/lib/utils";
 import { Arrow } from "./icons";
-import { TrayToggle } from "./sample-tray";
+import { LotRow } from "./lot-row";
 
 /** Headline copy may mark emphasis with *asterisks*; it renders as an italic accent. */
 export function Rich({ text }: { text: string }) {
@@ -94,48 +94,43 @@ export function StatusDot({ status, label }: { status: string; label: string }) 
   );
 }
 
-/** One lot as an editorial row: used on the home page and offer list. */
+/** One lot as a spec row, from a database coffee (home page, region pages). */
 export function CoffeeRow({ coffee, locale, t, index }: { coffee: CoffeeWithOrigin; locale: Locale; t: Dictionary; index?: number }) {
-  const notes = splitNotes(coffee.notes, locale);
-  const url = href(locale, `/coffees/${coffee.slug}`);
+  const alt =
+    coffee.altitudeMin || coffee.altitudeMax
+      ? [coffee.altitudeMin, coffee.altitudeMax].filter(Boolean).map((n) => n!.toLocaleString("en-US")).join("–") + ` ${t.common.masl}`
+      : "—";
   return (
-    <li className="group relative grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 border-t border-line py-6 md:grid-cols-[4.5rem_minmax(0,2.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)_8rem_auto] md:py-7">
-      <div className="photo relative hidden aspect-square w-[4.5rem] md:block">
-        {coffee.images[0] && <Image src={coffee.images[0]} alt="" fill sizes="72px" className="object-cover" />}
-      </div>
-      <div className="min-w-0">
-        <p className="num text-[0.7rem] font-semibold tracking-[0.14em] text-ink-mute uppercase">
-          {index !== undefined && <span className="me-2">{String(index + 1).padStart(2, "0")}</span>}
-          {coffee.lotCode}
-        </p>
-        <h3 className="mt-1.5 font-display text-[1.6rem] leading-tight">
-          <Link href={url} className="after:absolute after:inset-0">
-            {tr(coffee.name, locale)}
-          </Link>
-        </h3>
-      </div>
-      <div className="col-span-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-ink-soft md:contents">
-        <p>
-          <span className="text-ink-mute md:hidden">{t.common.process}: </span>
-          {t.process[coffee.process]}
-        </p>
-        <p>
-          <span className="text-ink-mute md:hidden">{t.common.grade}: </span>
-          <span className="num">{coffee.grade}</span> · {t.tier[coffee.tier]}
-        </p>
-        <p className="w-full truncate md:w-auto">{notes.join(" · ")}</p>
-        <StatusDot status={coffee.status} label={t.status[coffee.status]} />
-      </div>
-      <div className="col-start-2 row-start-1 md:col-start-auto md:row-start-auto">
-        {coffee.status !== "sold_out" && <TrayToggle code={coffee.lotCode} addLabel={t.coffees.addSample} addedLabel={t.coffees.added} />}
-      </div>
-    </li>
+    <LotRow
+      index={index}
+      lot={{
+        href: href(locale, `/coffees/${coffee.slug}`),
+        image: coffee.images[0] ?? null,
+        lotCode: coffee.lotCode,
+        name: tr(coffee.name, locale),
+        origin: coffee.origin ? tr(coffee.origin.name, locale) : "",
+        process: t.process[coffee.process],
+        grade: `${coffee.grade} · ${t.tier[coffee.tier]}`,
+        altitude: alt,
+        notes: splitNotes(coffee.notes, locale),
+        status: coffee.status,
+        statusLabel: t.status[coffee.status],
+      }}
+      labels={{
+        process: t.common.process,
+        grade: t.common.grade,
+        altitude: t.common.altitude,
+        status: t.common.status,
+        addSample: t.coffees.addSample,
+        added: t.coffees.added,
+      }}
+    />
   );
 }
 
 export function PageIntro({ label, title, body, children }: { label?: string; title: string; body?: string; children?: React.ReactNode }) {
   return (
-    <section className="wrap pt-[calc(var(--header-h)+4rem)] pb-14 md:pt-[calc(var(--header-h)+7rem)] md:pb-20">
+    <section className="wrap pt-[calc(var(--header-h)+2.5rem)] pb-10 md:pt-[calc(var(--header-h)+4rem)] md:pb-14">
       <div className="hero-in max-w-5xl">
         {label && <p className="eyebrow">{label}</p>}
         <h1 className="mt-5 font-display text-display-lg text-balance">

@@ -50,7 +50,7 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
       </section>
 
       {/* Route */}
-      <section className="wrap pt-24 md:pt-32">
+      <section className="wrap pt-24 md:pt-24">
         <div className="section-rule reveal">
           <p className="eyebrow">{e.routeTitle}</p>
         </div>
@@ -75,7 +75,7 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
       </section>
 
       {/* Steps, each with a photo */}
-      <section className="wrap py-24 md:py-32">
+      <section className="wrap py-16 md:py-24">
         <SectionHead label={t.nav.export} title={e.stepsTitle} />
         <ol className="snap-row -mx-[var(--gutter)] mt-14 flex gap-5 overflow-x-auto px-[var(--gutter)] pb-2 md:mx-0 md:mt-20 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-16 md:overflow-visible md:px-0">
           {e.steps.map((st, i) => (
@@ -94,7 +94,7 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
       </section>
 
       {/* Terms as figures */}
-      <section className="bg-mist py-24 md:py-32">
+      <section className="bg-mist py-16 md:py-24">
         <div className="wrap">
           <SectionHead label={t.nav.export} title={e.termsTitle} />
           <dl className="mt-14 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3 md:mt-20">
@@ -112,7 +112,7 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
       </section>
 
       {/* Documents as paper */}
-      <section className="wrap py-24 md:py-32">
+      <section className="wrap py-16 md:py-24">
         <SectionHead label={t.common.lot} title={e.docsTitle} />
         <ul className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-3 md:mt-20 lg:grid-cols-4 lg:gap-6">
           {e.docs.map((d, i) => (
@@ -130,7 +130,7 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
 
       {/* FAQ */}
       <section className="border-t border-line">
-        <div className="wrap grid gap-12 py-24 md:grid-cols-12 md:gap-8 md:py-32">
+        <div className="wrap grid gap-12 py-16 md:grid-cols-12 md:gap-8 md:py-24">
           <h2 className="reveal font-display text-display-md text-balance md:col-span-4">{e.faqTitle}</h2>
           <div className="md:col-span-7 md:col-start-6">
             {e.faq.map((f) => (
@@ -152,7 +152,7 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
       {/* CTA */}
       <section className="relative isolate overflow-hidden bg-forest-950 text-paper">
         <Image src={PHOTOS.aerialValley} alt="" fill sizes="100vw" className="-z-10 object-cover opacity-30" />
-        <div className="wrap py-28 md:py-36">
+        <div className="wrap py-20 md:py-24">
           <div className="reveal max-w-3xl">
             <h2 className="font-display text-display-lg text-balance">{e.steps[0].title}</h2>
             <p className="mt-8 max-w-xl text-lead text-paper/80">{e.steps[0].body}</p>

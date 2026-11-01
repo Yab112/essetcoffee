@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_META, type Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/i18n/paths";
 import { Arrow, Chevron, Close, Globe, MenuIcon } from "./icons";
 import { Logo } from "./logo";
-import { CloseOnNavigate, LanguageLinks, MenuClose, NavLink } from "./nav-client";
+import { CloseOnNavigate, HeroWatcher, LanguageLinks, MenuClose, NavLink } from "./nav-client";
 
 export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   const items = [
@@ -18,6 +19,9 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
 
   return (
     <header className="site-header fixed inset-x-0 top-0 z-50">
+      <Suspense fallback={null}>
+        <HeroWatcher />
+      </Suspense>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:bg-paper focus:px-4 focus:py-2 focus:text-ink">
         {t.nav.skip}
       </a>

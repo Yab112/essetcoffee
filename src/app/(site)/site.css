@@ -312,20 +312,23 @@
   color: var(--hdr-fg);
   box-shadow: 0 1px 0 var(--hdr-line);
 }
-body:has([data-hero]) .site-header {
+:root:not([data-hero-checked]) body:has([data-hero]) .site-header,
+:root[data-has-hero] .site-header {
   --hdr-bg: transparent;
   --hdr-fg: var(--color-paper);
   --hdr-line: transparent;
 }
 @supports (animation-timeline: scroll()) {
-  body:has([data-hero]) .site-header {
+  :root:not([data-hero-checked]) body:has([data-hero]) .site-header,
+:root[data-has-hero] .site-header {
     animation: header-solid linear both;
     animation-timeline: scroll(root);
     animation-range: 0 40vh;
   }
 }
 @supports not (animation-timeline: scroll()) {
-  body:has([data-hero]) .site-header {
+  :root:not([data-hero-checked]) body:has([data-hero]) .site-header,
+:root[data-has-hero] .site-header {
     --hdr-bg: color-mix(in oklab, var(--color-forest-950) 55%, transparent);
     backdrop-filter: blur(8px);
   }
@@ -616,87 +619,5 @@ details > summary::-webkit-details-marker {
   font-size: clamp(4.5rem, 19vw, 19rem);
   line-height: 0.8;
   letter-spacing: -0.04em;
-}
-
-/* The coffee branch moves like a branch in a light breeze. */
-.branch-sway {
-  transform-origin: 70px 690px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .branch-sway {
-    animation: branch-sway 9s ease-in-out infinite alternate;
-  }
-}
-@keyframes branch-sway {
-  from {
-    rotate: -1.2deg;
-  }
-  to {
-    rotate: 1.4deg;
-  }
-}
-
-/* A dot travelling the export route, Addis → Djibouti → your port. */
-.route-runner {
-  inset-inline-start: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .route-runner {
-    animation: route-run 6s var(--ease-out-soft) infinite;
-  }
-}
-@keyframes route-run {
-  0% {
-    inset-inline-start: 0;
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    inset-inline-start: 100%;
-    opacity: 0;
-  }
-}
-
-/* Shipping documents drawn as sheets of paper with a folded corner. */
-.doc-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1rem;
-  aspect-ratio: 3 / 3.6;
-  padding: 1.25rem;
-  background: #fbf8f2;
-  border: 1px solid var(--color-line);
-  clip-path: polygon(0 0, calc(100% - 1.5rem) 0, 100% 1.5rem, 100% 100%, 0 100%);
-  transition:
-    translate 0.4s var(--ease-out-soft),
-    box-shadow 0.4s;
-}
-.doc-card::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  inset-inline-end: 0;
-  width: 1.5rem;
-  height: 1.5rem;
-  background: linear-gradient(225deg, var(--color-paper) 50%, var(--color-line) 50%);
-}
-[dir="rtl"] .doc-card {
-  clip-path: polygon(1.5rem 0, 100% 0, 100% 100%, 0 100%, 0 1.5rem);
-}
-[dir="rtl"] .doc-card::after {
-  background: linear-gradient(135deg, var(--color-paper) 50%, var(--color-line) 50%);
-}
-.doc-lines {
-  flex: 1;
-  background: repeating-linear-gradient(180deg, transparent 0 11px, var(--color-line) 11px 12px);
-  mask: linear-gradient(90deg, #000 70%, transparent);
-  opacity: 0.8;
 }
 

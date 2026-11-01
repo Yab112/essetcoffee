@@ -138,7 +138,7 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
       </section>
 
       {/* ---------- Where it grows + story ---------- */}
-      <section className="wrap py-24 md:py-32">
+      <section className="wrap py-16 md:py-24">
         <div className="grid gap-14 md:grid-cols-12 md:gap-8">
           <div className="reveal md:col-span-5 md:sticky md:top-[calc(var(--header-h)+2rem)] md:self-start">
             <div className="section-rule">
@@ -193,7 +193,7 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
 
       {/* ---------- Cup character ---------- */}
       <section className="bg-forest text-paper" data-tone="dark">
-        <div className="wrap grid gap-14 py-24 md:grid-cols-12 md:gap-8 md:py-32">
+        <div className="wrap grid gap-14 py-16 md:grid-cols-12 md:gap-8 md:py-24">
           <div className="reveal md:col-span-6">
             <div className="section-rule" data-tone="dark">
               <p className="eyebrow text-forest-300!">{o.cup}</p>
@@ -224,7 +224,7 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
       </section>
 
       {/* ---------- Spec sheet ---------- */}
-      <section className="wrap py-24 md:py-32">
+      <section className="wrap py-16 md:py-24">
         <div className="grid gap-10 md:grid-cols-12 md:gap-8">
           <div className="reveal md:col-span-4">
             <div className="section-rule">
@@ -244,7 +244,7 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
       </section>
 
       {/* ---------- Coffees ---------- */}
-      <section id="lots" className="bg-mist py-24 md:py-32">
+      <section id="lots" className="bg-mist py-16 md:py-24">
         <div className="wrap">
           <div className="reveal flex flex-wrap items-end justify-between gap-6">
             <h2 className="font-display text-display-md text-balance">{fmt(o.coffeesFrom, { origin: name })}</h2>
@@ -269,7 +269,7 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
 
       {/* ---------- Other regions ---------- */}
       {others.length > 0 && (
-        <section className="wrap py-24 md:py-32">
+        <section className="wrap py-16 md:py-24">
           <div className="section-rule reveal">
             <p className="eyebrow">{o.otherRegions}</p>
           </div>

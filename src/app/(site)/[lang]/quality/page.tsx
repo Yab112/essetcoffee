@@ -35,7 +35,7 @@ export default async function QualityPage({ params }: PageProps<"/[lang]/quality
       <PhotoHero label={t.nav.quality} title={q.title} body={q.intro} image={PHOTOS.dryingBedsBlue} />
 
       {/* Principles, each with a photo */}
-      <section className="wrap py-24 md:py-32">
+      <section className="wrap py-16 md:py-24">
         <SectionHead label={t.nav.quality} title={q.principlesTitle} />
         <ol className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 md:mt-20 lg:grid-cols-4">
           {q.principles.map((p, i) => (
@@ -54,10 +54,10 @@ export default async function QualityPage({ params }: PageProps<"/[lang]/quality
       </section>
 
       {/* Grades as a scale of defects */}
-      <section className="bg-mist py-24 md:py-32">
+      <section className="bg-mist py-16 md:py-24">
         <div className="wrap">
           <SectionHead label={t.common.grade} title={q.gradingTitle} body={q.gradingBody} />
-          <div className="reveal mt-14 md:mt-20">
+          <div className="reveal mt-10 md:mt-14">
             <div className="flex justify-between text-xs text-ink-mute">
               <span>{q.scaleLabel}</span>
               <span className="flex gap-5">
@@ -99,7 +99,7 @@ export default async function QualityPage({ params }: PageProps<"/[lang]/quality
 
       {/* Traceability with a real lot record */}
       <section className="bg-forest text-paper">
-        <div className="wrap grid items-center gap-14 py-24 md:grid-cols-12 md:gap-8 md:py-32">
+        <div className="wrap grid items-center gap-14 py-16 md:grid-cols-12 md:gap-8 md:py-24">
           <div className="reveal md:col-span-6">
             <p className="eyebrow text-forest-300!">{t.common.origin}</p>
             <h2 className="mt-5 font-display text-display-md text-balance">{q.traceTitle}</h2>
@@ -146,7 +146,7 @@ export default async function QualityPage({ params }: PageProps<"/[lang]/quality
       </section>
 
       {/* Checks */}
-      <section className="wrap py-24 md:py-32">
+      <section className="wrap py-16 md:py-24">
         <SectionHead label={t.nav.quality} title={q.checksTitle} />
         <ol className="mt-14 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3 md:mt-20">
           {q.checks.map((c, i) => (

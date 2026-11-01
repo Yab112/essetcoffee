@@ -30,7 +30,7 @@ export default async function OriginsPage({ params }: PageProps<"/[lang]/origins
       <PageIntro label={t.nav.origins} title={t.origins.title} body={t.origins.intro} />
 
       {/* ---------- Map and comparison: the overview a buyer scans first ---------- */}
-      <section className="wrap pb-24 md:pb-32">
+      <section className="wrap pb-16 md:pb-24">
         <div className="grid gap-12 md:grid-cols-12 md:gap-8">
           {/* Centred against the table, with a line of context underneath. */}
           <div className="reveal md:col-span-4 md:self-center">
@@ -98,7 +98,7 @@ export default async function OriginsPage({ params }: PageProps<"/[lang]/origins
         </div>
       </section>
 
-      <section className="wrap pb-24 md:pb-36">
+      <section className="wrap pb-16 md:pb-24">
         <ol className="space-y-24 md:space-y-36">
           {origins.map((o, i) => {
             const flip = i % 2 === 1;
