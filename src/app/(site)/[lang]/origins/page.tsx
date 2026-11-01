@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Altitude, PageIntro, TextLink } from "@/components/site/parts";
+import { EthiopiaMap } from "@/components/site/ethiopia-map";
+import { Altitude, harvestWindow, Meter, PageIntro, Rich, TextLink } from "@/components/site/parts";
 import { getOrigins } from "@/lib/data/site";
 import { getDictionary, LOCALE_META, LOCALES, resolveLocale, splitNotes, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
@@ -20,14 +21,6 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/origins">)
   };
 }
 
-/** "Oct – Jan" from [10, 11, 12, 1]. */
-function harvestWindow(months: number[], names: string[]) {
-  if (!months.length) return "—";
-  const first = names[months[0] - 1];
-  const last = names[months[months.length - 1] - 1];
-  return first === last ? first : `${first} – ${last}`;
-}
-
 export default async function OriginsPage({ params }: PageProps<"/[lang]/origins">) {
   const locale = await resolveLocale(params);
   const [t, origins] = await Promise.all([getDictionary(locale), getOrigins()]);
@@ -35,6 +28,68 @@ export default async function OriginsPage({ params }: PageProps<"/[lang]/origins
   return (
     <>
       <PageIntro label={t.nav.origins} title={t.origins.title} body={t.origins.intro} />
+
+      {/* ---------- Map and comparison: the overview a buyer scans first ---------- */}
+      <section className="wrap pb-24 md:pb-32">
+        <div className="grid gap-12 md:grid-cols-12 md:gap-8">
+          <div className="reveal md:col-span-4">
+            <EthiopiaMap
+              regions={origins.map((o) => ({ name: tr(o.name, locale), lat: o.lat, lng: o.lng }))}
+              labels="numbers"
+              className="w-full"
+            />
+          </div>
+          <div className="reveal md:col-span-8">
+            <div className="section-rule">
+              <p className="eyebrow">{t.origins.region}</p>
+            </div>
+            <h2 className="mt-8 font-display text-display-sm">
+              <Rich text={t.origins.compareTitle} />
+            </h2>
+            <p className="mt-3 max-w-xl text-ink-soft">{t.origins.compareBody}</p>
+            <div className="-mx-[var(--gutter)] mt-8 overflow-x-auto px-[var(--gutter)] md:mx-0 md:px-0">
+              <table className="w-full min-w-[46rem] text-sm">
+                <thead>
+                  <tr className="border-b border-line text-start text-xs text-ink-mute">
+                    <th className="py-3 pe-4 text-start font-medium">{t.origins.region}</th>
+                    <th className="py-3 pe-4 text-start font-medium">{t.common.altitude}</th>
+                    <th className="py-3 pe-4 text-start font-medium">{t.origins.processes}</th>
+                    <th className="py-3 pe-4 text-start font-medium">{t.origins.grades}</th>
+                    <th className="py-3 pe-4 text-start font-medium">{t.origins.acidity}</th>
+                    <th className="py-3 text-start font-medium">{t.origins.body}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {origins.map((o, i) => (
+                    <tr key={o.id} className="group relative border-b border-line hover:bg-mist/60">
+                      <th scope="row" className="py-3.5 pe-4 text-start font-display text-xl font-normal">
+                        <Link href={href(locale, `/origins/${o.slug}`)} className="flex items-baseline gap-3 after:absolute after:inset-0">
+                          <span className="num w-4 font-sans text-xs font-bold text-forest">{i + 1}</span>
+                          <span className="group-hover:underline">{tr(o.name, locale)}</span>
+                        </Link>
+                      </th>
+                      <td className="py-3.5 pe-4 whitespace-nowrap text-ink-soft">
+                        <Altitude min={o.altitudeMin} max={o.altitudeMax} unit="m" />
+                      </td>
+                      <td className="py-3.5 pe-4 text-ink-soft">
+                        {o.processes.map((p) => t.process[p as keyof typeof t.process] ?? p).join(", ") || "—"}
+                      </td>
+                      <td className="num py-3.5 pe-4 text-ink-soft">{o.grades ?? "—"}</td>
+                      <td className="py-3.5 pe-4">
+                        <Meter value={o.acidity} label={t.origins.acidity} />
+                      </td>
+                      <td className="py-3.5">
+                        <Meter value={o.body} label={t.origins.body} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-4 text-xs text-ink-mute">{t.origins.typicalNote}</p>
+          </div>
+        </div>
+      </section>
 
       <section className="wrap pb-24 md:pb-36">
         <ol className="space-y-24 md:space-y-36">
@@ -74,6 +129,12 @@ export default async function OriginsPage({ params }: PageProps<"/[lang]/origins
                       <dt className="text-ink-mute">{t.origins.harvestWindow}</dt>
                       <dd>{harvestWindow(o.harvestMonths, t.months)}</dd>
                     </div>
+                    {o.grades && (
+                      <div className="flex justify-between gap-6 py-3">
+                        <dt className="text-ink-mute">{t.origins.grades}</dt>
+                        <dd className="num">{o.grades}</dd>
+                      </div>
+                    )}
                     {profile.length > 0 && (
                       <div className="flex justify-between gap-6 py-3">
                         <dt className="shrink-0 text-ink-mute">{t.origins.profile}</dt>

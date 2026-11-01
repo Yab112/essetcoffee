@@ -36,7 +36,7 @@ export function InquiryForm({ locale, labels, offerHref }: { locale: Locale; lab
   const [state, action, pending] = useActionState<InquiryState, FormData>(submitInquiry, undefined);
   const tray = useTray();
   const [kind, setKind] = useState<Kind>("sample");
-  const [extraLot, setExtraLot] = useState<string | null>(null);
+  const [extraLots, setExtraLots] = useState<string[]>([]);
 
   // Read ?type= and ?lot= once on mount; the page HTML itself is static.
   useEffect(() => {
@@ -45,8 +45,9 @@ export function InquiryForm({ locale, labels, offerHref }: { locale: Locale; lab
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from URL
     if (t === "sample" || t === "quote" || t === "contact" || t === "meeting") setKind(t);
     else setKind("contact");
-    const lot = q.get("lot");
-    if (lot && /^[A-Za-z0-9-]{2,40}$/.test(lot)) setExtraLot(lot);
+    // One lot code, or several separated by commas (e.g. "samples from this region").
+    const lots = (q.get("lot") ?? "").split(",").filter((l) => /^[A-Za-z0-9-]{2,40}$/.test(l)).slice(0, 12);
+    if (lots.length) setExtraLots(lots);
   }, []);
 
   useEffect(() => {
@@ -54,7 +55,7 @@ export function InquiryForm({ locale, labels, offerHref }: { locale: Locale; lab
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state?.ok]);
 
-  const lots = [...new Set([...(extraLot ? [extraLot] : []), ...tray.lots])];
+  const lots = [...new Set([...extraLots, ...tray.lots])];
   const showLots = kind === "sample" || kind === "quote";
   const f = state?.fields ?? {};
 
@@ -110,7 +111,10 @@ export function InquiryForm({ locale, labels, offerHref }: { locale: Locale; lab
                     type="button"
                     aria-label={`Remove ${l}`}
                     className="flex size-6 items-center justify-center rounded-full hover:bg-forest/10"
-                    onClick={() => (l === extraLot ? setExtraLot(null) : tray.toggle(l))}
+                    onClick={() => {
+                      setExtraLots((x) => x.filter((y) => y !== l));
+                      if (tray.lots.includes(l)) tray.toggle(l);
+                    }}
                   >
                     <Close className="size-3.5" />
                   </button>

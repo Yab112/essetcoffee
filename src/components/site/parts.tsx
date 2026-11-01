@@ -147,3 +147,23 @@ export function PageIntro({ label, title, body, children }: { label?: string; ti
     </section>
   );
 }
+
+/** A 1–5 rating as five short bars, with the number for screen readers. */
+export function Meter({ value, label }: { value: number | null; label: string }) {
+  if (!value) return <span className="text-ink-mute">—</span>;
+  return (
+    <span className="meter" role="img" aria-label={`${label}: ${value} / 5`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <span key={n} data-on={n <= value || undefined} />
+      ))}
+    </span>
+  );
+}
+
+/** "Oct – Jan" from [10, 11, 12, 1]. */
+export function harvestWindow(months: number[], names: string[]) {
+  if (!months.length) return "—";
+  const first = names[months[0] - 1];
+  const last = names[months[months.length - 1] - 1];
+  return first === last ? first : `${first} – ${last}`;
+}

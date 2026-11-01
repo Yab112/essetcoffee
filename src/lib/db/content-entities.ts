@@ -25,6 +25,29 @@ export interface Origin {
   harvestMonths: number[];
   /** Typical flavour words for the region, English keys. */
   profile: Localized;
+  /** Administrative zone and regional state, e.g. "Gedeo Zone, South Ethiopia". */
+  zone: Localized;
+  /** Main growing districts (woredas), comma separated. */
+  keyAreas: string | null;
+  varieties: string | null;
+  /** Processes the region is known for (CoffeeProcess keys). */
+  processes: string[];
+  /** Typical export grade range, e.g. "G1–G2". */
+  grades: string | null;
+  soil: Localized;
+  /** Annual rainfall, e.g. "1,200–1,800 mm". */
+  rainfall: string | null;
+  /** Cup character on a 1–5 scale (typical for the region). */
+  acidity: number | null;
+  body: number | null;
+  sweetness: number | null;
+  /** Who buys it and how it is used: roast style, menus, blends. */
+  bestFor: Localized;
+  /** What Eset does in the region: own farm, partner stations, etc. */
+  ourWork: Localized;
+  /** Centre of the growing area, for the map. */
+  lat: number | null;
+  lng: number | null;
   image: string | null;
   published: boolean;
   sortOrder: number;
@@ -155,6 +178,20 @@ export const OriginEntity = new EntitySchema<Origin>({
     altitudeMax: { type: "int", nullable: true, name: "altitude_max" },
     harvestMonths: { type: "int", array: true, default: () => "'{}'", name: "harvest_months" },
     profile: localized(),
+    zone: localized(),
+    keyAreas: { type: "varchar", length: 240, nullable: true, name: "key_areas" },
+    varieties: { type: "varchar", length: 240, nullable: true },
+    processes: { type: "varchar", array: true, default: () => "'{}'" },
+    grades: { type: "varchar", length: 40, nullable: true },
+    soil: localized(),
+    rainfall: { type: "varchar", length: 40, nullable: true },
+    acidity: { type: "smallint", nullable: true },
+    body: { type: "smallint", nullable: true },
+    sweetness: { type: "smallint", nullable: true },
+    bestFor: { ...localized(), name: "best_for" },
+    ourWork: { ...localized(), name: "our_work" },
+    lat: { type: "real", nullable: true },
+    lng: { type: "real", nullable: true },
     image: { type: "text", nullable: true },
     published: { type: "boolean", default: true },
     sortOrder: { type: "int", default: 0, name: "sort_order" },
