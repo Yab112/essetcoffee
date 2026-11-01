@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { Archive, Check, CircleDot, Eye, MoreHorizontal, Star, Tag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { deleteFeedback, updateFeedback, type FeedbackPatch } from "@/app/admin/actions";
+import { deleteFeedback, updateFeedback, type FeedbackPatch } from "@/server/admin-actions";
 import {
   AlertDialog,
   AlertDialogAction,

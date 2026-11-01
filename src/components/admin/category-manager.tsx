@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { deleteCategory, saveCategory } from "@/app/admin/actions";
+import { deleteCategory, saveCategory } from "@/server/admin-actions";
 import {
   AlertDialog,
   AlertDialogAction,

@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // TypeORM dynamically requires optional drivers; keep it out of the bundle.
   serverExternalPackages: ["typeorm", "pg"],
+  images: {
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
+  },
   turbopack: {
     rules: {
       "*.css": {
