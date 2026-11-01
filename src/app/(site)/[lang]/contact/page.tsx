@@ -6,7 +6,7 @@ import { getSettings } from "@/lib/data/site";
 import { getDictionary, resolveLocale } from "@/lib/i18n";
 import { localeAlternates } from "@/lib/i18n/metadata";
 import { href } from "@/lib/i18n/paths";
-import { PHOTOS } from "@/lib/photos";
+import { getMedia } from "@/lib/content/media";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/contact">): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/contact">)
 
 export default async function ContactPage({ params }: PageProps<"/[lang]/contact">) {
   const locale = await resolveLocale(params);
-  const [t, settings] = await Promise.all([getDictionary(locale), getSettings()]);
+  const [t, settings, m] = await Promise.all([getDictionary(locale), getSettings(), getMedia()]);
   const c = t.contact;
   const { contact } = settings;
   const wa = contact.whatsapp?.replace(/[^\d]/g, "");
@@ -64,7 +64,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
         <aside className="lg:col-span-4 lg:col-start-9">
           <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
             <div className="photo aspect-[4/5]">
-              <Image src={PHOTOS.founderBaskets} alt="" fill sizes="(min-width: 1024px) 30vw, 100vw" className="object-cover" />
+              <Image src={m["contact.photo"]} alt="" fill sizes="(min-width: 1024px) 30vw, 100vw" className="object-cover" />
             </div>
             <h2 className="eyebrow mt-10">{c.direct}</h2>
             <dl className="mt-4 border-t border-line text-sm">

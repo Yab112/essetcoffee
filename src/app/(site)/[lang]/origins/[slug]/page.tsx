@@ -9,7 +9,7 @@ import { TrayBar } from "@/components/site/sample-tray";
 import { getCoffees, getOrigin, getOrigins } from "@/lib/data/site";
 import { fmt, getDictionary, LOCALE_META, LOCALES, resolveLocale, splitNotes, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
-import { PHOTOS } from "@/lib/photos";
+import { getMedia } from "@/lib/content/media";
 
 export async function generateStaticParams() {
   const origins = await getOrigins();
@@ -32,23 +32,10 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/origins/[s
   };
 }
 
-const FIELD_PHOTOS = [
-  PHOTOS.handCherries,
-  PHOTOS.sorting,
-  PHOTOS.dryingBedsClose,
-  PHOTOS.elders,
-  PHOTOS.founderPicking,
-  PHOTOS.farmerBag,
-  PHOTOS.cherriesSunlit,
-  PHOTOS.dryingBedsBlue,
-  PHOTOS.community,
-  PHOTOS.cherriesBranch,
-];
-
 export default async function OriginPage({ params }: PageProps<"/[lang]/origins/[slug]">) {
   const locale = await resolveLocale(params);
   const { slug } = await params;
-  const [t, origin, coffees, origins] = await Promise.all([getDictionary(locale), getOrigin(slug), getCoffees(), getOrigins()]);
+  const [t, origin, coffees, origins, media] = await Promise.all([getDictionary(locale), getOrigin(slug), getCoffees(), getOrigins(), getMedia()]);
   if (!origin) notFound();
 
   const name = tr(origin.name, locale);
@@ -66,7 +53,7 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
   const index = origins.findIndex((x) => x.id === origin.id);
   // Field photos for the story column: rotate through the pool so each region
   // gets a different pair, never repeating its own hero photo.
-  const pool = FIELD_PHOTOS.filter((p) => p !== origin.image);
+  const pool = Object.entries(media).filter(([k, p]) => k.startsWith("regions.field") && p !== origin.image).map(([, p]) => p);
   const extra = [pool[(index * 2) % pool.length], pool[(index * 2 + 1) % pool.length]];
   const others = origins.filter((x) => x.id !== origin.id);
   const samplesHref = `${href(locale, "/contact")}?type=sample${lots.length ? `&lot=${encodeURIComponent(lots.map((l) => l.lotCode).join(","))}` : ""}`;

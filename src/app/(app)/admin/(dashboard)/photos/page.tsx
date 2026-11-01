@@ -1,0 +1,53 @@
+import { Suspense } from "react";
+import { ContentForm, ImagesField, Section } from "@/components/admin/form-kit";
+import { PageBody, PageHeader } from "@/components/admin/page-header";
+import { Skeleton } from "@/components/ui/skeleton";
+import { pendingByTarget } from "@/lib/access/approvals";
+import { requireStaff } from "@/lib/access/staff";
+import { getMedia, MEDIA_SLOTS } from "@/lib/content/media";
+import { uploadsEnabled } from "@/server/content-actions";
+import { saveMedia } from "@/server/site-content-actions";
+
+export const metadata = { title: "Photos" };
+
+export default function PhotosPage() {
+  return (
+    <>
+      <PageHeader
+        title="Photos"
+        am="ፎቶዎች"
+        description="Every fixed photo on the website, by page. Replace one by uploading; remove it to go back to the original. Coffee, region, journal and team photos are edited on those items."
+      />
+      <Suspense fallback={<PageBody><Skeleton className="h-96" /></PageBody>}>
+        <Photos />
+      </Suspense>
+    </>
+  );
+}
+
+async function Photos() {
+  const staff = await requireStaff("content.view");
+  const [media, uploads, waiting] = await Promise.all([getMedia(), uploadsEnabled(), pendingByTarget("site:media")]);
+  const pages = [...new Set(MEDIA_SLOTS.map((s) => s.page))];
+  const w = waiting.get("site:media");
+  return (
+    <PageBody>
+      <ContentForm
+        action={saveMedia}
+        listHref="/admin"
+        waiting={w ? { id: w.id, by: w.requestedByName, at: String(w.createdAt), mine: w.requestedById === staff.id } : null}
+        aside={<p className="text-[11px] leading-relaxed text-muted-foreground">Use landscape photos for heroes and banners (2400 px wide or more). Large photos are resized before upload.</p>}
+      >
+        {pages.map((page) => (
+          <Section key={page} title={page}>
+            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              {MEDIA_SLOTS.filter((s) => s.page === page).map((s) => (
+                <ImagesField key={s.key} name={s.key} label={s.label} hint={s.hint} value={[media[s.key]]} max={1} uploads={uploads} />
+              ))}
+            </div>
+          </Section>
+        ))}
+      </ContentForm>
+    </PageBody>
+  );
+}

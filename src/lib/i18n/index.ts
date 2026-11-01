@@ -1,5 +1,6 @@
 import "server-only";
 import { notFound } from "next/navigation";
+import { applyCopy, getCopyOverrides } from "@/lib/content/copy";
 import type { Dictionary } from "./dictionaries/en";
 import { isLocale, type Locale } from "./config";
 
@@ -10,7 +11,14 @@ const loaders: Record<Locale, () => Promise<Dictionary>> = {
   am: () => import("./dictionaries/am").then((m) => m.default),
 };
 
+/** The site text for `locale`: the translation file, with any text edited in the admin on top. */
 export async function getDictionary(locale: Locale): Promise<Dictionary> {
+  const [base, overrides] = await Promise.all([loaders[locale](), getCopyOverrides()]);
+  return applyCopy(base, overrides, locale);
+}
+
+/** The translation file only (the admin uses it as the starting point). */
+export async function getBaseDictionary(locale: Locale): Promise<Dictionary> {
   return loaders[locale]();
 }
 

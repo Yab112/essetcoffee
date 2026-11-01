@@ -4,7 +4,7 @@ import { Altitude, PhotoHero, Rich, SectionHead, TextLink } from "@/components/s
 import { getCoffees } from "@/lib/data/site";
 import { getDictionary, LOCALE_META, LOCALES, resolveLocale, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
-import { PHOTOS } from "@/lib/photos";
+import { getMedia } from "@/lib/content/media";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/quality">): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -19,20 +19,19 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/quality">)
   };
 }
 
-const PRINCIPLE_PHOTOS = [PHOTOS.handCherries, PHOTOS.dryingBedsClose, PHOTOS.sorting, PHOTOS.packCups];
 // Upper bound of each grade's defect range, in the order of the grades list.
 const GRADE_MAX = [3, 12, 25, 45, 100];
 
 export default async function QualityPage({ params }: PageProps<"/[lang]/quality">) {
   const locale = await resolveLocale(params);
-  const [t, coffees] = await Promise.all([getDictionary(locale), getCoffees()]);
+  const [t, coffees, m] = await Promise.all([getDictionary(locale), getCoffees(), getMedia()]);
   const q = t.quality;
   // A real lot from the offer list as the traceability example: prefer the farm lot.
   const example = coffees.find((c) => c.slug.includes("bensa")) ?? coffees.find((c) => c.featured) ?? coffees[0];
 
   return (
     <>
-      <PhotoHero label={t.nav.quality} title={q.title} body={q.intro} image={PHOTOS.dryingBedsBlue} />
+      <PhotoHero label={t.nav.quality} title={q.title} body={q.intro} image={m["quality.hero"]} />
 
       {/* Principles, each with a photo */}
       <section className="wrap py-16 md:py-24">
@@ -41,7 +40,7 @@ export default async function QualityPage({ params }: PageProps<"/[lang]/quality
           {q.principles.map((p, i) => (
             <li key={p.title} className="reveal">
               <div className="photo aspect-[4/5]">
-                <Image src={PRINCIPLE_PHOTOS[i % PRINCIPLE_PHOTOS.length]} alt="" fill sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 100vw" className="object-cover" />
+                <Image src={m[`quality.principle${(i % 4) + 1}`]} alt="" fill sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 100vw" className="object-cover" />
               </div>
               <h3 className="mt-6 border-t border-line pt-5 font-display text-[1.5rem] leading-tight">{p.title}</h3>
               <p className="mt-3 leading-relaxed text-ink-soft">{p.body}</p>

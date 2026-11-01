@@ -17,25 +17,17 @@ import { WorldRoutes } from "@/components/site/world-routes";
 import { getCoffees, getOrigins, getPosts, getSettings } from "@/lib/data/site";
 import { fmt, getDictionary, resolveLocale, splitNotes, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
-import { PHOTOS } from "@/lib/photos";
-
-const JOURNEY_PHOTOS = [
-  PHOTOS.handCherries,
-  PHOTOS.dryingBedsBlue,
-  PHOTOS.dryingBedsClose,
-  PHOTOS.sorting,
-  PHOTOS.elders,
-  PHOTOS.farmerBag,
-];
+import { getMedia } from "@/lib/content/media";
 
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const locale = await resolveLocale(params);
-  const [t, coffees, origins, posts, settings] = await Promise.all([
+  const [t, coffees, origins, posts, settings, m] = await Promise.all([
     getDictionary(locale),
     getCoffees(),
     getOrigins(),
     getPosts(),
     getSettings(),
+    getMedia(),
   ]);
   const h = t.home;
   const featured = (
@@ -79,7 +71,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       >
         <div className="hero-photo absolute inset-0 -z-10">
           <Image
-            src={PHOTOS.aerialSunrise}
+            src={m["home.hero"]}
             alt=""
             fill
             priority
@@ -117,7 +109,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       {/* ---------- Facts: dark, so the hero flows straight into it ---------- */}
       <section className="relative isolate overflow-hidden bg-forest-950 text-paper">
-        <LeafBackdrop />
+        <LeafBackdrop src={m["home.facts"]} />
         <div className="wrap">
           <dl className="grid grid-cols-2 md:grid-cols-4">
             {[
@@ -156,7 +148,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <section className="grid md:min-h-[46rem] md:grid-cols-2">
         <div className="reveal-img photo relative aspect-[4/3] md:aspect-auto">
           <Image
-            src={PHOTOS.founderBeds}
+            src={m["home.intro"]}
             alt=""
             fill
             sizes="(min-width: 768px) 50vw, 100vw"
@@ -164,7 +156,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           />
           <div className="photo absolute end-6 bottom-6 hidden aspect-square w-[34%] border-[6px] border-paper lg:block">
             <Image
-              src={PHOTOS.handCherries}
+              src={m["home.introInset"]}
               alt=""
               fill
               sizes="18vw"
@@ -220,7 +212,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <section className="bg-mist pb-16 md:pb-24">
         <div className="relative isolate overflow-hidden bg-forest-950 text-paper">
           <Image
-            src={PHOTOS.dryingBedsClose}
+            src={m["home.offer"]}
             alt=""
             fill
             sizes="100vw"
@@ -332,7 +324,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                     browsers hold back lazy images that are hidden. */}
                 <div className="rx-layer relative" data-layer="0">
                   <Image
-                    src={PHOTOS.aerialValley}
+                    src={m["home.regions"]}
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 34vw, 45vw"
@@ -465,7 +457,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               >
                 <div className="photo aspect-[4/5] bg-forest-900">
                   <Image
-                    src={JOURNEY_PHOTOS[i]}
+                    src={m[`home.journey${(i % 6) + 1}`]}
                     alt=""
                     fill
                     sizes="(min-width: 768px) 30vw, 78vw"
@@ -569,7 +561,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           <div className="grid grid-cols-2 gap-4 md:col-span-6 md:col-start-7">
             <div className="reveal-img photo aspect-[3/4]">
               <Image
-                src={PHOTOS.packCups}
+                src={m["home.roastery1"]}
                 alt=""
                 fill
                 sizes="(min-width: 768px) 25vw, 50vw"
@@ -578,7 +570,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </div>
             <div className="reveal-img photo mt-16 aspect-[3/4]">
               <Image
-                src={PHOTOS.farmerBag}
+                src={m["home.roastery2"]}
                 alt=""
                 fill
                 sizes="(min-width: 768px) 25vw, 50vw"
@@ -695,7 +687,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       {/* ---------- CTA ---------- */}
       <section className="relative isolate overflow-hidden bg-forest-950 text-paper">
         <Image
-          src={PHOTOS.dryingBedsAerial}
+          src={m["home.cta"]}
           alt=""
           fill
           sizes="100vw"

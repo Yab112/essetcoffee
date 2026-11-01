@@ -22,6 +22,8 @@ export const APPROVAL_RULES: Record<string, ApprovalRule> = {
   "content.patch": { approver: "content.publish", ttl: 7 * DAY },
   "content.delete": { approver: "content.publish", ttl: 7 * DAY },
   "settings.save": { approver: "settings.edit", ttl: 7 * DAY },
+  // Page text, photo slots and the logo.
+  "site.save": { approver: "content.publish", ttl: 7 * DAY },
   // Inviting is waivable so the first owner can bring in colleagues; it is
   // still recorded as "approval.waived" in the audit log.
   "staff.invite": { approver: "staff.manage", ttl: 3 * DAY, waivable: true },

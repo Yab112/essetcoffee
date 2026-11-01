@@ -4,10 +4,10 @@ import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_META, type Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/i18n/paths";
 import { Arrow, Chevron, Close, Globe, MenuIcon } from "./icons";
-import { Logo } from "./logo";
+import { Logo, type LogoBrand } from "./logo";
 import { CloseOnNavigate, HeroWatcher, LanguageLinks, MenuClose, NavLink } from "./nav-client";
 
-export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
+export function SiteHeader({ locale, t, brand }: { locale: Locale; t: Dictionary; brand: LogoBrand }) {
   const items = [
     { href: href(locale, "/coffees"), label: t.nav.coffees },
     { href: href(locale, "/origins"), label: t.nav.origins },
@@ -27,7 +27,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
       </a>
       <div className="wrap flex h-[var(--header-h)] items-center gap-8">
         <Link href={href(locale)} className="-my-2 shrink-0 py-2" aria-label={t.meta.siteName}>
-          <Logo className="h-11 md:h-12" label={t.meta.siteName} />
+          <Logo className="h-11 md:h-12" label={t.meta.siteName} brand={brand} />
         </Link>
 
         <nav aria-label="Main" className="hidden flex-1 justify-center lg:flex">
@@ -65,7 +65,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
             </summary>
             <div className="menu-panel fixed inset-0 z-50 flex-col bg-forest-950 text-paper">
               <div className="wrap flex h-[var(--header-h)] items-center justify-between">
-                <Logo className="h-9" />
+                <Logo className="h-9" label={t.meta.siteName} brand={brand} />
                 <MenuClose label={t.nav.close}>
                   <Close />
                 </MenuClose>

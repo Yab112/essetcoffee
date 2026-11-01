@@ -5,7 +5,7 @@ import { Arrow } from "@/components/site/icons";
 import { PhotoHero, SectionHead } from "@/components/site/parts";
 import { getDictionary, LOCALE_META, LOCALES, resolveLocale } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
-import { PHOTOS } from "@/lib/photos";
+import { getMedia } from "@/lib/content/media";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/export">): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -20,16 +20,14 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/export">):
   };
 }
 
-const STEP_PHOTOS = [PHOTOS.dubai, PHOTOS.packCups, PHOTOS.london, PHOTOS.sorting, PHOTOS.farmerBag, PHOTOS.aerialRidge];
-
 export default async function ExportPage({ params }: PageProps<"/[lang]/export">) {
   const locale = await resolveLocale(params);
-  const t = await getDictionary(locale);
+  const [t, m] = await Promise.all([getDictionary(locale), getMedia()]);
   const e = t.export;
 
   return (
     <>
-      <PhotoHero label={t.nav.export} title={e.title} body={e.intro} image={PHOTOS.dryingBedsAerial} />
+      <PhotoHero label={t.nav.export} title={e.title} body={e.intro} image={m["export.hero"]} />
 
       {/* Key figures: the four numbers a buyer asks about first */}
       <section className="bg-forest-950 text-paper">
@@ -80,7 +78,7 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
           {e.steps.map((st, i) => (
             <li key={st.title} className="reveal w-[78vw] shrink-0 sm:w-[46vw] md:w-auto">
               <div className="photo aspect-[4/3]">
-                <Image src={STEP_PHOTOS[i % STEP_PHOTOS.length]} alt="" fill sizes="(min-width: 768px) 30vw, 78vw" className="object-cover" />
+                <Image src={m[`export.step${(i % 6) + 1}`]} alt="" fill sizes="(min-width: 768px) 30vw, 78vw" className="object-cover" />
               </div>
               <div className="mt-6 flex items-baseline gap-4 border-t border-line pt-5">
                 <span className="num font-display text-2xl text-sun italic">{String(i + 1).padStart(2, "0")}</span>
@@ -146,7 +144,7 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
 
       {/* CTA */}
       <section className="relative isolate overflow-hidden bg-forest-950 text-paper">
-        <Image src={PHOTOS.aerialValley} alt="" fill sizes="100vw" className="-z-10 object-cover opacity-30" />
+        <Image src={m["export.cta"]} alt="" fill sizes="100vw" className="-z-10 object-cover opacity-30" />
         <div className="wrap py-20 md:py-24">
           <div className="reveal max-w-3xl">
             <h2 className="font-display text-display-lg text-balance">{e.steps[0].title}</h2>

@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { PHOTOS } from "@/lib/photos";
 
 /**
  * A real photograph of coffee leaves and branches, printed in the brand green
@@ -7,7 +6,7 @@ import { PHOTOS } from "@/lib/photos";
  * `relative isolate` dark section. Fades in from the top so it continues the
  * photo hero above it without a seam.
  */
-export function LeafBackdrop({ src = PHOTOS.cherriesBranch, strength = 0.45 }: { src?: string; strength?: number }) {
+export function LeafBackdrop({ src, strength = 0.45 }: { src: string; strength?: number }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-forest-950">
       <Image

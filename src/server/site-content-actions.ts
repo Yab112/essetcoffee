@@ -1,0 +1,78 @@
+"use server";
+
+import { proposeSiteContent } from "@/lib/access/content-changes";
+import { AccessError, requireStaff } from "@/lib/access/staff";
+import { COPY_SECTIONS, flattenSection } from "@/lib/content/copy";
+import { MEDIA_SLOTS } from "@/lib/content/media";
+import { getBaseDictionary, LOCALES, type Locale } from "@/lib/i18n";
+import type { SaveState } from "./content-actions";
+
+// Saving page text, photo slots and the logo. Each save asks for approval;
+// only real differences from the built-in defaults are stored.
+
+async function asked(run: () => Promise<{ kind: string; replaced?: boolean }>): Promise<SaveState> {
+  try {
+    const o = await run();
+    if (o.kind === "waived") return { ok: true, message: "Saved." };
+    return {
+      ok: true,
+      pending: true,
+      message: o.replaced
+        ? "Your earlier waiting change was replaced with this version. It goes live once someone approves it."
+        : "Sent for approval. It goes live once a second person approves it.",
+    };
+  } catch (err) {
+    if (err instanceof AccessError || (err instanceof Error && !("digest" in err))) return { error: err.message };
+    throw err;
+  }
+}
+
+export async function saveCopy(section: string, _: SaveState, f: FormData): Promise<SaveState> {
+  const staff = await requireStaff("content.edit");
+  const meta = COPY_SECTIONS.find((s) => s.key === section);
+  if (!meta) return { error: "Unknown section." };
+  const base = Object.fromEntries(
+    await Promise.all(
+      LOCALES.map(async (l) => {
+        const d = (await getBaseDictionary(l)) as unknown as Record<string, unknown>;
+        return [l, new Map(flattenSection(d[section]))] as const;
+      }),
+    ),
+  ) as Record<Locale, Map<string, string>>;
+
+  const value: Record<string, Partial<Record<Locale, string>>> = {};
+  for (const [path] of base.en) {
+    for (const l of LOCALES) {
+      const v = String(f.get(`${path}.${l}`) ?? "").trim();
+      if (!v || v.length > 4000) continue;
+      if (v !== base[l].get(path)) (value[path] ??= {})[l] = v;
+    }
+  }
+  return asked(() => proposeSiteContent(staff, `copy.${section}`, value, meta.label));
+}
+
+export async function saveMedia(_: SaveState, f: FormData): Promise<SaveState> {
+  const staff = await requireStaff("content.edit");
+  const value: Record<string, string> = {};
+  for (const slot of MEDIA_SLOTS) {
+    let url: string | undefined;
+    try {
+      url = (JSON.parse(String(f.get(slot.key) ?? "[]")) as string[])[0];
+    } catch {
+      url = undefined;
+    }
+    if (url && /^https?:\/\/|^\//.test(url) && url.length < 600 && url !== slot.fallback) value[slot.key] = url;
+  }
+  return asked(() => proposeSiteContent(staff, "media", value));
+}
+
+export async function saveBrand(_: SaveState, f: FormData): Promise<SaveState> {
+  const staff = await requireStaff("content.edit");
+  const logo = String(f.get("logo") ?? "").trim();
+  if (logo && !/^https?:\/\/|^\//.test(logo)) return { error: "The logo must be an uploaded image or a full link." };
+  const style = f.get("style") === "original" ? "original" : "mono";
+  const logoWidth = Math.max(1, Math.round(Number(f.get("logoWidth")) || 1400));
+  const logoHeight = Math.max(1, Math.round(Number(f.get("logoHeight")) || 533));
+  const value = logo ? { logo, style, logoWidth, logoHeight } : {};
+  return asked(() => proposeSiteContent(staff, "brand", value));
+}

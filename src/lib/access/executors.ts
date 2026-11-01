@@ -1,5 +1,5 @@
 import "server-only";
-import { applyDelete, applyPatch, applySave, applySettings } from "./content-changes";
+import { applyDelete, applyPatch, applySave, applySettings, applySiteContent } from "./content-changes";
 import type { Staff } from "./staff";
 import { applyInvite, applyRoleDelete, applyRoleUpdate, applySetRoles, applySetStatus } from "./staff-changes";
 
@@ -14,6 +14,7 @@ const EXECUTORS: Record<string, Executor> = {
   "content.patch": applyPatch as Executor,
   "content.delete": applyDelete as Executor,
   "settings.save": applySettings as Executor,
+  "site.save": applySiteContent as Executor,
   "staff.invite": applyInvite as Executor,
   "staff.set_roles": applySetRoles as Executor,
   "staff.disable": applySetStatus as Executor,

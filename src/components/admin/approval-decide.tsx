@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cancelApproval, decideApproval, type AccessResult } from "@/server/access-actions";
@@ -11,6 +12,11 @@ export function ApprovalDecide({ id, canDecide, why, isMine }: { id: string; can
   const [note, setNote] = useState("");
   const [result, setResult] = useState<AccessResult | null>(null);
   const [pending, start] = useTransition();
+  // The card leaves the "Waiting" list once decided, so confirm with a toast too.
+  const finish = (r: AccessResult) => {
+    setResult(r);
+    if (r.ok) toast.success(r.message);
+  };
 
   if (result?.ok) return <Notice tone="good">{result.message}</Notice>;
 
@@ -27,7 +33,7 @@ export function ApprovalDecide({ id, canDecide, why, isMine }: { id: string; can
             className="min-h-0 bg-card"
           />
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" disabled={pending} onClick={() => start(async () => setResult(await decideApproval(id, true, note)))}>
+            <Button size="sm" disabled={pending} onClick={() => start(async () => finish(await decideApproval(id, true, note)))}>
               Approve and carry out
             </Button>
             <Button
@@ -37,7 +43,7 @@ export function ApprovalDecide({ id, canDecide, why, isMine }: { id: string; can
               disabled={pending}
               onClick={() =>
                 note.trim()
-                  ? start(async () => setResult(await decideApproval(id, false, note)))
+                  ? start(async () => finish(await decideApproval(id, false, note)))
                   : setResult({ ok: false, error: "Add a short note saying why it is rejected." })
               }
             >
@@ -49,7 +55,7 @@ export function ApprovalDecide({ id, canDecide, why, isMine }: { id: string; can
         why && <p className="text-[11px] text-muted-foreground">{why}</p>
       )}
       {isMine && (
-        <Button size="sm" variant="outline" disabled={pending} onClick={() => start(async () => setResult(await cancelApproval(id)))}>
+        <Button size="sm" variant="outline" disabled={pending} onClick={() => start(async () => finish(await cancelApproval(id)))}>
           Cancel my request
         </Button>
       )}
