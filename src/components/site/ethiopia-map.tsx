@@ -42,7 +42,7 @@ export function EthiopiaMap({
   // Draw the active region last so it sits above its neighbours.
   const order = regions.map((_, i) => i).sort((a, b) => (a === active ? 1 : 0) - (b === active ? 1 : 0));
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={className} role="img" aria-label={regions.map((r) => r.name).join(", ")}>
+    <svg dir="ltr" style={{ direction: "ltr" }} viewBox={`0 0 ${W} ${H}`} className={className} role="img" aria-label={regions.map((r) => r.name).join(", ")}>
       <path d={OUTLINE} fill="var(--color-mist)" stroke="color-mix(in oklab, var(--color-ink) 22%, transparent)" strokeWidth={1} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       {order.map((i) => {
         const r = regions[i];
