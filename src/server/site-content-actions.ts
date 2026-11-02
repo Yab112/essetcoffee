@@ -55,6 +55,11 @@ export async function saveMedia(_: SaveState, f: FormData): Promise<SaveState> {
   const staff = await requireStaff("content.edit");
   const value: Record<string, string> = {};
   for (const slot of MEDIA_SLOTS) {
+    if (slot.kind === "video") {
+      const v = String(f.get(slot.key) ?? "").trim();
+      if (/^https:\/\/\S+$/.test(v) && v.length < 600) value[slot.key] = v;
+      continue;
+    }
     let url: string | undefined;
     try {
       url = (JSON.parse(String(f.get(slot.key) ?? "[]")) as string[])[0];
