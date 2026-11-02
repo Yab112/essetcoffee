@@ -842,6 +842,10 @@ function Calendly({
       const u = new URL(url);
       u.searchParams.set("embed_type", "Inline");
       u.searchParams.set("hide_gdpr_banner", "1");
+      // The same colours as the /meeting page embed.
+      u.searchParams.set("background_color", "f5f0e7");
+      u.searchParams.set("text_color", "15201b");
+      u.searchParams.set("primary_color", "124234");
       u.searchParams.set("embed_domain", typeof window === "undefined" ? "" : window.location.hostname);
       if (prefill.name) u.searchParams.set("name", prefill.name);
       if (prefill.email) u.searchParams.set("email", prefill.email);
@@ -861,7 +865,7 @@ function Calendly({
       <h2 className="mb-3 border-b border-line pb-3 font-display text-2xl">{t.calendlyTitle}</h2>
       <p className="max-w-xl text-ink-soft">{t.calendlyBody}</p>
       {open ? (
-        <iframe title={t.calendlyTitle} src={src} loading="lazy" className="mt-6 h-[700px] w-full border-0 bg-paper" />
+        <iframe title={t.calendlyTitle} src={src} loading="lazy" className="mt-6 h-[46rem] w-full border border-line bg-[#fbf8f2] md:h-[44rem]" />
       ) : (
         <div className="mt-6 flex flex-wrap items-center gap-6">
           <button type="button" className="btn btn-primary" onClick={onOpen}>
