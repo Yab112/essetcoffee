@@ -84,7 +84,8 @@ export async function buildConfirmation(inq: InquiryLike, locale: Locale, t: Dic
     const d = parsed.d;
     template = r.quote;
     const quantity = formatQuantity(d.quantity.amount, d.quantity.unit, t.contact.qty);
-    const terms = incotermPlace(d.incoterm, d.port ? plain(d.port) : null);
+    // FOB and FCA have a fixed place (Djibouti, Addis Ababa), named in the buyer's language.
+    const terms = d.incoterm === "FOB" || d.incoterm === "FCA" ? o.incoterm[d.incoterm] : incotermPlace(d.incoterm, d.port ? plain(d.port) : null);
     vars.quantity = quantity;
     vars.terms = terms;
     const profile = profileText(d.profile);
