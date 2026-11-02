@@ -83,7 +83,8 @@ function createDataSource() {
       CampaignEntity,
       CampaignSendEntity,
     ],
-    synchronize: process.env.DB_SYNCHRONIZE !== "false",
+    // Schema sync runs in init() under an advisory lock instead (see below).
+    synchronize: false,
     logging: false,
     // One long-running Node server (Render), not serverless: keep a small,
     // steady pool. Supabase's session pooler (port 5432) gives each client a
@@ -109,6 +110,20 @@ const globalForDb = globalThis as unknown as { __db?: Promise<DataSource> };
 async function init() {
   const ds = createDataSource();
   await ds.initialize();
+  if (process.env.DB_SYNCHRONIZE !== "false") {
+    // `next build` prerenders in several worker processes that all start at
+    // once; on a fresh database they would race to create the same tables
+    // ("duplicate key … pg_type_typname_nsp_index"). One at a time.
+    const runner = ds.createQueryRunner();
+    try {
+      await runner.connect();
+      await runner.query("SELECT pg_advisory_lock(714230981)");
+      await ds.synchronize();
+    } finally {
+      await runner.query("SELECT pg_advisory_unlock(714230981)").catch(() => {});
+      await runner.release();
+    }
+  }
   const categories = ds.getRepository<Category>("Category");
   if ((await categories.count()) === 0) {
     await categories.insert(DEFAULT_CATEGORIES);
