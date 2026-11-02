@@ -3,11 +3,11 @@ import { Suspense } from "react";
 import { InvitePanel } from "@/components/admin/access-forms";
 import { NoAccess, relTime, StatusBadge } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { STAFF_STATUS } from "@/lib/access/labels";
 import { pickableRoles } from "@/lib/access/pick-roles";
 import { can, requireStaff } from "@/lib/access/staff";
 import { listRoles, listStaff } from "@/lib/data/access";
+import { TableSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Staff" };
 
@@ -15,7 +15,7 @@ export default function StaffPage() {
   return (
     <>
       <PageHeader title="Staff" am="ሰራተኞች" description="Everyone who can sign in to this admin, their roles, and whether they are active." />
-      <Suspense fallback={<PageBody><Skeleton className="h-64" /></PageBody>}>
+      <Suspense fallback={<PageBody><TableSkeleton rows={4} cols={5} /></PageBody>}>
         <StaffList />
       </Suspense>
     </>

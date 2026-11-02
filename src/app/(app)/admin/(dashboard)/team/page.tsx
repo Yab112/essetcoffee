@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import { amFor, EmptyCard, PublishedDot, TableCaption, Thumb, WaitingBadge, WaitingNewNotice } from "@/components/admin/content-bits";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { adminListTeam } from "@/lib/data/admin-content";
 import { waitingForList } from "@/lib/data/waiting";
+import { TableSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Team" };
 
@@ -18,7 +18,7 @@ export default function TeamAdminPage() {
         </Button>
       </PageHeader>
       <PageBody>
-        <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+        <Suspense fallback={<TableSkeleton rows={4} cols={5} thumb />}>
           <TeamTable />
         </Suspense>
       </PageBody>

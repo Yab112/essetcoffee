@@ -2,12 +2,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { StatusBadge } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { pendingByTarget } from "@/lib/access/approvals";
 import { requireStaff } from "@/lib/access/staff";
 import { COPY_SECTIONS, flattenSection } from "@/lib/content/copy";
 import { settingRepo } from "@/lib/db";
 import { getBaseDictionary } from "@/lib/i18n";
+import { TableSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Page text" };
 
@@ -19,7 +19,7 @@ export default function PagesIndex() {
         am="የገጽ ጽሑፍ"
         description="Every text on the website, in all four languages. Edit a section and send it for approval; anything you don’t change keeps its original wording."
       />
-      <Suspense fallback={<PageBody><Skeleton className="h-64" /></PageBody>}>
+      <Suspense fallback={<PageBody><TableSkeleton rows={13} cols={3} caption={false} /></PageBody>}>
         <Sections />
       </Suspense>
     </>
