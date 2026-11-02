@@ -6,6 +6,10 @@
 // on the same coordinates, so every arc ends exactly on its market at any width.
 // Arcs draw once when the map scrolls into view (reveal observer); with
 // reduced motion, or already on screen, they are simply drawn.
+// Once drawn, small containers float along each arc to their market and land
+// with a soft ripple (world-motion.tsx, one small client island).
+
+import { WorldMotion } from "./world-motion";
 
 const VIEW = { x: 140, y: 12, w: 820, h: 430 }; // the Americas to Australia, nothing cut through
 const ORIGIN = { x: 565.7, y: 233.5 }; // Addis Ababa
@@ -40,6 +44,13 @@ export function WorldRoutes({ labels, origin }: { labels: string[]; origin: stri
           <pattern id="wr-dot" width="5" height="5" patternUnits="userSpaceOnUse">
             <circle cx="2.5" cy="2.5" r="1.2" fill="var(--color-forest-300)" />
           </pattern>
+          {/* Drawn in screen pixels; --wk scales them back from map units. */}
+          <g id="wr-box">
+            <circle r={11} fill="var(--color-sun)" opacity={0.16} />
+            <rect x={-8} y={-4} width={16} height={8} rx={1} fill="var(--color-sun)" />
+            <path d="M-5 -2.4V2.4M-2.3 -2.4V2.4M0.4 -2.4V2.4M3.1 -2.4V2.4" stroke="var(--color-forest-950)" strokeWidth={0.7} opacity={0.55} />
+            <rect x={4.6} y={-4} width={3.4} height={8} rx={0.8} fill="var(--color-paper)" opacity={0.9} />
+          </g>
           <mask id="wr-land" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="470">
             <image href="/world-land.png" width="1000" height="470" />
           </mask>
@@ -55,17 +66,23 @@ export function WorldRoutes({ labels, origin }: { labels: string[]; origin: stri
             strokeLinecap="round"
             className="route"
             style={{ transitionDelay: `${200 + i * 180}ms` }}
+            data-wr-arc
           />
         ))}
         {DESTINATIONS.map((d, i) => (
           <g key={i}>
+            <circle cx={d.x} cy={d.y} r={7} fill="none" stroke="var(--color-sun)" strokeWidth={1.2} className="wr-ripple" data-wr-ripple />
             <circle cx={d.x} cy={d.y} r={7} fill="var(--color-paper)" opacity={0.15} />
             <circle cx={d.x} cy={d.y} r={3.6} fill="var(--color-paper)" />
           </g>
         ))}
         <circle cx={ORIGIN.x} cy={ORIGIN.y} r={11} fill="none" stroke="var(--color-sun)" strokeWidth={1} opacity={0.6} vectorEffect="non-scaling-stroke" />
         <circle cx={ORIGIN.x} cy={ORIGIN.y} r={5} fill="var(--color-sun)" />
+        {DESTINATIONS.map((_, i) => (
+          <use key={i} href="#wr-box" opacity={0} data-wr-box />
+        ))}
       </svg>
+      <WorldMotion />
 
       {/* Labels in HTML (same coordinates, as percentages) so they stay readable at every width. */}
       <span
