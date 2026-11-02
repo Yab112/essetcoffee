@@ -539,6 +539,7 @@ details > summary::-webkit-details-marker {
 }
 [data-tone="dark"] .map-dot-label {
   fill: var(--color-paper);
+  font-weight: 700;
 }
 .map-dot-label {
   fill: var(--color-ink);
@@ -874,6 +875,33 @@ select {
 .cal tbody tr:hover > * {
   background: color-mix(in oklab, var(--color-forest) 4%, transparent);
 }
+/* Phones: months as rows */
+.cal-vhead {
+  padding: 0 0.25rem 0.8rem;
+  border-inline-start: 1px solid var(--color-line);
+  text-align: center;
+  vertical-align: bottom;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.15;
+}
+.cal-vmonth {
+  border-top: 1px solid var(--color-line);
+  text-align: start;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--color-ink-soft);
+}
+.cal-v .cal-cell {
+  height: 2.9rem;
+}
+.cal-v .cal-cell .cal-mark {
+  width: 1.6rem;
+  height: 1.6rem;
+}
 
 /* ---------- Export grade ladder (quality page) ---------- */
 .ladder-row {
@@ -938,10 +966,12 @@ select {
 }
 .rx-map {
   position: absolute;
-  top: 1rem;
-  inset-inline-end: 1rem;
-  width: 6.5rem;
-  height: auto;
+  top: 0.6rem;
+  inset-inline-end: 0.6rem;
+  width: 7.5rem;
+  padding: 0.6rem;
+  /* a soft dark disc so the line art reads on any photo (no blur) */
+  background: radial-gradient(closest-side, rgb(7 29 23 / 0.66), rgb(7 29 23 / 0.42) 62%, rgb(7 29 23 / 0) 100%);
 }
 .rx .map-dot[data-on] .map-dot-core {
   fill: var(--color-sun);
@@ -1071,9 +1101,10 @@ select {
     max-width: 78rem;
   }
   .rx-map {
-    top: clamp(1.25rem, 3vw, 2.5rem);
-    inset-inline-end: clamp(1.25rem, 3vw, 2.5rem);
-    width: clamp(8.5rem, 11vw, 10rem);
+    top: clamp(0.75rem, 2vw, 1.75rem);
+    inset-inline-end: clamp(0.75rem, 2vw, 1.75rem);
+    width: clamp(10rem, 13vw, 12rem);
+    padding: 1rem;
   }
   .rx-name {
     font-size: clamp(4.5rem, 8vw, 7.5rem);
@@ -1159,7 +1190,7 @@ select {
   font-size: clamp(1.15rem, 0.3rem + 2.2dvh, 1.55rem);
 }
 .rx[data-pin] .rx-map {
-  width: clamp(8rem, 18dvh, 10rem);
+  width: clamp(9.5rem, 22dvh, 12rem);
 }
 .rx[data-pin] .rx-rail {
   display: block;
@@ -1196,3 +1227,29 @@ select {
   transform-origin: right;
 }
 
+
+/* ---------- Phone action bar (mobile-action-bar.tsx) ---------- */
+.mbar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.6rem var(--gutter) calc(0.6rem + env(safe-area-inset-bottom));
+  background: color-mix(in oklab, var(--color-paper) 94%, transparent);
+  border-top: 1px solid var(--color-line);
+  transition:
+    translate 0.3s var(--ease-out-soft),
+    opacity 0.2s;
+}
+.mbar[data-hidden] {
+  translate: 0 110%;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mbar {
+    transition: none;
+  }
+}

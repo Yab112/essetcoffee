@@ -59,7 +59,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
 
         <aside className="lg:col-span-4 lg:col-start-9">
           <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
-            <div className="photo aspect-[4/5]">
+            <div className="photo hidden aspect-[4/5] lg:block">
               <Img src={m["contact.photo"]} fill sizes="(min-width: 1024px) 30vw, 100vw" className="object-cover" />
             </div>
             <Link
