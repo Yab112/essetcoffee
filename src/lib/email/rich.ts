@@ -301,3 +301,33 @@ export function richLinks(doc: RichDoc): { text: string; href: string }[] {
   }
   return out;
 }
+
+// ---------- Plain paragraphs (website fields shown as paragraphs) ----------
+
+/** Text where a blank line separates paragraphs → RichDoc. No markup is read. */
+export function plainToRich(text: string | null | undefined): RichDoc {
+  const src = (text ?? "").replace(/\r\n/g, "\n").trim();
+  if (!src) return emptyRich();
+  return {
+    type: "doc",
+    content: src.split(/\n\s*\n/).map((para) => {
+      const c: RichInline[] = [];
+      para.split("\n").forEach((line, i) => {
+        if (i) c.push({ type: "hardBreak" });
+        if (line) c.push({ type: "text", text: line });
+      });
+      return c.length ? { type: "paragraph", content: c } : { type: "paragraph" };
+    }),
+  };
+}
+
+/** RichDoc → text with a blank line between paragraphs, the way the website reads it. */
+export function richToParagraphs(doc: RichDoc): string {
+  const line = (nodes: RichInline[] | undefined) =>
+    (nodes ?? []).map((n) => (n.type === "text" ? n.text : n.type === "hardBreak" ? "\n" : n.attrs.fallback)).join("");
+  return doc.content
+    .map((b) => (b.type === "paragraph" ? line(b.content) : b.content.map((li) => `- ${li.content.map((p) => line(p.content)).join(" ")}`).join("\n")))
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .join("\n\n");
+}

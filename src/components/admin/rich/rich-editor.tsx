@@ -60,6 +60,9 @@ type Common = {
   dir?: "ltr" | "rtl";
   onFocus?: () => void;
   id?: string;
+  /** Rich mode only: false = paragraphs and line breaks, no bold, links or lists (for fields the website shows as plain paragraphs). */
+  formatting?: boolean;
+  lang?: string;
 };
 
 export type RichEditorProps = Common & ({ mode: "rich"; value: RichDoc; onChange: (v: RichDoc) => void } | { mode: "line"; value: string; onChange: (v: string) => void });
@@ -68,7 +71,8 @@ const lineDoc = (s: string) => ({ type: "doc", content: [{ type: "paragraph", co
 const toContent = (p: RichEditorProps) => (p.mode === "line" ? lineDoc(p.value) : p.value);
 
 export function RichEditor(props: RichEditorProps) {
-  const { mode, placeholder, className, style, ariaLabel, links, merge, dir, id } = props;
+  const { mode, placeholder, className, style, ariaLabel, links, merge, dir, id, lang } = props;
+  const plain = mode === "line" || props.formatting === false;
   const latest = useRef(props);
   useLayoutEffect(() => {
     latest.current = props;
@@ -92,8 +96,9 @@ export function RichEditor(props: RichEditorProps) {
         strike: false,
         underline: false,
         trailingNode: false,
-        ...(mode === "line" ? { bulletList: false, listItem: false, listKeymap: false, hardBreak: false, bold: false, italic: false, link: false } : {}),
-        ...(mode === "rich" ? { link: { openOnClick: false, autolink: true, linkOnPaste: true, protocols: ["mailto", "tel"], HTMLAttributes: { rel: null, target: null } } } : {}),
+        ...(plain ? { bulletList: false, listItem: false, listKeymap: false, bold: false, italic: false, link: false } : {}),
+        ...(mode === "line" ? { hardBreak: false } : {}),
+        ...(!plain ? { link: { openOnClick: false, autolink: true, linkOnPaste: true, protocols: ["mailto", "tel"], HTMLAttributes: { rel: null, target: null } } } : {}),
       }),
       MergeTag,
       Placeholder.configure({ placeholder: placeholder ?? "" }),
@@ -106,6 +111,7 @@ export function RichEditor(props: RichEditorProps) {
         role: "textbox",
         ...(mode === "rich" ? { "aria-multiline": "true" } : {}),
         ...(dir ? { dir } : {}),
+        ...(lang ? { lang } : {}),
         ...(id ? { id } : {}),
       },
     },
@@ -136,7 +142,7 @@ export function RichEditor(props: RichEditorProps) {
   return (
     <>
       <EditorContent editor={editor} className={className} style={style} />
-      {editor && (merge || links || mode === "rich") && <Toolbar editor={editor} mode={mode} links={links} locale={props.locale ?? "en"} merge={!!merge} toolbarRef={toolbarRef} />}
+      {editor && (merge || (!plain && (links || mode === "rich"))) && <Toolbar editor={editor} mode={plain ? "line" : mode} links={links} locale={props.locale ?? "en"} merge={!!merge} toolbarRef={toolbarRef} />}
     </>
   );
 }
