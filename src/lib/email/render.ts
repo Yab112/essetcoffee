@@ -1,5 +1,5 @@
 import type { Background, Block, Look } from "./blocks";
-import { richIsEmpty, richToPlain, type MergeField, type RichDoc, type RichInline, type RichMark } from "./rich";
+import { isRichDoc, richIsEmpty, richToPlain, sanitizeRich, type MergeField, type RichDoc, type RichInline, type RichMark } from "./rich";
 
 // Renders blocks to an email: HTML that survives real inboxes (tables, inline
 // styles, no web fonts required, 600 px column, bulletproof buttons, a hidden
@@ -259,8 +259,10 @@ function blockInner(b: Block, ctx: RenderContext): Out {
       };
     }
     case "text": {
-      if (richIsEmpty(b.text)) return { html: "", text: "" };
-      return richHtml(b.text, ctx, th, { align });
+      // Blocks built in code may still pass the old text markup.
+      const doc = isRichDoc(b.text) ? b.text : sanitizeRich(b.text);
+      if (richIsEmpty(doc)) return { html: "", text: "" };
+      return richHtml(doc, ctx, th, { align });
     }
     case "image": {
       const src = safeUrl(b.src);
@@ -372,20 +374,20 @@ ${b.cite.trim() ? `<p class="${txm}" style="margin:10px 0 0 0;font-family:${SANS
       const rows = b.rows.filter((r) => r.lotCode.trim() || r.name.trim());
       if (!rows.length) return { html: "", text: "" };
       const start = ctx.dir === "rtl" ? "right" : "left";
-      const th0 = `font-family:${SANS};font-size:10px;line-height:1.3;letter-spacing:1px;text-transform:uppercase;color:${th.mute};font-weight:700;padding:0 10px 8px 0;text-align:${start};border-bottom:1px solid ${th.onDark ? th.line : C.ink};`;
-      const td = `font-family:${SANS};font-size:13px;line-height:1.4;color:${th.body};padding:12px 10px 12px 0;border-bottom:1px solid ${th.line};vertical-align:top;text-align:${start};`;
-      const head = `<tr><th class="${txm}" style="${th0}">Lot</th><th class="${txm}" style="${th0}">Coffee</th><th class="${txm} hide-sm" style="${th0}">Region</th><th class="${txm}" style="${th0}">Process</th><th class="${txm}" style="${th0}">Grade</th><th class="${txm} hide-sm" style="${th0}">Altitude</th></tr>`;
+      const th0 = `font-family:${SANS};font-size:10px;line-height:1.3;letter-spacing:0.8px;text-transform:uppercase;color:${th.mute};font-weight:700;padding:0 8px 8px 0;text-align:${start};border-bottom:1px solid ${th.onDark ? th.line : C.ink};`;
+      const td = `font-family:${SANS};font-size:12px;line-height:1.4;color:${th.body};padding:12px 8px 12px 0;border-bottom:1px solid ${th.line};vertical-align:top;text-align:${start};`;
+      const head = `<tr><th class="${txm}" style="${th0}">Lot</th><th class="${txm}" width="38%" style="${th0}">Coffee</th><th class="${txm} hide-sm" style="${th0}">Region</th><th class="${txm}" style="${th0}">Process</th><th class="${txm}" style="${th0}">Grade</th><th class="${txm} hide-sm" style="${th0}padding-right:0;">Altitude</th></tr>`;
       const body = rows
         .map((r) => {
           const u = safeUrl(r.url);
           const name = escapeHtml(r.name);
           return `<tr>
-<td class="${tx}" style="${td}font-size:11px;font-weight:700;letter-spacing:0.5px;white-space:nowrap;">${escapeHtml(r.lotCode)}</td>
+<td class="${tx}" style="${td}font-size:10px;font-weight:700;letter-spacing:0.3px;">${escapeHtml(r.lotCode)}</td>
 <td style="${td}"><div class="${txs}" style="font-family:${SERIF};font-size:16px;line-height:1.25;color:${th.strong};">${u ? `<a href="${escapeHtml(link(u, ctx))}" target="_blank" class="${txs}" style="color:${th.strong};text-decoration:none;">${name}</a>` : name}</div>${r.notes ? `<div class="${th.onDark ? "" : "tx-accent"}" style="margin-top:2px;font-family:${SERIF};font-style:italic;font-size:13px;line-height:1.35;color:${th.accent};">${escapeHtml(r.notes)}</div>` : ""}</td>
 <td class="${tx} hide-sm" style="${td}">${escapeHtml(r.region || "—")}</td>
 <td class="${tx}" style="${td}">${escapeHtml(r.process || "—")}</td>
 <td class="${tx}" style="${td}white-space:nowrap;">${escapeHtml(r.grade || "—")}</td>
-<td class="${tx} hide-sm" style="${td}white-space:nowrap;">${escapeHtml(r.altitude || "—")}</td>
+<td class="${tx} hide-sm" style="${td}padding-right:0;">${escapeHtml(r.altitude || "—")}</td>
 </tr>`;
         })
         .join("");
