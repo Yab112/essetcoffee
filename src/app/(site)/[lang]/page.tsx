@@ -58,10 +58,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const regionsOnOffer = new Set(onOffer.map((c) => c.originId).filter(Boolean)).size;
   const updatedAt = Math.max(0, ...coffees.map((c) => Date.parse(String(c.updatedAt)) || 0));
   const updated = updatedAt ? new Date(updatedAt) : null;
-  const lotsByOrigin = new Map<string, number>();
+  // Lot codes on offer per region (count + "request samples" prefill).
+  const lotsByOrigin = new Map<string, string[]>();
   for (const c of coffees)
     if (c.originId && c.status !== "sold_out")
-      lotsByOrigin.set(c.originId, (lotsByOrigin.get(c.originId) ?? 0) + 1);
+      lotsByOrigin.set(c.originId, [...(lotsByOrigin.get(c.originId) ?? []), c.lotCode]);
 
   return (
     <>

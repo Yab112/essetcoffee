@@ -7,8 +7,8 @@ import { useEffect, useRef } from "react";
 // is CSS-sticky; vertical scroll distance maps 1:1 onto the track's sideways
 // travel. This only reads scroll position (passive, rAF-throttled) and writes
 // transforms: native scrolling is never intercepted, and the page carries on
-// to the next section after the last region. Elsewhere the panels are a plain
-// stacked list and this does nothing.
+// to the next section after the last region. On phones the panels are a
+// native swipe carousel (CSS scroll-snap) and this only updates its counter.
 
 const PIN = "(min-width: 900px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)";
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -117,6 +117,35 @@ export function RegionTrack({ className, children }: { className?: string; child
       else if ((e.target as HTMLElement).closest(".rx-intro-panel")) go(-1, false);
     };
 
+    // Phones: the chapters are a native swipe carousel; this only keeps the
+    // counter and progress line in step and makes the strip keyboard-scrollable.
+    const mob = matchMedia("(max-width: 899px)");
+    const mcount = el.querySelector<HTMLElement>("[data-rx-mcount]");
+    let io: IntersectionObserver | null = null;
+    const setupMob = () => {
+      io?.disconnect();
+      io = null;
+      if (!mob.matches) {
+        viewport.removeAttribute("tabindex");
+        return;
+      }
+      viewport.tabIndex = 0;
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            const k = panels.indexOf(e.target as HTMLElement);
+            if (mcount) mcount.textContent = `${pad(k + 1)} / ${pad(panels.length)}`;
+            el.style.setProperty("--mp", ((k + 1) / panels.length).toFixed(4));
+          }
+        },
+        { root: viewport, threshold: 0.6 },
+      );
+      panels.forEach((p) => io!.observe(p));
+    };
+    setupMob();
+    mob.addEventListener("change", setupMob);
+
     const ro = new ResizeObserver(() => apply());
     ro.observe(viewport);
     apply();
@@ -125,6 +154,8 @@ export function RegionTrack({ className, children }: { className?: string; child
     el.addEventListener("focusin", onFocus);
     ticks.forEach((tk) => tk.addEventListener("click", onTick));
     return () => {
+      io?.disconnect();
+      mob.removeEventListener("change", setupMob);
       cancelAnimationFrame(raf);
       ro.disconnect();
       mq.removeEventListener("change", apply);
