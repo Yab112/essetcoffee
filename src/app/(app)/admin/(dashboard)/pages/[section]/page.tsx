@@ -2,12 +2,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ContentForm, LocalizedField, Section } from "@/components/admin/form-kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { pendingByTarget } from "@/lib/access/approvals";
 import { requireStaff } from "@/lib/access/staff";
 import { COPY_SECTIONS, flattenSection, getCopyOverrides } from "@/lib/content/copy";
 import { getBaseDictionary, LOCALES, type Locale, type Localized } from "@/lib/i18n";
 import { saveCopy } from "@/server/site-content-actions";
+import { FormSkeleton, HeaderSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Page text" };
 
@@ -33,7 +33,7 @@ const fieldLabel = (rest: string[]) => rest.map((p) => (/^\d+$/.test(p) ? `Item 
 
 export default function CopySectionPage({ params }: PageProps<"/admin/pages/[section]">) {
   return (
-    <Suspense fallback={<PageBody><Skeleton className="h-96" /></PageBody>}>
+    <Suspense fallback={<><HeaderSkeleton back /><PageBody><FormSkeleton sections={3} /></PageBody></>}>
       <Editor params={params} />
     </Suspense>
   );

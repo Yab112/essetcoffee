@@ -2,11 +2,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { NoAccess, StatusBadge } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { RISK_TONE } from "@/lib/access/labels";
 import { AREAS, PERMISSIONS } from "@/lib/access/permissions";
 import { can, requireStaff } from "@/lib/access/staff";
 import { listRoles } from "@/lib/data/access";
+import { TableSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Permissions" };
 
@@ -14,7 +14,7 @@ export default function PermissionsPage() {
   return (
     <>
       <PageHeader title="Permissions" am="ፈቃዶች" description="Every permission in the admin, how risky it is, and which roles include it. Permissions are fixed; roles are built from them." />
-      <Suspense fallback={<PageBody><Skeleton className="h-96" /></PageBody>}>
+      <Suspense fallback={<PageBody><TableSkeleton rows={12} cols={7} caption={false} /></PageBody>}>
         <Matrix />
       </Suspense>
     </>

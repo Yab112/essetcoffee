@@ -3,10 +3,10 @@ import { Suspense } from "react";
 import { PostEditor } from "@/components/admin/post-editor";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { adminGetPost } from "@/lib/data/admin-content";
 import { waitingChange } from "@/lib/data/waiting";
 import { uploadsEnabled } from "@/server/content-actions";
+import { FormSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Edit post" };
 
@@ -17,7 +17,7 @@ export default function EditPage({ params }: PageProps<"/admin/journal/[id]">) {
         <>
           <PageHeader title="Journal" crumbs={[{ label: "Journal", href: "/admin/journal" }]} />
           <PageBody>
-            <Skeleton className="h-[36rem] w-full" />
+            <FormSkeleton sections={2} />
           </PageBody>
         </>
       }
