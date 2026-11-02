@@ -461,6 +461,12 @@ details > summary::-webkit-details-marker {
   visibility: visible;
   transition-delay: 0s;
 }
+/* Photos are only ever transparent, never hidden, so lazy loading fetches
+   them before the section is reached and a hover swaps instantly. */
+.rx-photos .rx-layer {
+  visibility: visible;
+  transition: opacity 0.3s var(--ease-out-soft);
+}
 /* The default photo never fades: a region photo that is still loading
    reveals it instead of a blank frame. */
 .rx-photos .rx-layer[data-layer="0"] {

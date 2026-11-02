@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Img } from "@/components/site/img";
 import { LeafBackdrop } from "@/components/site/leaf-backdrop";
 import { PhotoHero, SectionHead } from "@/components/site/parts";
 import { getSettings, getTeam } from "@/lib/data/site";
@@ -48,7 +48,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           ].map((f, i) => (
             <div
               key={f.l}
-              className={`reveal py-10 md:py-12 ${i % 2 ? "ps-6 md:ps-8" : ""} ${i > 0 ? "md:border-s md:border-white/12 md:ps-8" : ""} ${i < 2 ? "border-b border-white/12 md:border-b-0" : ""}`}
+              className={`reveal py-8 md:py-10 ${i % 2 ? "ps-6 md:ps-8" : ""} ${i > 0 ? "md:border-s md:border-white/12 md:ps-8" : ""} ${i < 2 ? "border-b border-white/12 md:border-b-0" : ""}`}
             >
               <dt className="eyebrow text-forest-300!">{f.l}</dt>
               <dd className={`num mt-4 font-display ${f.small ? "text-[1.6rem] leading-tight italic md:text-[2rem]" : "text-[3rem] leading-none md:text-[4.25rem]"}`}>
@@ -59,53 +59,44 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         </dl>
       </section>
 
-      {/* Story: the founder beside the words */}
-      <section className="wrap py-16 md:py-24">
-        <div className="section-rule reveal">
-          <p className="eyebrow">{a.storyLabel}</p>
-        </div>
-        <div className="mt-10 grid gap-12 md:mt-14 md:grid-cols-12 md:gap-8">
-          <div className="md:col-span-5">
-            <div className="md:sticky md:top-[calc(var(--header-h)+2rem)]">
-              <h2 className="reveal font-display text-display-md text-balance">{a.storyTitle}</h2>
-              <figure className="reveal-img mt-10">
-                <div className="photo aspect-[4/5]">
-                  <Image src={m["about.story"]} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
-                </div>
-              </figure>
-            </div>
+      {/* Story: the words first, the founder's photo full height beside them */}
+      <section className="grid md:grid-cols-12">
+        <div className="wrap py-14 md:col-span-7 md:py-20 md:pe-12 lg:pe-20">
+          <div className="section-rule reveal">
+            <p className="eyebrow">{a.storyLabel}</p>
           </div>
-          <div className="md:col-span-6 md:col-start-7">
-            <div className="reveal space-y-6">
-              {a.story.map((p, i) => (
-                <p key={i} className={i === 0 ? "text-lead" : "leading-relaxed text-ink-soft"}>
-                  {p}
-                </p>
-              ))}
-            </div>
-            <div className="reveal-img photo mt-12 aspect-[16/10]">
-              <Image src={m["about.story2"]} alt="" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
-            </div>
+          <h2 className="reveal mt-8 max-w-2xl font-display text-display-md text-balance">{a.storyTitle}</h2>
+          <div className="reveal mt-8 grid gap-6 lg:grid-cols-2 lg:gap-10">
+            {a.story.map((p, i) => (
+              <p key={i} className={i === 0 ? "text-lead lg:col-span-2" : "leading-relaxed text-ink-soft"}>
+                {p}
+              </p>
+            ))}
+          </div>
+        </div>
+        <div className="reveal-img photo relative aspect-[4/3] md:col-span-5 md:aspect-auto">
+          <Img src={m["about.story"]} fill sizes="(min-width: 768px) 42vw, 100vw" className="object-cover" />
+          <div className="photo absolute start-6 bottom-6 hidden aspect-[4/3] w-[42%] border-[6px] border-paper lg:block">
+            <Img src={m["about.story2"]} fill sizes="18vw" className="object-cover" />
           </div>
         </div>
       </section>
 
       {/* Values */}
-      <section className="bg-mist py-16 md:py-24">
+      <section className="bg-mist py-14 md:py-20">
         <div className="wrap grid gap-12 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-4">
             <h2 className="reveal font-display text-display-md text-balance">{a.valuesTitle}</h2>
-            <div className="reveal-img photo mt-10 hidden aspect-[4/3] md:block">
-              <Image src={m["about.values"]} alt="" fill sizes="30vw" className="object-cover" />
+            <div className="reveal-img photo mt-8 hidden aspect-[4/3] md:block">
+              <Img src={m["about.values"]} fill sizes="30vw" className="object-cover" />
             </div>
           </div>
-          <ol className="md:col-span-7 md:col-start-6">
-            {a.values.map((v) => (
-              <li key={v.title} className="reveal border-t border-line py-8 last:border-b">
-                <div>
-                  <h3 className="font-display text-[1.9rem] leading-tight">{v.title}</h3>
-                  <p className="mt-3 max-w-lg leading-relaxed text-ink-soft">{v.body}</p>
-                </div>
+          <ol className="grid gap-x-8 sm:grid-cols-2 md:col-span-8 md:col-start-5">
+            {a.values.map((v, i) => (
+              <li key={v.title} className="reveal border-t border-ink/60 pt-5 pb-8">
+                <p className="num font-display text-sm text-ink-mute italic">{String(i + 1).padStart(2, "0")}</p>
+                <h3 className="mt-3 font-display text-[1.75rem] leading-tight">{v.title}</h3>
+                <p className="mt-3 max-w-md leading-relaxed text-ink-soft">{v.body}</p>
               </li>
             ))}
           </ol>
@@ -117,10 +108,10 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         <div className="wrap grid items-center gap-12 py-16 md:grid-cols-12 md:gap-8 md:py-24">
           <div className="grid grid-cols-2 gap-4 md:col-span-6">
             <div className="reveal-img photo aspect-[3/4]">
-              <Image src={m["about.impact1"]} alt="" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
+              <Img src={m["about.impact1"]} fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
             </div>
-            <div className="reveal-img photo mt-16 aspect-[3/4]">
-              <Image src={m["about.impact2"]} alt="" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
+            <div className="reveal-img photo mt-10 aspect-[3/4]">
+              <Img src={m["about.impact2"]} fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
             </div>
           </div>
           <div className="reveal md:col-span-5 md:col-start-8">
@@ -133,19 +124,19 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
 
       {/* Team */}
       {team.length > 0 && (
-        <section className="wrap py-16 md:py-24">
+        <section className="wrap py-14 md:py-20">
           <SectionHead label={t.nav.about} title={a.teamTitle} />
-          <ul className="mt-14 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3 md:mt-20">
+          <ul className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 md:mt-12 lg:grid-cols-4">
             {team.map((m) => (
               <li key={m.id} className="reveal">
                 <div className="photo aspect-[4/5]">
                   {m.photo ? (
-                    <Image src={m.photo} alt={m.name} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover" />
+                    <Img src={m.photo} alt={m.name} fill sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 100vw" className="object-cover" />
                   ) : (
                     <div className="flex h-full items-center justify-center font-display text-[5rem] text-forest/40">{initials(m.name)}</div>
                   )}
                 </div>
-                <h3 className="mt-6 font-display text-[1.9rem] leading-tight">{m.name}</h3>
+                <h3 className="mt-5 font-display text-[1.6rem] leading-tight">{m.name}</h3>
                 <p className="eyebrow mt-2">{tr(m.role, locale)}</p>
                 {tr(m.bio, locale) && <p className="mt-4 max-w-md leading-relaxed text-ink-soft">{tr(m.bio, locale)}</p>}
                 {(m.markets || m.email) && (

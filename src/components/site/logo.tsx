@@ -8,7 +8,8 @@ export type LogoBrand = { logo: string; logoWidth: number; logoHeight: number; s
 
 const FALLBACK: LogoBrand = { logo: "/brand/eset-logo.png", logoWidth: 1400, logoHeight: 533, style: "mono" };
 
-export function Logo({ className, label = "Eset Coffee", brand = FALLBACK }: { className?: string; label?: string; brand?: LogoBrand }) {
+/** `label` is the site name from the admin (Page text → Site name & search); always pass it. */
+export function Logo({ className, label, brand = FALLBACK }: { className?: string; label: string; brand?: LogoBrand }) {
   const ratio = `${brand.logoWidth || 1400} / ${brand.logoHeight || 533}`;
   if (brand.style === "original")
     // eslint-disable-next-line @next/next/no-img-element -- small logo of arbitrary size from the admin
