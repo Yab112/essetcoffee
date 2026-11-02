@@ -1351,6 +1351,7 @@ select {
   gap: 0.45rem;
 }
 .bx-facts li {
+  text-wrap: pretty;
   position: relative;
   padding-inline-start: 1.1rem;
   font-size: 0.95rem;
@@ -1475,11 +1476,17 @@ select {
   stroke-width: 1;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 0.6s var(--ease-out-soft);
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.4s var(--ease-out-soft),
+    opacity 0.3s;
 }
 .bx-lines path[data-on] {
   stroke-dashoffset: 0;
-  transition-delay: 0.15s;
+  opacity: 0.9;
+  transition:
+    stroke-dashoffset 0.6s var(--ease-out-soft) 0.15s,
+    opacity 0.2s 0.15s;
 }
 .bx-lines circle {
   fill: var(--color-paper);
@@ -1496,6 +1503,11 @@ select {
   position: absolute;
   top: 0;
   left: 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.25rem;
+  background: rgb(7 29 23 / 0.55);
+  backdrop-filter: blur(6px);
+  border-top: 1px solid rgb(181 132 58 / 0.55);
   font-family: var(--font-display);
   font-size: clamp(1.05rem, 0.8rem + 0.45vw, 1.3rem);
   line-height: 1.25;
@@ -1614,6 +1626,11 @@ select {
   .bx[data-mode="3d"] .bx-side-head h2 {
     font-size: min(var(--text-display-md), 6.4dvh);
   }
+  .bx[data-mode="3d"] .bx-tab {
+    padding-inline: 0.85rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
   .bx[data-mode="3d"] .bx-facts {
     /* the callouts over the canvas say the same thing */
     position: absolute;
@@ -1624,6 +1641,12 @@ select {
   }
   .bx[data-mode="3d"] .bx-rail {
     grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 780px) {
+  .bx[data-mode="3d"] .bx-side-head p.mt-4 {
+    display: none;
   }
 }
 

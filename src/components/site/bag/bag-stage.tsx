@@ -200,37 +200,51 @@ export function BagStage({
       el.toggleAttribute("data-step-gt0", k > 0);
     };
 
+    // Labels sit in two reserved columns outside the object's screen bounds, so
+    // they never cover geometry; each goes to the side its anchor is on.
     const placeOverlay = () => {
       if (!scene || !svg) return;
       const w = stage.clientWidth;
       const h = stage.clientHeight;
+      if (w < 560) return; // phones: callouts are the list under the stage
       svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
       const anchors = scene.anchors();
-      const narrow = w < 560;
-      const colW = Math.min(250, w * 0.26);
-      const gutter = narrow ? 8 : 20;
-      // Which side each label goes: the side of the object its anchor is on.
+      const bb = scene.bounds();
+      const gutter = 16;
+      const gap = 28;
+      const room = { l: bb.x0 - gap - gutter, r: w - gutter - (bb.x1 + gap) };
+      const colW = { l: Math.min(240, room.l), r: Math.min(240, room.r) };
+      const mid = (bb.x0 + bb.x1) / 2;
       const items = overlayItems
-        .map((it) => ({ it, a: anchors.find((a) => a.id === it.id) }))
+        .map((it) => ({ it, a: anchors.find((x) => x.id === it.id) }))
         .filter((x): x is { it: (typeof overlayItems)[number]; a: NonNullable<(typeof anchors)[number]> } => !!x.a);
       const sides: Record<"l" | "r", typeof items> = { l: [], r: [] };
-      for (const x of items) sides[x.a.x < w / 2 ? "l" : "r"].push(x);
+      for (const x of items) {
+        let side: "l" | "r" = x.a.x < mid ? "l" : "r";
+        if (colW[side] < 130) side = side === "l" ? "r" : "l";
+        sides[side].push(x);
+      }
       for (const side of ["l", "r"] as const) {
+        const cw = Math.max(130, colW[side]);
         const list = sides[side].sort((p, q) => p.a.y - q.a.y);
         let lastY = -Infinity;
         for (const { it, a } of list) {
           const bh = it.box.offsetHeight || 40;
           let y = clamp(a.y, bh / 2 + 8, h - bh / 2 - 8);
           if (a.on) {
-            y = Math.max(y, lastY + bh + 14);
-            lastY = y;
+            y = Math.max(y, lastY + bh + 16);
+            lastY = y + bh / 2;
+            y = Math.min(y, h - bh / 2 - 8);
           }
-          const edge = side === "l" ? gutter + colW : w - gutter - colW;
+          // the column's inner edge, next to the object
+          const inner = side === "l" ? bb.x0 - gap : bb.x1 + gap;
+          const x = side === "l" ? Math.max(gutter, inner - cw) : Math.min(inner, w - gutter - cw);
+          const edge = side === "l" ? x + cw : x;
           it.box.dataset.side = side;
-          it.box.style.width = `${colW}px`;
-          it.box.style.transform = `translate3d(${side === "l" ? gutter : edge}px, ${(y - bh / 2).toFixed(1)}px, 0)`;
-          const ex = side === "l" ? edge + 6 : edge - 6;
-          const elbow = side === "l" ? Math.min(a.x - 18, ex + 34) : Math.max(a.x + 18, ex - 34);
+          it.box.style.width = `${cw}px`;
+          it.box.style.transform = `translate3d(${x.toFixed(1)}px, ${(y - bh / 2).toFixed(1)}px, 0)`;
+          const ex = side === "l" ? edge + 4 : edge - 4;
+          const elbow = side === "l" ? Math.max(ex + 10, Math.min(a.x - 14, ex + 26)) : Math.min(ex - 10, Math.max(a.x + 14, ex - 26));
           it.path.setAttribute("d", `M${a.x.toFixed(1)} ${a.y.toFixed(1)} L${elbow.toFixed(1)} ${y.toFixed(1)} L${ex.toFixed(1)} ${y.toFixed(1)}`);
           it.dot.setAttribute("cx", a.x.toFixed(1));
           it.dot.setAttribute("cy", a.y.toFixed(1));
