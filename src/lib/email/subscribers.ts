@@ -107,7 +107,6 @@ async function sendConfirmation(sub: Pick<Subscriber, "email" | "name" | "locale
         { type: "heading", text: e.confirmHeading, size: "lg" },
         { type: "text", text: fmt(e.confirmBody, { site }) },
         { type: "button", label: e.confirmButton, url: link, style: "solid" },
-        { type: "text", text: `[${link.replace(/\?.*/, "…")}](${link})` },
       ],
     },
     { ...ctx, recipient: { name: sub.name, email: sub.email } },

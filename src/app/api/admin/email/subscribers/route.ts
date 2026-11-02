@@ -1,5 +1,5 @@
 import { connection, type NextRequest } from "next/server";
-import { audit, requireStaff } from "@/lib/access/staff";
+import { AccessError, audit, requireStaff } from "@/lib/access/staff";
 import { exportSubscribers, parseSubscriberFilters } from "@/lib/data/email";
 import { csvCell } from "@/lib/email/csv";
 
@@ -8,7 +8,13 @@ import { csvCell } from "@/lib/email/csv";
 
 export async function GET(request: NextRequest) {
   await connection();
-  const staff = await requireStaff("email.export");
+  let staff;
+  try {
+    staff = await requireStaff("email.export");
+  } catch (err) {
+    if (err instanceof AccessError) return new Response(err.message, { status: 403 });
+    throw err;
+  }
   const { page, ...filters } = parseSubscriberFilters(Object.fromEntries(request.nextUrl.searchParams));
   void page;
   const rows = await exportSubscribers(filters);

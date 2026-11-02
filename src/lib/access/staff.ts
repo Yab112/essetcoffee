@@ -73,9 +73,12 @@ export type Staff = {
 export const currentStaff = cache(async (): Promise<Staff | null> => {
   const token = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
   if (!token) return null;
-  const session = await (await sessionRepo()).findOneBy({ id: token.sessionId, userId: token.userId });
+  // Both ids come from the signed cookie, so look them up together (one round trip, not two).
+  const [session, user] = await Promise.all([
+    sessionRepo().then((r) => r.findOneBy({ id: token.sessionId, userId: token.userId })),
+    staffRepo().then((r) => r.findOneBy({ id: token.userId })),
+  ]);
   if (!session || session.revokedAt || session.expiresAt < new Date()) return null;
-  const user = await (await staffRepo()).findOneBy({ id: token.userId });
   if (!user || user.status !== "active") return null;
   const { permissions, roles } = await permissionsFor(user);
   return {
