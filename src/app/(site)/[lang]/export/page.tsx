@@ -77,10 +77,13 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
         <ol className="snap-row -mx-[var(--gutter)] mt-10 flex gap-5 overflow-x-auto px-[var(--gutter)] pb-2 md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-12 md:overflow-visible md:px-0">
           {e.steps.map((st, i) => (
             <li key={st.title} className="reveal w-[78vw] shrink-0 sm:w-[46vw] md:w-auto">
-              <div className="photo aspect-[4/3]">
-                <Img src={m[`export.step${(i % 6) + 1}`]} fill sizes="(min-width: 768px) 30vw, 78vw" className="object-cover" />
-              </div>
-              <div className="mt-6 flex items-baseline gap-4 border-t border-line pt-5">
+              {/* Photo slots "How we export → Step n"; a step without one starts at its number. */}
+              {m[`export.step${i + 1}`] && (
+                <div className="photo mb-6 aspect-[4/3]">
+                  <Img src={m[`export.step${i + 1}`]} fill sizes="(min-width: 768px) 30vw, 78vw" className="object-cover" />
+                </div>
+              )}
+              <div className="flex items-baseline gap-4 border-t border-line pt-5">
                 <span className="num font-display text-2xl text-sun italic">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="font-display text-[1.6rem] leading-tight">{st.title}</h3>
               </div>
@@ -108,17 +111,23 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
         </div>
       </section>
 
-      {/* Documents as paper */}
+      {/* Documents: a ruled ledger, numbered down two columns */}
       <section className="wrap py-14 md:py-20">
-        <SectionHead label={t.common.lot} title={e.docsTitle} />
-        <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 md:mt-12 lg:grid-cols-4 lg:gap-6">
-          {e.docs.map((d) => (
-            <li key={d} className="reveal doc-card">
-              <span aria-hidden className="doc-lines" />
-              <span className="leading-snug font-medium">{d}</span>
-            </li>
+        <SectionHead label={t.nav.export} title={e.docsTitle} />
+        <div className="mt-10 grid gap-x-12 sm:grid-cols-2 md:mt-12 lg:gap-x-20">
+          {[e.docs.slice(0, Math.ceil(e.docs.length / 2)), e.docs.slice(Math.ceil(e.docs.length / 2))].map((col, c) => (
+            <ol key={c} className={`border-line sm:border-t ${c === 0 ? "border-t" : ""}`} data-stagger>
+              {col.map((d, i) => (
+                <li key={d} className="flex items-baseline gap-5 border-b border-line py-5 md:py-6">
+                  <span className="num w-7 shrink-0 font-display text-lg text-sun italic">
+                    {String(c * Math.ceil(e.docs.length / 2) + i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="font-display text-[1.35rem] leading-snug md:text-[1.55rem]">{d}</span>
+                </li>
+              ))}
+            </ol>
           ))}
-        </ul>
+        </div>
       </section>
 
       {/* FAQ */}
