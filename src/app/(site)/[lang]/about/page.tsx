@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
 import { Img } from "@/components/site/img";
-import { LeafBackdrop } from "@/components/site/leaf-backdrop";
 import { PhotoHero, SectionHead } from "@/components/site/parts";
-import { getSettings, getTeam } from "@/lib/data/site";
-import { getDictionary, LOCALE_META, LOCALES, resolveLocale, tr } from "@/lib/i18n";
+import { ClosingCta } from "@/components/site/about/closing-cta";
+import { FarmToPort } from "@/components/site/about/farm-to-port";
+import { Figures } from "@/components/site/about/figures";
+import { HowToBuy } from "@/components/site/about/how-to-buy";
+import { Licences } from "@/components/site/about/licences";
+import { QualityControl } from "@/components/site/about/quality-control";
+import { filledRows } from "@/components/site/about/rows";
+import { Timeline, type Milestone } from "@/components/site/about/timeline";
+import { getOrigins, getPosts, getSettings, getTeam, getYear } from "@/lib/data/site";
+import { fmt, getDictionary, LOCALE_META, LOCALES, resolveLocale, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
 import { getMedia } from "@/lib/content/media";
 
@@ -29,35 +36,46 @@ const initials = (name: string) =>
 
 export default async function AboutPage({ params }: PageProps<"/[lang]/about">) {
   const locale = await resolveLocale(params);
-  const [t, team, settings, m] = await Promise.all([getDictionary(locale), getTeam(), getSettings(), getMedia()]);
+  const [t, en, team, settings, m, origins, posts, year] = await Promise.all([
+    getDictionary(locale),
+    getDictionary("en"),
+    getTeam(),
+    getSettings(),
+    getMedia(),
+    getOrigins(),
+    getPosts(),
+    getYear(),
+  ]);
   const a = t.about;
+  const e = t.export;
+  const facts = settings.facts;
+  const offices = settings.contact.offices;
+  const cities = offices.map((o) => o.city).filter(Boolean);
+  // "1,500–1,700 m" kept left to right inside Arabic text (else it reads 1,700–1,500).
+  const altitude = `\u2066${facts.farmAltitude}\u2069`;
+
+  // Timeline: the company's dates from Settings, every dated journal post, and
+  // any rows the owner adds in the admin. Sorted oldest first by the timeline.
+  const milestones: Milestone[] = [
+    { year: String(facts.tradingSince), text: a.timelineTrading },
+    { year: String(facts.coffeeSince), text: a.timelineCoffee },
+    ...posts
+      .filter((p) => p.eventDate)
+      .map((p) => ({
+        year: p.eventDate!.slice(0, 4),
+        text: tr(p.title, locale),
+        place: p.location,
+        href: href(locale, `/journal/${p.slug}`),
+      })),
+    ...filledRows(a.timeline, en.about.timeline, "text").filter((r) => r.year),
+  ];
+  const stations = filledRows(a.stations, en.about.stations, "name");
+  const licences = filledRows(a.licences, en.about.licences, "name");
+  const markets = t.home.markets.map((x) => x.name);
 
   return (
     <>
       <PhotoHero label={t.nav.about} title={a.title} body={a.intro} image={m["about.hero"]} />
-
-      {/* Facts over a green leaf photograph, continuing the hero */}
-      <section className="relative isolate overflow-hidden text-paper">
-        <LeafBackdrop src={m["about.facts"]} />
-        <dl className="wrap grid grid-cols-2 md:grid-cols-4">
-          {[
-            { v: String(settings.facts.tradingSince), l: `${t.common.since} · ${t.home.factsTrading}` },
-            { v: String(settings.facts.coffeeSince), l: `${t.common.since} · ${t.home.factsCoffee}` },
-            { v: String(settings.facts.farmHectares), l: t.home.factsFarm },
-            { v: t.home.factsOfficesValue, l: t.home.factsOffices, small: true },
-          ].map((f, i) => (
-            <div
-              key={f.l}
-              className={`reveal py-8 md:py-10 ${i % 2 ? "ps-6 md:ps-8" : ""} ${i > 0 ? "md:border-s md:border-white/12 md:ps-8" : ""} ${i < 2 ? "border-b border-white/12 md:border-b-0" : ""}`}
-            >
-              <dt className="eyebrow text-forest-300!">{f.l}</dt>
-              <dd className={`num mt-4 font-display ${f.small ? "text-[1.6rem] leading-tight italic md:text-[2rem]" : "text-[3rem] leading-none md:text-[4.25rem]"}`}>
-                {f.v}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
 
       {/* Story: the words first, the founder's photo full height beside them */}
       <section className="grid md:grid-cols-12">
@@ -82,8 +100,52 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         </div>
       </section>
 
+      <Timeline label={a.timelineLabel} title={a.timelineTitle} milestones={milestones} today={{ label: a.timelineToday, text: a.timelineTodayText }} />
+
+      <Figures
+        label={a.numbersLabel}
+        figures={[
+          { value: year - facts.tradingSince, caption: fmt(a.numbersYears, { year: facts.tradingSince }) },
+          { value: facts.farmHectares, caption: a.numbersHectares },
+          { value: origins.length, caption: a.numbersRegions },
+          { value: markets.length, caption: a.numbersMarkets },
+          { value: offices.length, caption: fmt(a.numbersOffices, { cities: cities.map((c) => `\u2068${c}\u2069`).join(" · ") }) },
+        ]}
+      />
+
+      <FarmToPort
+        label={a.farmLabel}
+        title={a.farmTitle}
+        body={fmt(a.farmBody, { altitude })}
+        map={{
+          regions: origins.map((o) => ({ name: tr(o.name, locale), lat: o.lat, lng: o.lng })),
+          farm: a.farmMap,
+          farmNote: `${a.farmMapNote} · ${altitude}`,
+          addis: e.routeFrom,
+          addisNote: e.routeFromNote,
+          port: e.routeVia,
+          portNote: e.routeViaNote,
+          onward: a.farmOnward,
+          markets,
+          caption: [a.farmMap, e.routeFrom, e.routeVia, ...markets].join(" → "),
+        }}
+        steps={a.farmSteps}
+        photos={[m["home.journey3"], m["export.step5"]]}
+        stations={stations}
+        stationLabels={{ title: a.stationsTitle, name: a.stationsName, place: a.stationsPlace, process: a.stationsProcess }}
+      />
+
+      <QualityControl
+        label={a.qualityLabel}
+        title={a.qualityTitle}
+        body={a.qualityBody}
+        steps={a.quality}
+        photo={m["export.hero"]}
+        link={{ href: href(locale, "/quality"), label: a.qualityLink }}
+      />
+
       {/* Values */}
-      <section className="bg-mist py-14 md:py-20">
+      <section className="py-14 md:py-20">
         <div className="wrap grid gap-12 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-4">
             <h2 className="reveal font-display text-display-md text-balance">{a.valuesTitle}</h2>
@@ -155,6 +217,26 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         </section>
       )}
 
+      <Licences
+        label={a.licencesLabel}
+        title={a.licencesTitle}
+        rows={licences}
+        cols={{ name: a.licencesName, issuer: a.licencesIssuer, number: a.licencesNumber, valid: a.licencesValid, doc: a.licencesDoc, pdf: a.licencesPdf }}
+      />
+
+      <HowToBuy
+        label={a.buyLabel}
+        title={a.buyTitle}
+        ship={{ title: a.buyShipTitle, body: a.buyShipBody, markets, route: [e.routeFrom, e.routeVia, e.routeTo] }}
+        order={{ title: a.buyOrderTitle, steps: e.steps.map((x) => x.title), terms: [0, 1, 4, 5].map((i) => e.terms[i]).filter(Boolean) }}
+        links={{
+          exportHref: href(locale, "/export"),
+          exportLabel: a.buyExport,
+          samplesHref: href(locale, "/contact?type=sample"),
+          samplesLabel: t.nav.requestSamples,
+        }}
+      />
+
       {/* Offices */}
       {settings.contact.offices.length > 0 && (
         <section className="border-t border-line">
@@ -172,6 +254,14 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           </div>
         </section>
       )}
+      <ClosingCta
+        title={a.ctaTitle}
+        body={a.ctaBody}
+        primary={{ href: href(locale, "/contact?type=sample"), label: t.nav.requestSamples }}
+        secondary={{ href: href(locale, "/meeting"), label: a.ctaMeeting }}
+        officesLabel={a.ctaOffices}
+        cities={cities}
+      />
     </>
   );
 }
