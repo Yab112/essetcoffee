@@ -1,4 +1,5 @@
 import "server-only";
+import { getSiteName } from "@/lib/content/site-name";
 import { roleRepo, staffRepo } from "@/lib/db";
 import type { StaffRole, StaffUser } from "@/lib/db/staff-entities";
 import { sendMail } from "@/lib/mail";
@@ -77,10 +78,11 @@ export async function applyInvite(p: { email: string; name: string; roleIds: str
 /** Issues a fresh invite link and emails it if email is set up. */
 export async function sendInvite(user: Pick<StaffUser, "id" | "email" | "name">) {
   const link = await adminUrl(`/admin/accept-invite?token=${await issueToken(user.id, "invite")}`);
+  const name = await getSiteName();
   const sent = await sendMail(
     user.email,
-    "You’re invited to the Eset Coffee admin",
-    `Hello ${user.name},\n\nYou have been given access to the Eset Coffee admin. Set your password here (the link works for 48 hours):\n\n${link}\n\nIf you weren’t expecting this, you can ignore this email.`,
+    `You’re invited to the ${name} admin`,
+    `Hello ${user.name},\n\nYou have been given access to the ${name} admin. Set your password here (the link works for 48 hours):\n\n${link}\n\nIf you weren’t expecting this, you can ignore this email.`,
   );
   return { userId: user.id, emailed: sent, link: sent ? null : link };
 }

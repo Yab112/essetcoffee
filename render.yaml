@@ -1,0 +1,86 @@
+# Render Blueprint: the whole app (website + admin + server actions) as one
+# Node web service. See docs/deploy-render.md for the step-by-step guide.
+#
+# Free plan for now. Free instances sleep after 15 minutes without traffic
+# (see .github/workflows/keep-warm.yml) and block outbound SMTP, so email goes
+# through Resend's HTTP API. After upgrading to Starter, set SMTP_* to use SMTP.
+services:
+  - type: web
+    name: eset-coffee
+    runtime: node
+    plan: free
+    region: frankfurt # next to the Supabase database (eu-central-1)
+    branch: dev
+    autoDeploy: true
+    buildCommand: pnpm install --frozen-lockfile && pnpm build
+    startCommand: pnpm start
+    healthCheckPath: /api/health
+    envVars:
+      # ---------- Runtime ----------
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+
+      # ---------- Database (Supabase, session pooler, port 5432) ----------
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DB_SYNCHRONIZE
+        value: "true"
+      - key: DB_POOL_MAX
+        value: "5"
+
+      # ---------- Admin / sessions ----------
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_BASE_URL
+        sync: false
+
+      # ---------- Website ----------
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: NEXT_PUBLIC_BUSINESS_NAME
+        value: Eset Coffee
+      - key: FEEDBACK_HOSTS
+        sync: false
+
+      # ---------- Email ----------
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MARKETING_FROM
+        sync: false
+      - key: MAIL_REPLY_TO
+        sync: false
+      - key: INQUIRY_NOTIFY_TO
+        sync: false
+      - key: INQUIRY_NOTIFY_FROM
+        sync: false
+      - key: MAIL_RATE_PER_SECOND
+        value: "2"
+      # Protects /api/cron/email (the campaign queue runner).
+      - key: CRON_SECRET
+        generateValue: true
+      # SMTP (paid plans only; free instances block ports 25/465/587).
+      # When SMTP_HOST is set, every email goes through SMTP instead of Resend.
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_SECURE
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+
+      # ---------- Photos ----------
+      - key: CLOUDINARY_URL
+        sync: false

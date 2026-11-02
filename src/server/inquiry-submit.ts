@@ -1,7 +1,11 @@
 "use server";
 
+import { after } from "next/server";
 import { z } from "zod";
+import { getSiteName } from "@/lib/content/site-name";
 import { inquiryRepo } from "@/lib/db";
+import { signup } from "@/lib/email/subscribers";
+import { defaultFrom, deliver } from "@/lib/mail";
 import { INQUIRY_KINDS } from "@/lib/db/content-entities";
 import { LOCALES } from "@/lib/i18n/config";
 
@@ -36,6 +40,11 @@ const schema = z.object({
         .slice(0, 30),
     ),
   locale: z.enum(LOCALES).default("en"),
+  // Opt-in to the newsletter (an unticked box by default; double opt-in follows).
+  newsletter: z
+    .string()
+    .optional()
+    .transform((v) => v === "on" || v === "1"),
   // Honeypot: real visitors never see or fill this.
   website: z.string().max(0).optional(),
 });
@@ -45,13 +54,27 @@ export async function submitInquiry(_: InquiryState, form: FormData): Promise<In
   const parsed = schema.safeParse(raw);
   if (!parsed.success) return { error: "invalid", fields: raw };
 
-  const { website, ...data } = parsed.data;
+  const { website, newsletter, ...data } = parsed.data;
   if (website) return { ok: true };
 
   try {
     const repo = await inquiryRepo();
     const saved = await repo.save(repo.create({ ...data, status: "new" }));
-    await notifyTeam(saved.id, data).catch((e) => console.error("[inquiry] email failed", e));
+    // Emails go out after the response, so the buyer never waits on them.
+    after(async () => {
+      await notifyTeam(saved.id, parsed.data).catch((e) => console.error("[inquiry] email failed", e));
+      if (newsletter)
+        await signup({
+          email: data.email,
+          name: data.name,
+          company: data.company,
+          country: data.country,
+          locale: data.locale,
+          source: "inquiry",
+          tags: ["buyer"],
+          consentNote: `Ticked the box on the ${data.kind} request form`,
+        }).catch((e) => console.error("[inquiry] newsletter sign-up failed", e));
+    });
     return { ok: true };
   } catch (e) {
     console.error("[inquiry] save failed", e);
@@ -59,12 +82,12 @@ export async function submitInquiry(_: InquiryState, form: FormData): Promise<In
   }
 }
 
-/** Optional email alert via Resend's HTTP API (no SDK). Set RESEND_API_KEY and INQUIRY_NOTIFY_TO. */
+/** Email alert to the team (INQUIRY_NOTIFY_TO, comma separated) through the shared mail transport. */
 async function notifyTeam(id: string, d: z.infer<typeof schema>) {
-  const key = process.env.RESEND_API_KEY;
   const to = process.env.INQUIRY_NOTIFY_TO;
-  if (!key || !to) return;
-  const from = process.env.INQUIRY_NOTIFY_FROM ?? "Eset Coffee <onboarding@resend.dev>";
+  if (!to) return;
+  const siteName = await getSiteName();
+  const from = process.env.INQUIRY_NOTIFY_FROM || (await defaultFrom());
   const esc = (s: string | null | undefined) =>
     (s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
   const rows: [string, string | null][] = [
@@ -86,9 +109,15 @@ async function notifyTeam(id: string, d: z.infer<typeof schema>) {
     .join("")}</table>${d.message ? `<p style="white-space:pre-wrap">${esc(d.message)}</p>` : ""}${
     site ? `<p><a href="${site}/admin/inquiries/${id}">Open in admin</a></p>` : ""
   }`;
-  await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: to.split(","), reply_to: d.email, subject: `[Eset] ${d.kind}: ${d.name}${d.company ? ` · ${d.company}` : ""}`, html }),
+  const text = [`New ${d.kind} request`, "", ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), "", d.message ?? "", site ? `Open in admin: ${site}/admin/inquiries/${id}` : ""]
+    .join("\n")
+    .trim();
+  await deliver({
+    from,
+    to: to.split(",").map((t) => t.trim()).filter(Boolean),
+    replyTo: d.email,
+    subject: `[${siteName}] ${d.kind}: ${d.name}${d.company ? ` · ${d.company}` : ""}`,
+    html,
+    text,
   });
 }

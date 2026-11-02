@@ -200,6 +200,7 @@ export const OriginEntity = new EntitySchema<Origin>({
   relations: {
     coffees: { type: "one-to-many", target: "Coffee", inverseSide: "origin" },
   },
+  indices: [{ name: "idx_origins_published", columns: ["published", "sortOrder"] }],
 });
 
 export const CoffeeEntity = new EntitySchema<Coffee>({
@@ -242,7 +243,11 @@ export const CoffeeEntity = new EntitySchema<Coffee>({
       nullable: true,
     },
   },
-  indices: [{ name: "idx_coffees_published", columns: ["published", "sortOrder"] }],
+  indices: [
+    { name: "idx_coffees_published", columns: ["published", "sortOrder"] },
+    // Join to the region and the per-region counts in the admin.
+    { name: "idx_coffees_origin", columns: ["originId"] },
+  ],
 });
 
 export const PostEntity = new EntitySchema<Post>({
@@ -262,7 +267,10 @@ export const PostEntity = new EntitySchema<Post>({
     published: { type: "boolean", default: true },
     ...ts,
   },
-  indices: [{ name: "idx_posts_date", columns: ["eventDate"] }],
+  indices: [
+    { name: "idx_posts_date", columns: ["eventDate"] },
+    { name: "idx_posts_published_date", columns: ["published", "eventDate"] },
+  ],
 });
 
 export const TeamMemberEntity = new EntitySchema<TeamMember>({
@@ -281,6 +289,7 @@ export const TeamMemberEntity = new EntitySchema<TeamMember>({
     sortOrder: { type: "int", default: 0, name: "sort_order" },
     createdAt: ts.createdAt,
   },
+  indices: [{ name: "idx_team_published", columns: ["published", "sortOrder"] }],
 });
 
 export const InquiryEntity = new EntitySchema<Inquiry>({

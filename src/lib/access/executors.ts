@@ -1,5 +1,6 @@
 import "server-only";
 import { applyDelete, applyPatch, applySave, applySettings, applySiteContent } from "./content-changes";
+import { applyCampaignSend } from "@/lib/email/campaign-changes";
 import type { Staff } from "./staff";
 import { applyInvite, applyRoleDelete, applyRoleUpdate, applySetRoles, applySetStatus } from "./staff-changes";
 
@@ -21,6 +22,7 @@ const EXECUTORS: Record<string, Executor> = {
   "staff.enable": applySetStatus as Executor,
   "role.update": applyRoleUpdate as Executor,
   "role.delete": applyRoleDelete as Executor,
+  "email.send": applyCampaignSend as Executor,
 };
 
 export async function execute(action: string, payload: Record<string, unknown>, actor: Staff) {

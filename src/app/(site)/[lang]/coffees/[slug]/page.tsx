@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Arrow } from "@/components/site/icons";
 import { Altitude, CoffeeTable, StatusDot, TextLink } from "@/components/site/parts";
 import { TrayBar, TrayToggle } from "@/components/site/sample-tray";
+import { getSiteName } from "@/lib/content/site-name";
 import { getCoffee, getCoffees } from "@/lib/data/site";
 import { fmt, getDictionary, LOCALES, resolveLocale, splitNotes, tr } from "@/lib/i18n";
 import { localeAlternates } from "@/lib/i18n/metadata";
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/coffees/[s
 export default async function CoffeePage({ params }: PageProps<"/[lang]/coffees/[slug]">) {
   const locale = await resolveLocale(params);
   const { slug } = await params;
-  const [t, coffee, all] = await Promise.all([getDictionary(locale), getCoffee(slug), getCoffees()]);
+  const [t, coffee, all, siteName] = await Promise.all([getDictionary(locale), getCoffee(slug), getCoffees(), getSiteName(locale)]);
   if (!coffee) notFound();
 
   const name = tr(coffee.name, locale);
@@ -64,7 +65,7 @@ export default async function CoffeePage({ params }: PageProps<"/[lang]/coffees/
     sku: coffee.lotCode,
     description: tr(coffee.description, locale),
     image: coffee.images,
-    brand: { "@type": "Brand", name: t.meta.siteName },
+    brand: { "@type": "Brand", name: siteName },
     countryOfOrigin: "ET",
     url: `${SITE_URL}${href(locale, `/coffees/${coffee.slug}`)}`,
   };

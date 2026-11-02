@@ -6,7 +6,7 @@ import { FeedbackFiltersBar } from "@/components/admin/feedback-filters";
 import { FeedbackTable } from "@/components/admin/feedback-table";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Bone, TableSkeleton } from "@/components/admin/skeletons";
 import { can, currentStaff } from "@/lib/access/staff";
 import { listCategories, listFeedback, PAGE_SIZE, parseFilters } from "@/lib/data/feedback";
 
@@ -96,12 +96,10 @@ async function FeedbackList({ searchParams }: { searchParams: PageProps<"/admin/
 
 function ListSkeleton() {
   return (
-    <div className="space-y-3">
-      <Skeleton className="h-9 w-full max-w-md" />
-      <Skeleton className="h-8 w-full" />
-      {Array.from({ length: 6 }).map((_, i) => (
-        <Skeleton key={i} className="h-14 w-full" />
-      ))}
+    <div className="space-y-4">
+      <Bone className="h-8 w-full max-w-md" />
+      <Bone className="h-8 w-full" />
+      <TableSkeleton rows={10} cols={6} caption={false} />
     </div>
   );
 }

@@ -392,7 +392,7 @@ export async function signUpload(): Promise<
   { ok: true; cloud: string; key: string; timestamp: string; folder: string; signature: string } | { ok: false; error: string }
 > {
   const staff = await requireStaff();
-  if (!staff.permissions.some((p) => p === "content.edit" || p === "settings.edit"))
+  if (!staff.permissions.some((p) => p === "content.edit" || p === "settings.edit" || p === "email.write"))
     return { ok: false, error: "You don’t have permission to upload photos." };
   const cfg = cloudinaryConfig();
   if (!cfg) return { ok: false, error: "Photo uploads are not set up yet: add CLOUDINARY_URL to the environment." };

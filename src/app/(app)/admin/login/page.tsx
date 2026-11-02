@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { AuthCard } from "@/components/admin/auth-card";
 import { AuthForm } from "@/components/admin/auth-form";
 import { currentStaff } from "@/lib/access/staff";
+import { getSiteName } from "@/lib/content/site-name";
 import { staffRepo } from "@/lib/db";
 import { login } from "@/server/auth-actions";
 
@@ -22,12 +23,12 @@ async function LoginContent({
   await connection(); // reads the session and database: always per request
   if (await currentStaff()) redirect("/admin");
   if ((await (await staffRepo()).count()) === 0) redirect("/admin/setup");
-  const next = (await searchParams).next;
+  const [next, name] = [(await searchParams).next, await getSiteName()];
   return (
     <AuthCard
       title="Staff sign in"
       am="የሰራተኛ መግቢያ"
-      intro="For Eset Coffee staff. Use the account you were invited to."
+      intro={`For ${name} staff. Use the account you were invited to.`}
       footer={
         <Link
           href="/admin/forgot-password"

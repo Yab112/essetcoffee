@@ -15,6 +15,14 @@ import {
   type Setting,
   type TeamMember,
 } from "./content-entities";
+import {
+  CampaignEntity,
+  CampaignSendEntity,
+  SubscriberEntity,
+  type Campaign,
+  type CampaignSend,
+  type Subscriber,
+} from "./email-entities";
 import { CategoryEntity, FeedbackEntity, type Category, type Feedback } from "./entities";
 import {
   ApprovalRequestEntity,
@@ -39,6 +47,11 @@ const DEFAULT_CATEGORIES: Pick<Category, "name" | "color" | "description">[] = [
   { name: "Ambience", color: "#7c3aed", description: "Seating, comfort and atmosphere" },
   { name: "Compliment", color: "#15803d", description: "Praise worth sharing with the team" },
 ];
+
+const intEnv = (name: string, fallback: number) => {
+  const n = Number(process.env[name]);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
+};
 
 function createDataSource() {
   const url = process.env.DATABASE_URL;
@@ -66,10 +79,28 @@ function createDataSource() {
       StaffRoleEntity,
       ApprovalRequestEntity,
       AuditEntryEntity,
+      SubscriberEntity,
+      CampaignEntity,
+      CampaignSendEntity,
     ],
-    synchronize: process.env.DB_SYNCHRONIZE !== "false",
+    // Schema sync runs in init() under an advisory lock instead (see below).
+    synchronize: false,
     logging: false,
-    extra: { max: 5 },
+    // One long-running Node server (Render), not serverless: keep a small,
+    // steady pool. Supabase's session pooler (port 5432) gives each client a
+    // real connection, so stay well under the project's pool size.
+    poolSize: intEnv("DB_POOL_MAX", 5),
+    connectTimeoutMS: intEnv("DB_CONNECT_TIMEOUT_MS", 10_000),
+    applicationName: "eset-web",
+    extra: {
+      // Close idle connections before the pooler / NAT drops them silently.
+      idleTimeoutMillis: intEnv("DB_IDLE_TIMEOUT_MS", 30_000),
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 10_000,
+      // A stuck query should fail, not hold a connection forever.
+      statement_timeout: intEnv("DB_STATEMENT_TIMEOUT_MS", 30_000),
+      query_timeout: intEnv("DB_STATEMENT_TIMEOUT_MS", 30_000) + 5_000,
+    },
   });
 }
 
@@ -79,6 +110,20 @@ const globalForDb = globalThis as unknown as { __db?: Promise<DataSource> };
 async function init() {
   const ds = createDataSource();
   await ds.initialize();
+  if (process.env.DB_SYNCHRONIZE !== "false") {
+    // `next build` prerenders in several worker processes that all start at
+    // once; on a fresh database they would race to create the same tables
+    // ("duplicate key … pg_type_typname_nsp_index"). One at a time.
+    const runner = ds.createQueryRunner();
+    try {
+      await runner.connect();
+      await runner.query("SELECT pg_advisory_lock(714230981)");
+      await ds.synchronize();
+    } finally {
+      await runner.query("SELECT pg_advisory_unlock(714230981)").catch(() => {});
+      await runner.release();
+    }
+  }
   const categories = ds.getRepository<Category>("Category");
   if ((await categories.count()) === 0) {
     await categories.insert(DEFAULT_CATEGORIES);
@@ -123,5 +168,9 @@ export const tokenRepo = () => repo<StaffToken>("StaffToken");
 export const roleRepo = () => repo<StaffRole>("StaffRole");
 export const approvalRepo = () => repo<ApprovalRequest>("ApprovalRequest");
 export const auditRepo = () => repo<AuditEntry>("AuditEntry");
+
+export const subscriberRepo = () => repo<Subscriber>("Subscriber");
+export const campaignRepo = () => repo<Campaign>("Campaign");
+export const campaignSendRepo = () => repo<CampaignSend>("CampaignSend");
 
 export type { Category, Coffee, Feedback, Inquiry, Origin, Post, Setting, TeamMember };
