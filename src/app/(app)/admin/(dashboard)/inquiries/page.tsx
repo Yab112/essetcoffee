@@ -8,6 +8,7 @@ import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 import { adminListInquiries, parseInquiryFilters } from "@/lib/data/admin-content";
 import type { Inquiry } from "@/lib/db/content-entities";
+import { inquirySummary } from "@/lib/inquiry/summary";
 import { cn } from "@/lib/utils";
 import { Bone, TableSkeleton } from "@/components/admin/skeletons";
 
@@ -25,7 +26,7 @@ export default function InquiriesPage({ searchParams }: PageProps<"/admin/inquir
         <Suspense fallback={<div className="space-y-3"><Bone className="h-8 w-full max-w-xl" /><Bone className="h-7 w-80 max-w-full" /></div>}>
           <InquiryFilters />
         </Suspense>
-        <Suspense fallback={<TableSkeleton rows={10} cols={7} />}>
+        <Suspense fallback={<TableSkeleton rows={10} cols={6} />}>
           <InquiryTable searchParams={searchParams as Promise<SP>} />
         </Suspense>
       </PageBody>
@@ -95,9 +96,8 @@ async function InquiryTable({ searchParams }: { searchParams: Promise<SP> }) {
             <tr>
               <th className="hidden sm:table-cell">Type</th>
               <th>Buyer</th>
-              <th className="hidden md:table-cell">Country → port</th>
+              <th className="hidden md:table-cell">Request</th>
               <th className="hidden lg:table-cell">Lots</th>
-              <th className="hidden xl:table-cell">Volume</th>
               <th>Status</th>
               <th className="hidden text-end sm:table-cell">Received</th>
             </tr>
@@ -126,6 +126,7 @@ async function InquiryTable({ searchParams }: { searchParams: Promise<SP> }) {
 function Row({ i }: { i: Inquiry }) {
   const href = `/admin/inquiries/${i.id}`;
   const isNew = i.status === "new";
+  const summary = inquirySummary(i);
   return (
     <tr className="relative">
       <td className="hidden sm:table-cell">
@@ -148,20 +149,14 @@ function Row({ i }: { i: Inquiry }) {
           </span>
         </Link>
       </td>
-      <td className="hidden text-muted-foreground md:table-cell">
-        {i.country || i.destination ? (
-          <span className="whitespace-nowrap">
-            {i.country ?? "—"}
-            {i.destination && <> → {i.destination}</>}
-          </span>
-        ) : (
-          "—"
-        )}
+      <td className="hidden max-w-80 text-muted-foreground md:table-cell">
+        <span className="block truncate" title={summary}>
+          {summary}
+        </span>
       </td>
       <td className="hidden lg:table-cell">
         <LotChips lots={i.lots} />
       </td>
-      <td className="hidden whitespace-nowrap text-muted-foreground xl:table-cell">{i.volume ?? "—"}</td>
       <td>
         <InquiryStatusBadge status={i.status} />
       </td>
