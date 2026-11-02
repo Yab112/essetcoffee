@@ -340,6 +340,19 @@ const ar: Dictionary = {
     follow: "تابعنا",
     rights: "جميع الحقوق محفوظة.",
   },
+  /** Automatic email to a buyer right after they send the request form. {name} and {site} are filled in. */
+  inquiryReply: {
+    subject: "تلقّينا طلبك · {site}",
+    preheader: "شكرًا لك يا {name}. سيتواصل معك فريق التصدير خلال يوم عمل واحد.",
+    heading: "شكرًا لك يا {name}.",
+    body: "لقد تلقّينا طلبك وهو الآن لدى فريق التصدير. سيتواصل معك أحد أعضاء الفريق خلال يوم عمل واحد، وغالبًا قبل ذلك، لتأكيد التفاصيل والخطوات التالية.",
+    lotsTitle: "الدفعات التي سألت عنها",
+    summaryTitle: "طلبك",
+    labels: { volume: "الكمية", destination: "الوجهة", phone: "الهاتف" },
+    button: "اطّلع على العرض الحالي",
+    reply: "هل تريد إضافة شيء؟ ما عليك سوى الرد على هذه الرسالة وستصل إلى الفريق نفسه.",
+    signoff: "فريق التصدير في {site}",
+  },
   newsletter: {
     title: "قوائم العروض وأخبار الحصاد",
     body: "دفعات جديدة وأخبار الحصاد ومواعيد المعارض، بضع مرات في السنة.",
