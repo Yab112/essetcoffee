@@ -110,7 +110,8 @@ export function EmailBuilder({
   const router = useRouter();
   const hist = useHistory(() => {
     const { blocks, ...meta } = initial;
-    return { meta, blocks: blocks.map(keyed) };
+    // Stable keys for the first render, so the server and browser HTML match.
+    return { meta, blocks: blocks.map((b, i) => ({ key: `s${i}`, block: b })) };
   });
   const { meta, blocks } = hist.state;
   const [selected, setSelected] = useState<string | null>(null);
