@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PHOTOS } from "@/lib/photos";
-import { HeroStage, type HeroSlide } from "./hero-stage";
+import { HeroStage, type HeroIntro, type HeroSlide } from "./hero-stage";
 import { Arrow } from "./icons";
 import { Img } from "./img";
 import { Rich } from "./parts";
@@ -31,6 +31,7 @@ export function HomeHero({
   slides = [],
   video,
   videoPortrait,
+  intro,
   eyebrow,
   title,
   line,
@@ -49,6 +50,8 @@ export function HomeHero({
   slides?: string[];
   video?: string;
   videoPortrait?: string;
+  /** "From space to our farm" intro (scripts/hero), shown before the slideshow. */
+  intro?: HeroIntro;
   eyebrow: string;
   title: string;
   line: string;
@@ -118,6 +121,7 @@ export function HomeHero({
             slides={video ? all.slice(0, 1) : all}
             video={video}
             videoPortrait={videoPortrait}
+            intro={video ? undefined : intro}
             mediaId="hero-media"
             firstId="hero-slide-0"
             pauseLabel={video ? pauseLabel : slidesPauseLabel}

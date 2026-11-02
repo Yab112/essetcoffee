@@ -10,12 +10,13 @@ import { PHOTOS } from "@/lib/photos";
 //
 // Storage: settings row "media", value { "<slot key>": "<image URL>" }.
 // Video slots (`kind: "video"`) hold a pasted .mp4/.webm link and are empty by default.
+// Toggle slots (`kind: "toggle"`) hold "on" or "off".
 // List slots (`kind: "list"`) hold an ordered list of photos: value { "<key>": ["<url>", …] }.
 
 export const MEDIA_TAG = "media";
 
 export type MediaSlot =
-  | { key: string; page: string; label: string; hint?: string; fallback: string; kind?: "video" }
+  | { key: string; page: string; label: string; hint?: string; fallback: string; kind?: "video" | "toggle" }
   | { key: string; page: string; label: string; hint?: string; fallback: string[]; kind: "list"; max: number };
 
 export const MEDIA_SLOTS: MediaSlot[] = [
@@ -50,6 +51,14 @@ export const MEDIA_SLOTS: MediaSlot[] = [
     hint: "Upright version for phones. Without it, phones get the video above, cropped to fit.",
     fallback: "",
     kind: "video",
+  },
+  {
+    key: "home.heroIntro",
+    page: "Home page",
+    label: "Play the space-to-farm intro",
+    hint: "A 12-second satellite zoom from the whole Earth to Bensa, once per visit, before the slideshow. Never with reduced motion, Save-Data or slow connections. Off when a hero video is set.",
+    fallback: "on",
+    kind: "toggle",
   },
   { key: "home.intro", page: "Home page", label: "Family business: main photo", fallback: PHOTOS.founderBeds },
   { key: "home.introInset", page: "Home page", label: "Family business: small corner photo", fallback: PHOTOS.handCherries },

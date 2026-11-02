@@ -42,3 +42,7 @@ next-env.d.ts
 
 !.env.example
 .mail-outbox/
+
+# hero intro source imagery (scripts/hero/fetch.py)
+/.cache/
+__pycache__/

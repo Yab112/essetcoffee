@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ContentForm, ImagesField, Section, TextField } from "@/components/admin/form-kit";
+import { ContentForm, ImagesField, Section, SwitchField, TextField } from "@/components/admin/form-kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { pendingByTarget } from "@/lib/access/approvals";
 import { requireStaff } from "@/lib/access/staff";
@@ -45,6 +45,10 @@ async function Photos() {
                 s.kind === "list" ? (
                   <div key={s.key} className="sm:col-span-2 xl:col-span-3">
                     <ImagesField name={s.key} label={s.label} hint={s.hint} value={lists[s.key] ?? []} max={s.max} uploads={uploads} />
+                  </div>
+                ) : s.kind === "toggle" ? (
+                  <div key={s.key} className="rounded-md border p-4 sm:col-span-2 xl:col-span-3">
+                    <SwitchField name={s.key} label={s.label} hint={s.hint} defaultChecked={media[s.key] !== "off"} />
                   </div>
                 ) : s.kind === "video" ? (
                   // Video is a pasted link: the uploader only handles photos.

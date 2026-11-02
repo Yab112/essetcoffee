@@ -78,7 +78,6 @@ const en = {
     slidesPause: "Pause the slideshow",
     slidesPlay: "Play the slideshow",
     skipIntro: "Skip intro",
-    introSpace: "East Africa",
     introCountry: "Ethiopia",
     introRegion: "Sidama",
     introFarm: "Bensa farm · 1,500–1,700 m",

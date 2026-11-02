@@ -451,6 +451,20 @@ details > summary::-webkit-details-marker {
 .hero-rail {
   scrollbar-width: none;
 }
+/* Space-to-farm intro caption (hero-stage.tsx): in while the intro plays. */
+.hero-intro-ui {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease-out-soft);
+}
+.hero-intro-ui[data-on] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.hero-place {
+  animation: hero-in 0.8s var(--ease-out-soft) both;
+  text-shadow: 0 1px 12px rgb(7 29 23 / 0.6);
+}
 .hero-rail::-webkit-scrollbar {
   display: none;
 }

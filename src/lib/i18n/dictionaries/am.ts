@@ -78,7 +78,6 @@ const am: Dictionary = {
     slidesPause: "የፎቶ ትርዒቱን አቁም",
     slidesPlay: "የፎቶ ትርዒቱን አጫውት",
     skipIntro: "መግቢያውን እለፍ",
-    introSpace: "ምሥራቅ አፍሪካ",
     introCountry: "ኢትዮጵያ",
     introRegion: "ሲዳማ",
     introFarm: "የቤንሳ እርሻ · 1,500–1,700 ሜ",
