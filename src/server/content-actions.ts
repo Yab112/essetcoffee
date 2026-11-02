@@ -1,6 +1,7 @@
 "use server";
 
 import { createHash } from "node:crypto";
+import { sendInquiryReply } from "@/lib/email/inquiry-reply";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import type { Outcome } from "@/lib/access/approvals";
@@ -367,6 +368,16 @@ export async function updateInquiry(id: string, patch: z.infer<typeof inquiryPat
   await requireStaff("inquiries.manage");
   await (await inquiryRepo()).update({ id: z.uuid().parse(id) }, inquiryPatch.parse(patch));
   refresh();
+}
+
+/** Sends the automatic confirmation email to the buyer again (e.g. after email was set up). */
+export async function resendInquiryReply(id: string): Promise<{ ok: boolean; status: string | null }> {
+  await requireStaff("inquiries.manage");
+  const inq = await (await inquiryRepo()).findOneBy({ id: z.uuid().parse(id) });
+  if (!inq) return { ok: false, status: null };
+  const status = await sendInquiryReply(inq);
+  refresh();
+  return { ok: status !== "failed", status };
 }
 
 export async function deleteInquiry(id: string) {

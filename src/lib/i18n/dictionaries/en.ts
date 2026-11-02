@@ -340,6 +340,19 @@ const en = {
     follow: "Follow",
     rights: "All rights reserved.",
   },
+  /** Automatic email to a buyer right after they send the request form. {name} and {site} are filled in. */
+  inquiryReply: {
+    subject: "We received your request · {site}",
+    preheader: "Thank you, {name}. Our export team will contact you within one working day.",
+    heading: "Thank you, {name}.",
+    body: "We have received your request and it is now with our export team. Someone from the team will contact you within one working day, usually sooner, to confirm the details and next steps.",
+    lotsTitle: "Lots you asked about",
+    summaryTitle: "Your request",
+    labels: { volume: "Volume", destination: "Destination", phone: "Phone" },
+    button: "See the current offer",
+    reply: "Want to add something? Just reply to this email and it reaches the same team.",
+    signoff: "The {site} export team",
+  },
   newsletter: {
     title: "Offer lists and harvest news",
     body: "New lots, harvest updates and exhibition dates, a few times a year.",

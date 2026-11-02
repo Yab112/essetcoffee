@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { formatDate, timeAgo } from "@/components/admin/badges";
 import { InquiryStatusBadge, KIND_LABELS, KindBadge, whatsappNumber } from "@/components/admin/inquiry-bits";
 import { InquiryManage } from "@/components/admin/inquiry-manage";
+import { InquiryReplyStatus } from "@/components/admin/inquiry-reply-status";
 import { Panel } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
@@ -98,6 +99,10 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                 <Item label="Destination port">{i.destination ?? "—"}</Item>
                 <Item label="Website language">{lang}</Item>
               </dl>
+            </Panel>
+
+            <Panel title="Confirmation email">
+              <InquiryReplyStatus id={i.id} email={i.email} status={i.replyStatus ?? null} at={i.replySentAt ? new Date(i.replySentAt).toISOString() : null} />
             </Panel>
 
             {(i.lots.length > 0 || i.volume) && (
