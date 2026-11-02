@@ -9,8 +9,8 @@ import { useEffect, useRef } from "react";
 // tabs; with reduced motion nothing moves (the containers stay hidden).
 
 const DRAW = 2100; // arcs finish drawing (site.css .route, plus their delays)
-const CYCLE = 8400; // per route
-const STAGGER = 900;
+const CYCLE = 4800; // per route
+const STAGGER = 500;
 const SAMPLES = 160;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -30,7 +30,7 @@ export function WorldMotion() {
     const viewW = svg.viewBox.baseVal.width || 820;
 
     // Longer arcs take a little longer: about 3.5 s to the Gulf, 5 s to New York.
-    const travel = arcs.map((path) => Math.min(5000, 3000 + path.getTotalLength() * 6));
+    const travel = arcs.map((path) => Math.min(2600, 1600 + path.getTotalLength() * 3));
     const tracks = arcs.map((path) => {
       const len = path.getTotalLength();
       const pts = new Float32Array((SAMPLES + 1) * 2);

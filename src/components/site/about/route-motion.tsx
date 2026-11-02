@@ -13,15 +13,15 @@ import { useEffect, useRef } from "react";
 // to keep the icons a constant size on screen. Runs only while the map is on
 // screen and the tab is visible; reduced motion keeps the drawing at rest.
 
-const ADDIS_DWELL = [3700, 4500] as const;
-const LEG1 = [700, ADDIS_DWELL[0]] as const; // Bensa → Addis Ababa
-const LEG2 = [ADDIS_DWELL[1], 8000] as const; // Addis Ababa → Djibouti
-const MORPH = [LEG2[1], 8700] as const; // the sack becomes a container
+const ADDIS_DWELL = [2100, 2500] as const;
+const LEG1 = [500, ADDIS_DWELL[0]] as const; // Bensa → Addis Ababa
+const LEG2 = [ADDIS_DWELL[1], 4300] as const; // Addis Ababa → Djibouti
+const MORPH = [LEG2[1], 4700] as const; // the sack becomes a container
 const SEA0 = MORPH[1];
-const STAGGER = 600;
-const SEA_DUR = 4200;
+const STAGGER = 350;
+const SEA_DUR = 2300;
 const LAST_LAND = SEA0 + 3 * STAGGER + SEA_DUR;
-const REST = LAST_LAND + 2400;
+const REST = LAST_LAND + 1600;
 const FADE = 700;
 const CYCLE = REST + FADE + 600;
 const TRAIL_LAG = 42; // ms between trail dots
