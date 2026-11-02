@@ -92,7 +92,7 @@ export function TrayToggle({
       title={on ? addedLabel : addLabel}
       // A plain, labelled button (not an icon in a circle): the label shows from
       // small tablets up; phones get the symbol with the label for screen readers.
-      className={`relative z-10 inline-flex h-9 shrink-0 items-center gap-2 border px-3 text-[0.8rem] font-semibold whitespace-nowrap transition-colors ${
+      className={`relative z-10 inline-flex h-11 min-w-11 shrink-0 items-center justify-center sm:h-9 sm:min-w-0 gap-2 border px-3 text-[0.8rem] font-semibold whitespace-nowrap transition-colors ${
         on ? "border-forest bg-forest text-paper" : "border-ink/25 text-ink hover:border-forest hover:bg-forest hover:text-paper"
       }`}
     >
@@ -107,7 +107,7 @@ export function TrayBar({ label, cta, clearLabel, contactHref }: { label: string
   const tray = useTray();
   if (tray.lots.length === 0) return null;
   return (
-    <div className="fixed inset-x-0 bottom-4 z-40 px-4">
+    <div className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 px-4 md:bottom-4">
       <div className="mx-auto flex max-w-xl items-center gap-3 bg-forest-950 py-2.5 ps-5 pe-2.5 text-paper shadow-[0_20px_50px_-15px_rgb(0_0_0/0.5)]">
         <span className="num text-sm">{label.replace("{n}", String(tray.lots.length))}</span>
         <button type="button" onClick={tray.clear} className="link ms-auto text-xs text-forest-300">

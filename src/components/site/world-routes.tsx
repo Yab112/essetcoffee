@@ -31,7 +31,10 @@ const pct = (x: number, y: number) => ({
 
 export function WorldRoutes({ labels, origin }: { labels: string[]; origin: string }) {
   return (
-    <div dir="ltr" className="world-map relative" style={{ aspectRatio: `${VIEW.w} / ${VIEW.h}` }}>
+    // Phones: the map is shown ~1.4× larger, cropped to the band from New York
+    // to Shanghai, with labels above their markers, so it never turns microscopic.
+    <div dir="ltr" className="overflow-hidden">
+    <div className="world-map relative -ms-[9.8%] w-[134%] sm:ms-0 sm:w-full" style={{ aspectRatio: `${VIEW.w} / ${VIEW.h}` }}>
       <svg viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} className="absolute inset-0 size-full" aria-hidden>
         <defs>
           <pattern id="wr-dot" width="5" height="5" patternUnits="userSpaceOnUse">
@@ -74,14 +77,15 @@ export function WorldRoutes({ labels, origin }: { labels: string[]; origin: stri
       {DESTINATIONS.map((d, i) => (
         <span
           key={i}
-          className={`absolute -translate-y-1/2 text-[0.62rem] whitespace-nowrap text-paper sm:text-sm ${
-            d.align === "end" ? "-translate-x-full pe-2.5 sm:pe-4" : "ps-2.5 sm:ps-4"
+          className={`absolute -translate-x-1/2 -translate-y-[175%] text-[0.72rem] whitespace-nowrap text-paper sm:-translate-y-1/2 sm:text-sm ${
+            d.align === "end" ? "sm:-translate-x-full sm:pe-4" : "sm:translate-x-0 sm:ps-4"
           }`}
           style={pct(d.x, d.y)}
         >
           {labels[i]}
         </span>
       ))}
+    </div>
     </div>
   );
 }

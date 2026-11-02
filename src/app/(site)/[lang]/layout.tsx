@@ -3,13 +3,14 @@ import { Suspense } from "react";
 import { SiteFooter } from "@/components/site/footer";
 import { fontVariables } from "@/components/site/fonts";
 import { SiteHeader } from "@/components/site/header";
+import { MobileActionBar } from "@/components/site/mobile-action-bar";
 import { RevealObserver } from "@/components/site/reveal";
 import { getBrand } from "@/lib/content/brand";
 import { getMedia } from "@/lib/content/media";
 import { getSiteName } from "@/lib/content/site-name";
 import { getSettings, getYear } from "@/lib/data/site";
 import { getDictionary, LOCALE_META, LOCALES, resolveLocale } from "@/lib/i18n";
-import { SITE_URL } from "@/lib/i18n/paths";
+import { href, SITE_URL } from "@/lib/i18n/paths";
 import "../site.css";
 
 export function generateStaticParams() {
@@ -51,6 +52,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
   const locale = await resolveLocale(params);
   const [t, settings, year, brand, siteName] = await Promise.all([getDictionary(locale), getSettings(), getYear(), getBrand(), getSiteName(locale)]);
   const meta = LOCALE_META[locale];
+  const wa = settings.contact.whatsapp?.replace(/[^\d]/g, "");
 
   return (
     <html lang={meta.htmlLang} dir={meta.dir} className={fontVariables}>
@@ -61,6 +63,10 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
           <RevealObserver />
         </Suspense>
         <SiteFooter locale={locale} t={t} settings={settings} year={year} brand={brand} siteName={siteName} />
+        <MobileActionBar
+          primary={{ href: href(locale, "/contact?type=sample"), label: t.nav.requestSamples }}
+          secondary={wa ? { href: `https://wa.me/${wa}`, label: t.contact.whatsapp_label, external: true } : { href: href(locale, "/meeting"), label: t.contact.kinds.meeting }}
+        />
       </body>
     </html>
   );

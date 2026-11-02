@@ -516,7 +516,47 @@ function HarvestCalendar({
   // active month. Styles in site.css (`.cal`).
   return (
     <div className="reveal mt-10 md:mt-12">
-      <div className="relative overflow-x-auto pb-2">
+      {/* Phones: the same almanac turned on its side, one month per row. */}
+      <table className="cal cal-v w-full table-fixed border-collapse text-sm md:hidden">
+        <thead>
+          <tr>
+            <th className="w-[4.5rem]" />
+            {rows.map((r) => (
+              <th key={r.label} scope="col" className="cal-vhead">
+                <Mark kind={r.mark} full />
+                <span className="mt-1.5 block">{r.label}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {months.map((m, i) => (
+            <tr key={m}>
+              <th scope="row" className="cal-vmonth">
+                {m}
+              </th>
+              {rows.map((r) => {
+                const n = i + 1;
+                const peak = r.peak.includes(n);
+                const on = peak || r.shoulder.includes(n);
+                return (
+                  <td key={r.label} className="cal-cell">
+                    {on ? (
+                      <>
+                        <Mark kind={r.mark} full={peak} />
+                        <span className="sr-only">{peak ? peakLabel : shoulderLabel}</span>
+                      </>
+                    ) : (
+                      <span aria-hidden className="cal-dot" />
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="relative hidden overflow-x-auto pb-2 md:block">
         <table className="cal w-full min-w-[46rem] table-fixed border-collapse text-sm">
           <thead>
             <tr>
