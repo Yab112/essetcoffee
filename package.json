@@ -10,7 +10,8 @@
     "db:seed-demo": "tsx scripts/seed-demo.ts",
     "typecheck": "tsc --noEmit",
     "db:seed-content": "tsx scripts/seed-content.ts",
-    "gmail:token": "tsx scripts/gmail-token.ts"
+    "gmail:token": "tsx scripts/gmail-token.ts",
+    "test:mail": "tsx --require ./tests/setup.cjs --test tests/mail-*.test.ts"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
