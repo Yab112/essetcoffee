@@ -39,7 +39,7 @@ export function RegionExplorer({
     <>
       <div className="section-rule reveal">
         <p className="eyebrow">{h.originsLabel}</p>
-        <span className="num ms-auto font-display text-sm text-ink-mute italic">03</span>
+        <span className="num ms-auto font-display text-sm text-ink-mute italic">04</span>
       </div>
       <h2 className="reveal mt-8 font-display text-display-md text-balance">
         <Rich text={h.originsTitle} />

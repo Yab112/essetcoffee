@@ -59,7 +59,7 @@ async function Photos() {
                     defaultValue={media[s.key]}
                   />
                 ) : (
-                  <ImagesField key={s.key} name={s.key} label={s.label} hint={s.hint} value={[media[s.key]]} max={1} uploads={uploads} />
+                  <ImagesField key={s.key} name={s.key} label={s.label} hint={s.hint} value={media[s.key] ? [media[s.key]] : []} max={1} uploads={uploads} />
                 ),
               )}
             </div>

@@ -668,6 +668,34 @@ const zh: Dictionary = {
     offices: "我们的办公室",
     direct: "更想写邮件？"
   },
+  bag: {
+    label: "袋中之物",
+    title: "从黄麻袋 *到每一粒豆。*",
+    body: "我们的咖啡以两种方式出发：生豆装入黄麻袋和 GrainPro 内袋，发往海外烘焙商；烘焙研磨后装入我们自己的 Eset Coffee 包装袋，供应埃塞俄比亚本地。",
+    tabsLabel: "选择包装",
+    tabGreen: "生豆（出口）",
+    tabRoasted: "烘焙豆（Eset Coffee）",
+    hint: "向下滚动，打开袋子",
+    stepsLabel: "步骤",
+    green: {
+      steps: [
+        { title: "出口麻袋", body: "我们的生豆装在 60 公斤黄麻袋中运输，袋上印有 Eset 标志。", facts: ["60 公斤黄麻袋", "可追溯至水洗站或我们自己的农场"] },
+        { title: "内袋", body: "黄麻袋内是一层 GrainPro 密封内袋，用来盛装咖啡。", facts: ["GrainPro 密封内袋"] },
+        { title: "咖啡豆", body: "水洗或日晒的阿拉比卡生豆，装袋前完成分级。", facts: ["水洗或日晒处理", "按埃塞俄比亚出口标准分级（G1–G5）"] },
+        { title: "启程", body: "重新封好，运往港口：从埃塞俄比亚经吉布提，送到您的烘焙坊。", facts: ["经吉布提以 20 英尺集装箱运输（约 320 袋）"] },
+      ],
+      cta: "申请样品",
+    },
+    roasted: {
+      steps: [
+        { title: "Eset Coffee", body: "我们自己的烘焙咖啡，装在 Eset Coffee 包装袋中。", facts: ["在埃塞俄比亚烘焙和研磨"] },
+        { title: "袋中", body: "打开包装：烘焙咖啡豆，以及可直接冲煮的咖啡粉。", facts: ["与我们出口的是同一批咖啡豆"] },
+        { title: "每一粒豆", body: "我们出口的埃塞俄比亚咖啡豆，为本地邻里烘焙。", facts: ["在埃塞俄比亚各地超市和咖啡店有售"] },
+        { title: "货架上", body: "在货架上找找这款绿金色包装。", facts: ["埃塞俄比亚的骄傲"] },
+      ],
+      cta: "了解 Eset Coffee",
+    },
+  },
   notFound: { title: "页面未找到", body: "您访问的页面已移动或不存在。", home: "返回首页" },
 };
 
