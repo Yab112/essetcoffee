@@ -190,3 +190,8 @@ export async function waitingForMe(staff: Staff) {
   const rows = await (await approvalRepo()).findBy({ status: "pending" });
   return rows.filter((a) => !cannotDecide(staff, a)).length;
 }
+
+/** How many of this person's own requests still wait for someone else to decide. */
+export async function myPendingCount(staff: Staff) {
+  return (await approvalRepo()).countBy({ status: "pending", requestedById: staff.id });
+}

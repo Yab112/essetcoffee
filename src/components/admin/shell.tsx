@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand";
+import { BrandLogoView, type AdminBrand } from "./brand-view";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { DAILY, GROUPS, isActive, type AdminNavItem } from "@/lib/admin-nav";
 import { cn } from "@/lib/utils";
@@ -17,7 +18,21 @@ export type ShellStaff = { name: string; email: string; permissions: string[]; r
  * white tab bar. Daily work is in the bar; the rest is grouped in drop-downs.
  * Items the person can't use are not shown.
  */
-export function AdminShell({ staff, waiting, children }: { staff: ShellStaff; waiting: number; children: React.ReactNode }) {
+export function AdminShell({
+  staff,
+  waiting,
+  mine = 0,
+  brand,
+  children,
+}: {
+  staff: ShellStaff;
+  waiting: number;
+  /** This person's own requests still waiting for someone else. */
+  mine?: number;
+  /** Logo and business name from the Brand page. Optional so older callers still work. */
+  brand?: AdminBrand;
+  children: React.ReactNode;
+}) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const allowed = (i: AdminNavItem) => !i.perm || staff.permissions.includes(i.perm);
@@ -29,13 +44,15 @@ export function AdminShell({ staff, waiting, children }: { staff: ShellStaff; wa
       {/* Ink band */}
       <header className="sticky top-0 z-50 bg-[var(--ink)] text-white">
         <div className="flex h-11 items-center gap-3 px-4 text-xs lg:px-6">
-          <button type="button" className="-ms-1 p-1 lg:hidden" onClick={() => setOpen((v) => !v)} aria-label="Menu" aria-expanded={open}>
+          <button type="button" className="relative -ms-1 p-1 lg:hidden" onClick={() => setOpen((v) => !v)} aria-label="Menu" aria-expanded={open}>
             {open ? <X className="size-4" /> : <Menu className="size-4" />}
+            {!open && waiting > 0 && <span aria-hidden className="absolute -end-0.5 top-0.5 size-2 rounded-full bg-[var(--sun)]" />}
           </button>
-          <Link href="/admin" className="flex items-center gap-2.5">
-            <BrandLogo className="h-6 text-white" />
-            <span className="hidden font-medium sm:inline">
-              Eset Coffee <span className="font-semibold text-[var(--sun)]">Admin</span>
+          <Link href="/admin" className="flex min-w-0 items-center gap-3">
+            {brand ? <BrandLogoView brand={brand} className="h-7 text-white" /> : <BrandLogo className="h-7 text-white" />}
+            <span aria-hidden className="hidden h-4 w-px bg-white/25 sm:block" />
+            <span className="hidden truncate font-medium sm:inline">
+              {brand?.name ?? "Website"} <span className="font-semibold text-[var(--sun)]">Admin</span>
             </span>
           </Link>
           <div className="ms-auto flex items-center gap-4">
@@ -122,6 +139,33 @@ export function AdminShell({ staff, waiting, children }: { staff: ShellStaff; wa
             <p className="text-muted-foreground">{staff.roleNames.join(" · ")}</p>
           </div>
         </nav>
+      )}
+
+      {waiting > 0 && !path.startsWith("/admin/approvals") && (
+        <Link
+          href="/admin/approvals"
+          className="flex items-center gap-2 border-b border-amber-500/30 bg-amber-500/15 px-4 py-2 text-xs text-amber-950 hover:bg-amber-500/20 lg:px-8 dark:text-amber-100"
+        >
+          <span aria-hidden className="text-[9px]">▲</span>
+          <span>
+            <strong className="tabular-nums">{waiting}</strong> {waiting === 1 ? "change is" : "changes are"} waiting for your approval. Nothing goes live until
+            a second person approves it.
+          </span>
+          <span className="ms-auto shrink-0 font-semibold underline-offset-2 hover:underline">Review ›</span>
+        </Link>
+      )}
+
+      {waiting === 0 && mine > 0 && !path.startsWith("/admin/approvals") && (
+        <Link
+          href="/admin/approvals?box=mine"
+          className="flex items-center gap-2 border-b bg-secondary px-4 py-2 text-xs text-secondary-foreground hover:bg-secondary/70 lg:px-8"
+        >
+          <span aria-hidden className="text-[9px]">◆</span>
+          <span>
+            <strong className="tabular-nums">{mine}</strong> of your {mine === 1 ? "changes is" : "changes are"} waiting for a second person to approve.
+          </span>
+          <span className="ms-auto shrink-0 font-semibold underline-offset-2 hover:underline">See {mine === 1 ? "it" : "them"} ›</span>
+        </Link>
       )}
 
       <main id="main" className="flex-1">

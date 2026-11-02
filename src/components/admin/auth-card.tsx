@@ -1,29 +1,28 @@
-import { BrandLogo } from "@/components/brand";
+import { getAdminBrand } from "@/lib/content/admin-brand";
+import { BrandLogoView } from "./brand-view";
 
-/** Centred card for sign-in and account links, with the brand stripe on top. */
-export function AuthCard({ title, am, intro, children, footer }: { title: string; am: string; intro?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode }) {
+/** Centred card for sign-in and account links: the logo and business name from the Brand page on top. */
+export async function AuthCard({ title, am, intro, children, footer }: { title: string; am: string; intro?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode }) {
+  const brand = await getAdminBrand();
   return (
-    <main className="admin-root flex min-h-dvh items-start justify-center bg-secondary/40 px-4 pt-[12vh] pb-12">
-      <div className="w-full max-w-md">
-        <div className="border bg-card">
-          <div aria-hidden className="flex h-1">
-            <span className="flex-1 bg-[#124234]" />
-            <span className="flex-1 bg-[var(--sun)]" />
-            <span className="flex-1 bg-[#a33a2a]" />
-          </div>
-          <div className="p-8">
-            <div className="flex items-center gap-3">
-              <BrandLogo className="h-10 text-primary" />
-              <div>
-                <h1 className="text-lg font-semibold text-[var(--ink)] dark:text-foreground">{title}</h1>
-                <p className="text-xs text-muted-foreground">{am}</p>
-              </div>
-            </div>
-            {intro && <div className="mt-5 text-[13px] leading-relaxed text-muted-foreground">{intro}</div>}
+    <main className="admin-root flex min-h-dvh flex-col bg-background">
+      <header className="flex h-11 items-center gap-3 bg-[var(--ink)] px-4 text-xs text-white lg:px-6">
+        <BrandLogoView brand={brand} className="h-7 text-white" />
+        <span aria-hidden className="h-4 w-px bg-white/25" />
+        <span className="truncate font-medium">
+          {brand.name} <span className="font-semibold text-[var(--sun)]">Admin</span>
+        </span>
+      </header>
+      <div className="flex flex-1 items-start justify-center px-4 pt-[10vh] pb-12">
+        <div className="w-full max-w-sm">
+          <div className="border bg-card p-6 sm:p-8">
+            <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
+            <p className="text-xs text-muted-foreground">{am}</p>
+            {intro && <div className="mt-4 text-[13px] leading-relaxed text-muted-foreground">{intro}</div>}
             <div className="mt-6">{children}</div>
           </div>
+          {footer && <div className="mt-4 text-center text-[13px]">{footer}</div>}
         </div>
-        {footer && <div className="mt-4 text-center text-[13px]">{footer}</div>}
       </div>
     </main>
   );
