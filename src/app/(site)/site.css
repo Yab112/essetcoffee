@@ -968,10 +968,16 @@ select {
   position: absolute;
   top: 0.6rem;
   inset-inline-end: 0.6rem;
-  width: 7.5rem;
-  padding: 0.6rem;
-  /* a soft dark disc so the line art reads on any photo (no blur) */
-  background: radial-gradient(closest-side, rgb(7 29 23 / 0.66), rgb(7 29 23 / 0.42) 62%, rgb(7 29 23 / 0) 100%);
+  width: 8.5rem;
+  padding: 0.7rem 0.8rem 0.5rem;
+  /* a solid forest card so the map reads on any photo, even busy cherries */
+  background: rgb(7 29 23 / 0.82);
+  border: 1px solid rgb(245 240 231 / 0.18);
+  border-radius: 2px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+}
+.rx-map svg path:first-child {
+  fill: rgb(245 240 231 / 0.16);
 }
 .rx .map-dot[data-on] .map-dot-core {
   fill: var(--color-sun);
@@ -1190,7 +1196,9 @@ select {
   font-size: clamp(1.15rem, 0.3rem + 2.2dvh, 1.55rem);
 }
 .rx[data-pin] .rx-map {
-  width: clamp(9.5rem, 22dvh, 12rem);
+  width: clamp(11rem, 26dvh, 14rem);
+  top: 1.25rem;
+  inset-inline-end: 1.25rem;
 }
 .rx[data-pin] .rx-rail {
   display: block;
@@ -1242,6 +1250,12 @@ select {
   transition:
     translate 0.3s var(--ease-out-soft),
     opacity 0.2s;
+}
+/* phones only: this unlayered rule would otherwise beat Tailwind's md:hidden */
+@media (min-width: 768px) {
+  .mbar {
+    display: none;
+  }
 }
 .mbar[data-hidden] {
   translate: 0 110%;
