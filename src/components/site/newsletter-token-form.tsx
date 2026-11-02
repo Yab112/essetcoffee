@@ -18,7 +18,7 @@ export function NewsletterTokenForm({ kind, labels, homeHref, backLabel }: { kin
   const invalid = !token || state?.invalid;
 
   return (
-    <section className="wrap flex min-h-[70vh] flex-col justify-center pt-[calc(var(--header-h)+4rem)] pb-24">
+    <section className="wrap flex min-h-[60vh] flex-col justify-center pt-[calc(var(--header-h)+4rem)] pb-20">
       <p className="eyebrow">{labels.title}</p>
       {state?.ok ? (
         <div role="status">
@@ -26,9 +26,12 @@ export function NewsletterTokenForm({ kind, labels, homeHref, backLabel }: { kin
           <p className="mt-6 max-w-xl text-lead text-ink-soft">{labels.doneBody}</p>
         </div>
       ) : invalid ? (
-        <p role="alert" className="mt-5 max-w-xl text-lead text-ink-soft">
-          {labels.invalid}
-        </p>
+        <div>
+          <h1 className="mt-5 max-w-2xl font-display text-display-md text-balance">{labels.title}</h1>
+          <p role="alert" className="mt-6 max-w-xl text-lead text-ink-soft">
+            {labels.invalid}
+          </p>
+        </div>
       ) : (
         <form action={action}>
           <h1 className="mt-5 max-w-2xl font-display text-display-md text-balance">{labels.title}</h1>
@@ -39,7 +42,7 @@ export function NewsletterTokenForm({ kind, labels, homeHref, backLabel }: { kin
           </button>
         </form>
       )}
-      <Link href={homeHref} className="link mt-12 self-start text-sm text-ink-soft">
+      <Link href={homeHref} className={`mt-10 self-start ${invalid && !state?.ok ? "btn btn-outline" : "link text-sm text-ink-soft"}`}>
         {backLabel}
       </Link>
     </section>
