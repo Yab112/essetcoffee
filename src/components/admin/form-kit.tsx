@@ -11,6 +11,14 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { LOCALE_META, LOCALES, type Locale, type Localized } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
+import { plainToRich, richToParagraphs, type RichDoc } from "@/lib/email/rich";
+import dynamic from "next/dynamic";
+
+// The text editor is large; only pages that show a long-text field download it.
+const RichEditor = dynamic(() => import("./rich/rich-editor").then((m) => m.RichEditor), {
+  ssr: false,
+  loading: () => <div className="rich-edit" aria-busy="true" />,
+});
 import { uploadPhoto } from "@/lib/upload-client";
 import type { ActionResult, SaveState } from "@/server/content-actions";
 import { Notice, relTime } from "./kit";
@@ -368,7 +376,10 @@ export function LocalizedField({
           ))}
         </div>
       </div>
-      {LOCALES.map((l) => {
+      {multiline ? (
+        <ParagraphsByLocale name={name} tab={tab} vals={vals} setVals={setVals} rows={rows} placeholder={placeholder} invalid={!!issue} label={label} />
+      ) : null}
+      {!multiline && LOCALES.map((l) => {
         const common = {
           name: `${name}.${l}`,
           value: vals[l] ?? "",
@@ -379,13 +390,14 @@ export function LocalizedField({
           "aria-invalid": (l === "en" && !!issue) || undefined,
           onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setVals((v) => ({ ...v, [l]: e.target.value })),
         };
-        return multiline ? <Textarea key={l} rows={rows} {...common} /> : <Input key={l} {...common} />;
+        return <Input key={l} {...common} />;
       })}
       {issue ? (
         <p className="text-xs text-destructive">{issue}</p>
       ) : (
         <p className="text-xs text-muted-foreground">
           {tab === "en" ? (hint ?? "English is required; other languages fall back to it.") : `Leave empty to show the English text.`}
+          {multiline && <span className="block">Press Enter to start a new paragraph.</span>}
         </p>
       )}
     </div>
@@ -448,8 +460,9 @@ export function ImagesField({
   };
 
   const addLink = () => {
-    const u = paste.trim();
-    if (!/^https?:\/\//.test(u)) return;
+    const raw = paste.trim();
+    const u = raw && !/^https?:\/\//i.test(raw) ? `https://${raw}` : raw;
+    if (!/^https?:\/\/[^\s/]+\.[^\s]+/.test(u)) return;
     add(u);
     setPaste("");
   };
@@ -548,7 +561,7 @@ export function ImagesField({
             <Input
               value={paste}
               onChange={(e) => setPaste(e.target.value)}
-              placeholder="https://…"
+              placeholder="Paste a link to a photo"
               aria-label="Image link"
               className="h-8 min-w-0 text-sm"
               onKeyDown={(e) => {
@@ -558,7 +571,7 @@ export function ImagesField({
                 }
               }}
             />
-            <Button type="button" variant="outline" size="sm" disabled={!/^https?:\/\//.test(paste.trim())} onClick={addLink}>
+            <Button type="button" variant="outline" size="sm" disabled={!paste.trim()} onClick={addLink}>
               <Link2 /> Add link
             </Button>
           </div>
@@ -627,5 +640,162 @@ export function DeleteButton({ action, what }: { action: () => Promise<ActionRes
         </Button>
       </div>
     </div>
+  );
+}
+
+// ---------- Long text without syntax ----------
+
+/**
+ * A multi-line text in four languages, typed like in a word processor: Enter
+ * starts a new paragraph. Saved as the website expects it (paragraphs
+ * separated by a blank line), so the public pages show it exactly as before.
+ */
+function ParagraphsByLocale({
+  name,
+  tab,
+  vals,
+  setVals,
+  rows,
+  placeholder,
+  invalid,
+  label,
+}: {
+  name: string;
+  tab: Locale;
+  vals: Localized;
+  setVals: React.Dispatch<React.SetStateAction<Localized>>;
+  rows: number;
+  placeholder?: string;
+  invalid: boolean;
+  label: string;
+}) {
+  const markDirty = useMarkDirty();
+  // The editor's own document per language is the source of truth while typing, so empty lines never jump.
+  const [docs, setDocs] = useState<Partial<Record<Locale, RichDoc>>>({});
+  const doc = docs[tab] ?? plainToRich(vals[tab]);
+  return (
+    <div className={cn("rich-field", invalid && "[&_.rich-edit]:border-destructive")} style={{ ["--rich-min" as string]: `${Math.max(2, rows) * 1.6 + 1}em` }}>
+      {LOCALES.map((l) => (
+        <input key={l} type="hidden" name={`${name}.${l}`} value={vals[l] ?? ""} />
+      ))}
+      <RichEditor
+        key={tab}
+        mode="rich"
+        formatting={false}
+        ariaLabel={`${label} (${LOCALE_META[tab].label})`}
+        dir={LOCALE_META[tab].dir}
+        lang={LOCALE_META[tab].htmlLang}
+        placeholder={tab === "en" ? placeholder : vals.en ? `${vals.en.slice(0, 80)}${vals.en.length > 80 ? "…" : ""}` : placeholder}
+        value={doc}
+        onChange={(d) => {
+          setDocs((x) => ({ ...x, [tab]: d }));
+          setVals((v) => ({ ...v, [tab]: richToParagraphs(d) }));
+          markDirty();
+        }}
+      />
+    </div>
+  );
+}
+
+// ---------- Web address of a page ----------
+
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 90);
+
+/**
+ * The page's web address, made from its English name automatically. Hidden
+ * behind "Web address (advanced)"; once a page exists its address stays, so
+ * links people saved keep working.
+ */
+export function SlugField({ from, defaultValue, path, name = "slug" }: { from: string; defaultValue?: string | null; path: string; name?: string }) {
+  const issue = useIssue(name);
+  const [custom, setCustom] = useState(defaultValue ?? "");
+  const [auto, setAuto] = useState("");
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const markDirty = useMarkDirty();
+  useEffect(() => {
+    const form = ref.current?.closest("form");
+    if (!form) return;
+    const read = () => {
+      const el = form.elements.namedItem(from) as HTMLInputElement | null;
+      setAuto(slugify(el?.value ?? ""));
+    };
+    read();
+    form.addEventListener("input", read);
+    return () => form.removeEventListener("input", read);
+  }, [from]);
+  const slug = custom || auto;
+  const host = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.esetcoffee.com").replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  return (
+    <div ref={ref} className="space-y-1.5">
+      <input type="hidden" name={name} value={custom} />
+      <p className="text-xs text-muted-foreground">
+        Web address:{" "}
+        <span className="font-medium break-all text-foreground">
+          {host}/en{path}
+          {slug || "…"}
+        </span>
+        {!defaultValue && !custom && <span> (made from the name)</span>}
+      </p>
+      {open || issue ? (
+        <div className="space-y-1.5 border bg-muted/30 p-3">
+          <label htmlFor={name} className="text-[13px] font-medium">
+            Web address (advanced)
+          </label>
+          <Input
+            id={name}
+            value={custom}
+            placeholder={auto}
+            aria-invalid={!!issue || undefined}
+            onChange={(e) => {
+              setCustom(e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/-{2,}/g, "-").replace(/^-/, ""));
+              markDirty();
+            }}
+          />
+          {issue ? (
+            <p className="text-xs text-destructive">{issue}</p>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              {defaultValue ? "Changing it breaks links people have saved or shared. Usually leave it as it is." : "Leave empty to use the name. Small letters, numbers and dashes only."}
+            </p>
+          )}
+        </div>
+      ) : (
+        <button type="button" onClick={() => setOpen(true)} className="text-xs text-muted-foreground underline-offset-2 hover:underline">
+          Change the web address (advanced)
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** A link to another website. Accepts "linkedin.com/…" and adds the https:// part itself. */
+export function WebAddressField({ label, hint, name, defaultValue, placeholder, className }: { label: string; hint?: string; name: string; defaultValue?: string; placeholder?: string; className?: string }) {
+  const issue = useIssue(name);
+  const [v, setV] = useState(defaultValue ?? "");
+  return (
+    <FieldShell label={label} hint={hint ?? "Copy it from the address bar of the page."} name={name} className={className}>
+      <Input
+        id={name}
+        name={name}
+        inputMode="url"
+        autoComplete="url"
+        value={v}
+        placeholder={placeholder}
+        aria-invalid={!!issue || undefined}
+        onChange={(e) => setV(e.target.value)}
+        onBlur={() => {
+          const t = v.trim();
+          if (t && !/^[a-z][a-z0-9+.-]*:/i.test(t)) setV(`https://${t.replace(/^\/+/, "")}`);
+        }}
+      />
+    </FieldShell>
   );
 }

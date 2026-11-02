@@ -56,7 +56,7 @@ async function Body() {
       )}
       <StatStrip>
         <Stat label="Subscribed" value={overview.counts.active} hint={<Link href="/admin/email/subscribers" className="hover:underline">See the list ›</Link>} />
-        <Stat label="Waiting for confirmation" value={overview.counts.pending} />
+        <Stat label="Waiting for them to confirm" value={overview.counts.pending} />
         <Stat label="Unsubscribed" value={overview.counts.unsubscribed} hint={overview.counts.bounced ? `${overview.counts.bounced} bounced` : undefined} />
         <Stat label="Last campaign opened" value={last ? pct(last.stats.opened, last.stats.sent + last.stats.logged) : "—"} hint={last ? last.name : "Nothing sent yet"} />
       </StatStrip>

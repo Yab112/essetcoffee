@@ -1,4 +1,4 @@
-import { ContentForm, DeleteButton, ImagesField, LocalizedField, Section, SelectField, SwitchField, TextField, type WaitingChange } from "@/components/admin/form-kit";
+import { ContentForm, SlugField, DeleteButton, ImagesField, LocalizedField, Section, SelectField, SwitchField, TextField, type WaitingChange } from "@/components/admin/form-kit";
 import { COFFEE_PROCESSES, type Origin } from "@/lib/db/content-entities";
 import en from "@/lib/i18n/dictionaries/en";
 import { deleteOrigin, saveOrigin } from "@/server/content-actions";
@@ -27,9 +27,9 @@ export function OriginEditor({ origin, uploads, waiting }: { origin?: Origin | n
     >
       <Section title="Basics">
         <LocalizedField name="name" label="Name" value={o?.name} placeholder="Yirgacheffe" />
-        <TextField name="slug" label="URL slug" defaultValue={o?.slug} placeholder="yirgacheffe" hint="Leave empty to generate from the name" />
+        <SlugField from="name.en" defaultValue={o?.slug} path="/origins/" />
         <LocalizedField name="summary" label="Summary" value={o?.summary} multiline rows={3} hint="One or two sentences shown on lists" />
-        <LocalizedField name="story" label="Story" value={o?.story} multiline rows={8} hint="Separate paragraphs with a blank line" />
+        <LocalizedField name="story" label="Story" value={o?.story} multiline rows={8} hint="The full text. English is required; other languages fall back to it." />
       </Section>
 
       <Section title="Growing conditions">
