@@ -984,14 +984,15 @@ select {
   will-change: transform;
 }
 .rx[data-pin] .rx-intro-panel {
-  flex: 0 0 min(30rem, 32vw);
+  flex: 0 0 min(26rem, 24vw);
   align-self: center;
 }
 .rx[data-pin] .rx-hint {
   display: flex;
 }
 .rx[data-pin] .rx-panel {
-  flex: 0 0 72vw;
+  /* intro + gap + first panel fit one screen, so no name is cut on arrival */
+  flex: 0 0 66vw;
   height: 100%;
   grid-template-columns: 1.1fr 1fr;
   gap: 3vw;
@@ -1022,7 +1023,9 @@ select {
   min-width: 0;
 }
 .rx[data-pin] .rx-name {
-  font-size: clamp(3rem, 1rem + 6dvh, 6.5rem);
+  /* capped by width too: "Bale Mountains" and "Yirgacheffe" must fit their column */
+  font-size: min(clamp(3rem, 1rem + 6dvh, 6.5rem), 5vw);
+  overflow-wrap: anywhere;
 }
 .rx[data-pin] .rx-rail {
   display: block;
