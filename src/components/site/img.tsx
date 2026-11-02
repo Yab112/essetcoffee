@@ -14,7 +14,20 @@ import { cn } from "@/lib/utils";
 //   every other page's hero photo (~1 MB, measured); a lazy hero loads late.
 // - `quality` lowers the Cloudinary quality for photos shown dimmed behind text.
 
-const WIDTHS = [128, 256, 384, 480, 640, 828, 1080, 1280, 1600, 1920, 2400];
+// Few widths on purpose: every candidate URL is written into the HTML and again
+// into the RSC payload, so 11 widths cost ~50 KB of markup on the home page.
+const WIDTHS = [384, 640, 960, 1280, 1920, 2560];
+const FIXED_WIDTHS = [128, 256, 384, 640];
+
+/** Candidate widths: for a fixed size like "64px", just 1x and 2x; otherwise the general set. */
+function widthsFor(sizes: string) {
+  const px = /^(\d+)px$/.exec(sizes.trim());
+  if (!px) return WIDTHS;
+  const n = Number(px[1]);
+  const one = FIXED_WIDTHS.find((w) => w >= n) ?? WIDTHS[0];
+  const two = FIXED_WIDTHS.find((w) => w >= n * 2) ?? WIDTHS[1];
+  return one === two ? [one] : [one, two];
+}
 
 type Props = {
   src: string;
@@ -35,7 +48,7 @@ export function Img({ src, alt = "", sizes, fill, priority, loading, quality, cl
       <NextImage src={src} alt={alt} sizes={sizes} fill={fill} priority quality={quality} className={className} style={style} {...(fill ? {} : { width: 1600, height: 1000 })} />
     );
   const local = src.startsWith("/") && !src.startsWith("//");
-  const srcSet = local ? undefined : WIDTHS.map((w) => `${imageLoader({ src, width: w, quality })} ${w}w`).join(", ");
+  const srcSet = local ? undefined : widthsFor(sizes).map((w) => `${imageLoader({ src, width: w, quality })} ${w}w`).join(", ");
   const fallback = local ? src : imageLoader({ src, width: 1280, quality });
   return (
     // eslint-disable-next-line @next/next/no-img-element -- server-rendered responsive image, see above

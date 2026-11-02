@@ -102,13 +102,13 @@ export function LotTable({
 
 function LotTableRow({ lot, labels, showOrigin }: { lot: LotRowData; labels: LotTableLabels; showOrigin: boolean }) {
   const sold = lot.status === "sold_out";
-  const td = "py-4 pe-4 align-middle";
+  // Cell padding and alignment come from `.lots td` in site.css (less markup per row).
   return (
     <tr className={cn("relative border-b border-line transition-colors hover:bg-forest/[0.045]", sold && "text-ink-mute")}>
-      <td className={cn(td, "hidden md:table-cell")}>
+      <td className={"hidden md:table-cell"}>
         <span className="num text-[0.78rem] font-semibold tracking-[0.06em] whitespace-nowrap">{lot.lotCode}</span>
       </td>
-      <td className={cn(td, "w-full md:w-auto")}>
+      <td className={"w-full md:w-auto"}>
         <div className="flex items-center gap-4">
           <div className="photo hidden aspect-[4/3] w-16 shrink-0 sm:block">
             {lot.image && <Img src={lot.image} fill sizes="64px" className="object-cover" />}
@@ -126,21 +126,21 @@ function LotTableRow({ lot, labels, showOrigin }: { lot: LotRowData; labels: Lot
           </div>
         </div>
       </td>
-      {showOrigin && <td className={cn(td, "hidden whitespace-nowrap lg:table-cell")}>{lot.origin}</td>}
-      <td className={cn(td, "hidden whitespace-nowrap md:table-cell")}>{lot.process}</td>
-      <td className={cn(td, "hidden whitespace-nowrap md:table-cell")}>
+      {showOrigin && <td className={"hidden whitespace-nowrap lg:table-cell"}>{lot.origin}</td>}
+      <td className={"hidden whitespace-nowrap md:table-cell"}>{lot.process}</td>
+      <td className={"hidden whitespace-nowrap md:table-cell"}>
         <span className="num">{lot.grade}</span>
         <span className="block text-[0.78rem] text-ink-mute">{lot.tier}</span>
       </td>
-      <td className={cn(td, "hidden whitespace-nowrap xl:table-cell")}>
+      <td className={"hidden whitespace-nowrap xl:table-cell"}>
         <span className="num" dir="ltr">
           {lot.altitude}
         </span>
       </td>
-      <td className={cn(td, "hidden md:table-cell")}>
+      <td className={"hidden md:table-cell"}>
         <StatusDot status={lot.status} label={lot.statusLabel} />
       </td>
-      <td className={cn(td, "pe-0 text-end")}>
+      <td className={"pe-0 text-end"}>
         {!sold && <TrayToggle code={lot.lotCode} addLabel={labels.addSample} addedLabel={labels.added} />}
       </td>
     </tr>

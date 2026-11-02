@@ -635,3 +635,37 @@ details > summary::-webkit-details-marker {
   opacity: 0.8;
 }
 
+
+/* Lot table cells: set here rather than per cell to keep each row's markup small. */
+.lots td {
+  padding-block: 1rem;
+  padding-inline-end: 1rem;
+  vertical-align: middle;
+}
+.lots td:last-child {
+  padding-inline-end: 0;
+}
+
+/* Harvest calendar bars */
+.cal td {
+  padding-block: 1.25rem;
+}
+.cal-bar {
+  height: 0.625rem;
+  margin-inline: 0.25rem;
+  border-radius: 999px;
+  background: var(--color-mist);
+}
+.cal-bar[data-on] {
+  background: var(--tone);
+}
+.cal-bar[data-on][data-join~="prev"] {
+  margin-inline-start: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.cal-bar[data-on][data-join~="next"] {
+  margin-inline-end: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
