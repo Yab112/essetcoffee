@@ -6,6 +6,7 @@ import { AuthCard } from "@/components/admin/auth-card";
 import { AuthForm } from "@/components/admin/auth-form";
 import { Notice } from "@/components/admin/kit";
 import { findToken, PASSWORD_RULE } from "@/lib/access/staff";
+import { getSiteName } from "@/lib/content/site-name";
 import { staffRepo } from "@/lib/db";
 import { acceptInvite } from "@/server/auth-actions";
 
@@ -25,9 +26,10 @@ async function AcceptInviteContent({
   const user = token
     ? await (await staffRepo()).findOneBy({ id: token.userId })
     : null;
+  const name = await getSiteName();
   return (
     <AuthCard
-      title="Welcome to the Eset admin"
+      title={`Welcome to the ${name} admin`}
       am="እንኳን ደህና መጡ"
       intro={
         user

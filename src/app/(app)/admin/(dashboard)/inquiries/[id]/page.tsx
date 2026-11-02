@@ -7,9 +7,10 @@ import { InquiryManage } from "@/components/admin/inquiry-manage";
 import { Panel } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { adminGetInquiry } from "@/lib/data/admin-content";
 import { LOCALE_META, isLocale } from "@/lib/i18n/config";
+import { getSiteName } from "@/lib/content/site-name";
+import { FormSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Inquiry" };
 
@@ -22,7 +23,7 @@ export default function InquiryPage({ params }: PageProps<"/admin/inquiries/[id]
         <>
           <PageHeader title="Inquiry" crumbs={CRUMBS} />
           <PageBody>
-            <Skeleton className="h-[32rem] w-full" />
+            <FormSkeleton sections={3} />
           </PageBody>
         </>
       }
@@ -34,12 +35,12 @@ export default function InquiryPage({ params }: PageProps<"/admin/inquiries/[id]
 
 async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const i = await adminGetInquiry(id);
+  const [i, name] = await Promise.all([adminGetInquiry(id), getSiteName()]);
   if (!i) notFound();
 
   const kindLabel = KIND_LABELS[i.kind]?.toLowerCase() ?? "request";
-  const subject = encodeURIComponent(`Eset Coffee — your ${kindLabel} request`);
-  const greeting = encodeURIComponent(`Dear ${i.name},\n\nThank you for your interest in Eset Coffee.\n\n`);
+  const subject = encodeURIComponent(`${name} — your ${kindLabel} request`);
+  const greeting = encodeURIComponent(`Dear ${i.name},\n\nThank you for your interest in ${name}.\n\n`);
   const mailto = `mailto:${i.email}?subject=${subject}&body=${greeting}`;
   const wa = whatsappNumber(i.phone);
   const lang = isLocale(i.locale) ? LOCALE_META[i.locale].label : i.locale;
