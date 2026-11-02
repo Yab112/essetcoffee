@@ -9,17 +9,32 @@ import { PHOTOS } from "@/lib/photos";
 // their own records, not here.
 //
 // Storage: settings row "media", value { "<slot key>": "<image URL>" }.
+// Video slots (`kind: "video"`) hold a pasted .mp4/.webm link and are empty by default.
 
 export const MEDIA_TAG = "media";
 
-export type MediaSlot = { key: string; page: string; label: string; hint?: string; fallback: string };
+export type MediaSlot = { key: string; page: string; label: string; hint?: string; fallback: string; kind?: "video" };
 
 export const MEDIA_SLOTS: MediaSlot[] = [
   { key: "home.hero", page: "Home page", label: "Hero (full screen)", hint: "Wide landscape photo, at least 2400 px wide", fallback: PHOTOS.aerialSunrise },
-  { key: "home.facts", page: "Home page", label: "Leaf background behind the facts", hint: "Printed in green; leaves or branches work best", fallback: PHOTOS.cherriesBranch },
+  {
+    key: "home.heroVideo",
+    page: "Home page",
+    label: "Hero video (optional)",
+    hint: "Paste a link to a short .mp4 or .webm (for example a Cloudinary video URL): muted, looping, about 10–20 s, under 6 MB. The hero photo shows until it plays, and instead of it on slow connections or with reduced motion.",
+    fallback: "",
+    kind: "video",
+  },
+  {
+    key: "home.heroVideoPortrait",
+    page: "Home page",
+    label: "Hero video for phones (optional, 9:16)",
+    hint: "Upright version for phones. Without it, phones get the video above, cropped to fit.",
+    fallback: "",
+    kind: "video",
+  },
   { key: "home.intro", page: "Home page", label: "Family business: main photo", fallback: PHOTOS.founderBeds },
   { key: "home.introInset", page: "Home page", label: "Family business: small corner photo", fallback: PHOTOS.handCherries },
-  { key: "home.offer", page: "Home page", label: "This season’s lots: banner", fallback: PHOTOS.dryingBedsClose },
   { key: "home.regions", page: "Home page", label: "Regions: default photo", fallback: PHOTOS.aerialValley },
   { key: "home.journey1", page: "Home page", label: "Journey step 1 (Picking)", fallback: PHOTOS.handCherries },
   { key: "home.journey2", page: "Home page", label: "Journey step 2 (Processing)", fallback: PHOTOS.dryingBedsBlue },
