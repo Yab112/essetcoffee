@@ -70,6 +70,10 @@ export const MEDIA_SLOTS: MediaSlot[] = [
 
   { key: "contact.photo", page: "Contact", label: "Photo beside the form", fallback: PHOTOS.founderBaskets },
 
+  { key: "meeting.photo", page: "Book a meeting", label: "Photo beside the heading", hint: "Upright photo of the team, e.g. at an exhibition", fallback: PHOTOS.dubai },
+
+  { key: "notFound.photo", page: "Page not found", label: "Photo beside the message", fallback: PHOTOS.cherriesBranch },
+
   { key: "regions.field1", page: "Region pages", label: "Field photo 1", hint: "Region pages show two of these beside the story", fallback: PHOTOS.handCherries },
   { key: "regions.field2", page: "Region pages", label: "Field photo 2", fallback: PHOTOS.sorting },
   { key: "regions.field3", page: "Region pages", label: "Field photo 3", fallback: PHOTOS.dryingBedsClose },

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/config";
+import { DEFAULT_LOCALE, isLocale, LOCALE_HEADER, type Locale } from "@/lib/i18n/config";
 import { SESSION_COOKIE, verifySession } from "@/lib/session-token";
 
 // Hosts that only serve the guest feedback form (the address printed on the
@@ -54,7 +54,10 @@ export async function proxy(request: NextRequest) {
   // Website: every page lives under /{locale}. Remember an explicit choice.
   const first = pathname.split("/")[1];
   if (isLocale(first)) {
-    const res = NextResponse.next();
+    // Tells app/global-not-found.tsx (which gets no params) which language an unknown address is in.
+    const headers = new Headers(request.headers);
+    headers.set(LOCALE_HEADER, first);
+    const res = NextResponse.next({ request: { headers } });
     if (request.cookies.get("NEXT_LOCALE")?.value !== first) {
       res.cookies.set("NEXT_LOCALE", first, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
     }

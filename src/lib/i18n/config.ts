@@ -3,6 +3,8 @@
 export const LOCALES = ["en", "ar", "zh", "am"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
+/** Request header the proxy sets on website requests: the locale in the address. */
+export const LOCALE_HEADER = "x-site-locale";
 
 export const LOCALE_META: Record<Locale, { label: string; native: string; dir: "ltr" | "rtl"; htmlLang: string }> = {
   en: { label: "English", native: "English", dir: "ltr", htmlLang: "en" },
