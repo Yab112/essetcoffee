@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CampaignActions } from "@/components/admin/email/campaign-actions";
-import { CampaignEditor } from "@/components/admin/email/campaign-editor";
+import { EmailBuilder } from "@/components/admin/email/builder/builder";
+import { SafePreview } from "@/components/admin/email/builder/preview";
 import { CampaignStatusBadge, pct } from "@/components/admin/email/email-bits";
 import { Notice, Panel, Stat, StatStrip } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
@@ -15,6 +16,7 @@ import { baseContext } from "@/lib/email/context";
 import { renderEmail } from "@/lib/email/render";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { mailTransport } from "@/lib/mail";
+import { uploadsEnabled } from "@/server/content-actions";
 
 export const metadata = { title: "Campaign" };
 
@@ -55,7 +57,7 @@ async function Campaign({ params }: { params: Promise<{ id: string }> }) {
   );
 
   if (c.status === "draft" && canWrite) {
-    const data = await campaignEditorData();
+    const [data, uploads] = await Promise.all([campaignEditorData(), uploadsEnabled()]);
     return (
       <>
         {header}
@@ -63,7 +65,7 @@ async function Campaign({ params }: { params: Promise<{ id: string }> }) {
           {mailTransport() === "none" && (
             <Notice tone="warning">Email isn’t set up on this server (RESEND_API_KEY or SMTP_HOST), so tests are written to the server log instead of being sent.</Notice>
           )}
-          <CampaignEditor
+          <EmailBuilder
             id={c.id}
             initial={{
               name: c.name,
@@ -76,12 +78,11 @@ async function Campaign({ params }: { params: Promise<{ id: string }> }) {
               audienceLocales: c.audienceLocales.filter(isLocale),
               tracking: c.tracking,
             }}
-            contexts={data.contexts}
-            coffees={data.coffees}
-            knownTags={data.knownTags}
+            data={{ contexts: data.contexts, lots: data.lots, links: data.links, people: data.people, events: data.events, groups: data.groups, localeCounts: data.localeCounts, sender: data.sender }}
             canSend={canSend}
             staffEmail={staff.email}
             waiting={waiting}
+            uploads={uploads}
           />
         </PageBody>
       </>
@@ -138,8 +139,8 @@ async function Campaign({ params }: { params: Promise<{ id: string }> }) {
               </div>
             )}
           </Panel>
-          <div className="flex justify-center border bg-muted/40 p-3">
-            <iframe title="Email as sent" srcDoc={html.replace(/<head([^>]*)>/i, "<head$1><base target=\"_blank\">")} sandbox="" className="h-[75vh] w-full max-w-[680px] border-0 bg-white" />
+          <div className="border p-3">
+            <SafePreview html={html} mode="desktop" />
           </div>
         </div>
       </PageBody>

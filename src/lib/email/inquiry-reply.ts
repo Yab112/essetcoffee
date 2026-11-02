@@ -8,6 +8,7 @@ import { deliver, defaultFrom } from "@/lib/mail";
 import type { Block } from "./blocks";
 import { baseContext, emailBaseUrl } from "./context";
 import { renderEmail } from "./render";
+import { richFromLegacy } from "./rich";
 
 // The automatic "we received your request" email a buyer gets right after
 // sending the request form. Branded like campaigns, in the buyer's language,
@@ -46,14 +47,14 @@ export async function sendInquiryReply(inq: Buyer): Promise<Inquiry["replyStatus
 
   const blocks: Block[] = [
     { type: "heading", text: fill(r.heading), size: "lg" },
-    { type: "text", text: fill(r.body) },
+    { type: "text", text: richFromLegacy(fill(r.body)) },
   ];
-  if (lotLines.length) blocks.push({ type: "text", text: `**${r.lotsTitle}**\n\n${lotLines.join("\n")}` });
-  if (details.length) blocks.push({ type: "text", text: `**${r.summaryTitle}**\n\n${details.join("\n")}` });
+  if (lotLines.length) blocks.push({ type: "text", text: richFromLegacy(`**${r.lotsTitle}**\n\n${lotLines.join("\n")}`) });
+  if (details.length) blocks.push({ type: "text", text: richFromLegacy(`**${r.summaryTitle}**\n\n${details.join("\n")}`) });
   blocks.push(
     { type: "button", label: r.button, url: `${base}/${locale}/coffees`, style: "solid" },
     { type: "divider" },
-    { type: "text", text: `${fill(r.reply)}\n\n${fill(r.signoff)}` },
+    { type: "text", text: richFromLegacy(`${fill(r.reply)}\n\n${fill(r.signoff)}`) },
   );
 
   const recipient = { name: plain(inq.name), company: inq.company ?? "", email: inq.email };

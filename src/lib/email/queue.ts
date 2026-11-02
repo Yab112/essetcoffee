@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { campaignRepo, getDb } from "@/lib/db";
 import { EMPTY_STATS, type Campaign, type CampaignStats } from "@/lib/db/email-entities";
 import { defaultFrom, deliverMany, mailTransport, type MailMessage } from "@/lib/mail";
-import { blocksSchema, type Block } from "./blocks";
+import { parseBlocks, type Block } from "./blocks";
 import { baseContext, listHeaders, recipientLinks } from "./context";
 import { mergeTags, renderEmail } from "./render";
 
@@ -107,8 +107,7 @@ async function claim(campaignId: string): Promise<Claimed[]> {
 }
 
 export function campaignBlocks(c: Pick<Campaign, "blocks">): Block[] {
-  const parsed = blocksSchema.safeParse(c.blocks);
-  return parsed.success ? parsed.data : [];
+  return parseBlocks(c.blocks);
 }
 
 async function processBatch(campaign: Campaign, rows: Claimed[]) {

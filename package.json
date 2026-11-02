@@ -12,6 +12,7 @@
     "db:seed-content": "tsx scripts/seed-content.ts"
   },
   "dependencies": {
+    "@tiptap/extensions": "3.22.0",
     "@tiptap/pm": "3.22.0",
     "@tiptap/react": "3.22.0",
     "@tiptap/starter-kit": "3.22.0",

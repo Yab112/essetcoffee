@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@tiptap/extensions':
+        specifier: 3.22.0
+        version: 3.22.0(@tiptap/core@3.32.2(@tiptap/pm@3.22.0))(@tiptap/pm@3.22.0)
       '@tiptap/pm':
         specifier: 3.22.0
         version: 3.22.0
@@ -1731,6 +1734,12 @@ packages:
     resolution: {integrity: sha512-kY7B5ocKx3JzqIl2kLXGvnLGZRxuYEFzMkpgJ6Vh6/VTTK+JCeOVItYEQGFrAxrodIMmhIrXpi1jF57s6iZswg==}
     peerDependencies:
       '@tiptap/core': 3.32.2
+
+  '@tiptap/extensions@3.22.0':
+    resolution: {integrity: sha512-En8p1FiFBT3V9CduErCyLPFxDRsYLISb2cCtLKTeYVeCRn2vQZK4B8WuOgHI4IBipz3I3XidmDhra4yt8mmi/w==}
+    peerDependencies:
+      '@tiptap/core': ^3.22.0
+      '@tiptap/pm': ^3.22.0
 
   '@tiptap/extensions@3.32.2':
     resolution: {integrity: sha512-TUE1JedPjYQ/T527f2a4xz+4Xi1a5nIgW8KwC0DjmqbaHirlz0eCNI2nMEN70pu5WPpqgXmki3lCF3LScQxIGw==}
@@ -6151,6 +6160,11 @@ snapshots:
   '@tiptap/extension-underline@3.32.2(@tiptap/core@3.32.2(@tiptap/pm@3.22.0))':
     dependencies:
       '@tiptap/core': 3.32.2(@tiptap/pm@3.22.0)
+
+  '@tiptap/extensions@3.22.0(@tiptap/core@3.32.2(@tiptap/pm@3.22.0))(@tiptap/pm@3.22.0)':
+    dependencies:
+      '@tiptap/core': 3.32.2(@tiptap/pm@3.22.0)
+      '@tiptap/pm': 3.22.0
 
   '@tiptap/extensions@3.32.2(@tiptap/core@3.32.2(@tiptap/pm@3.22.0))(@tiptap/pm@3.22.0)':
     dependencies:
