@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/site/footer";
 import { fontVariables } from "@/components/site/fonts";
 import { SiteHeader } from "@/components/site/header";
 import { getBrand } from "@/lib/content/brand";
+import { getMedia } from "@/lib/content/media";
 import { getSettings, getYear } from "@/lib/data/site";
 import { getDictionary, LOCALE_META, LOCALES, resolveLocale } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/i18n/paths";
@@ -18,7 +19,10 @@ export const viewport: Viewport = {
 
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const locale = await resolveLocale(params);
-  const t = await getDictionary(locale);
+  const [t, m] = await Promise.all([getDictionary(locale), getMedia()]);
+  // Share image: the home hero from the admin, cropped to 1200 × 630 by Cloudinary.
+  const hero = m["home.hero"];
+  const ogImage = hero.replace(/(res\.cloudinary\.com\/[^/]+\/image\/upload\/)/, "$1f_jpg,q_auto,c_fill,w_1200,h_630/");
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: `${t.meta.siteName} — ${t.meta.tagline}`, template: `%s — ${t.meta.siteName}` },
@@ -30,7 +34,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
       locale: LOCALE_META[locale].htmlLang,
       images: [
         {
-          url: "https://res.cloudinary.com/dqho0rsp3/image/upload/f_jpg,q_auto,c_fill,w_1200,h_630/v1734363426/DJI_0694_cul5sh.jpg",
+          url: ogImage,
           width: 1200,
           height: 630,
         },

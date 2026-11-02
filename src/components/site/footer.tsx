@@ -125,8 +125,20 @@ export function SiteFooter({
         </div>
       </div>
       <p aria-hidden className="wordmark wrap -mb-[0.12em] font-display whitespace-nowrap text-forest-900 select-none">
-        Eset <em>Coffee</em>
+        <Wordmark name={t.meta.siteName} />
       </p>
     </footer>
+  );
+}
+
+/** The site name set large; the last word in the light italic, as in the headlines. */
+function Wordmark({ name }: { name: string }) {
+  const words = name.trim().split(/\s+/);
+  if (words.length < 2) return <>{name}</>;
+  const last = words.pop();
+  return (
+    <>
+      {words.join(" ")} <em>{last}</em>
+    </>
   );
 }
