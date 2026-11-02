@@ -12,7 +12,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { LOCALE_META, LOCALES, type Locale, type Localized } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 import { plainToRich, richToParagraphs, type RichDoc } from "@/lib/email/rich";
-import { RichEditor } from "./rich/rich-editor";
+import dynamic from "next/dynamic";
+
+// The text editor is large; only pages that show a long-text field download it.
+const RichEditor = dynamic(() => import("./rich/rich-editor").then((m) => m.RichEditor), {
+  ssr: false,
+  loading: () => <div className="rich-edit" aria-busy="true" />,
+});
 import { uploadPhoto } from "@/lib/upload-client";
 import type { ActionResult, SaveState } from "@/server/content-actions";
 import { Notice, relTime } from "./kit";
