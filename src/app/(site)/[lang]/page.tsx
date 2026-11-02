@@ -14,17 +14,18 @@ import { WorldRoutes } from "@/components/site/world-routes";
 import { getCoffees, getOrigins, getPosts, getSettings } from "@/lib/data/site";
 import { fmt, getDictionary, LOCALE_META, resolveLocale, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
-import { getMedia } from "@/lib/content/media";
+import { getMedia, getMediaLists } from "@/lib/content/media";
 
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const locale = await resolveLocale(params);
-  const [t, coffees, origins, posts, settings, m] = await Promise.all([
+  const [t, coffees, origins, posts, settings, m, lists] = await Promise.all([
     getDictionary(locale),
     getCoffees(),
     getOrigins(),
     getPosts(),
     getSettings(),
     getMedia(),
+    getMediaLists(),
   ]);
   const h = t.home;
   const featured = (
@@ -69,6 +70,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       {/* ---------- Hero ---------- */}
       <HomeHero
         image={m["home.hero"]}
+        slides={lists["home.heroSlides"]}
         video={m["home.heroVideo"] || undefined}
         videoPortrait={m["home.heroVideoPortrait"] || undefined}
         eyebrow={h.heroEyebrow}
@@ -86,6 +88,8 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         scrollTo="story"
         pauseLabel={h.videoPause}
         playLabel={h.videoPlay}
+        slidesPauseLabel={h.slidesPause}
+        slidesPlayLabel={h.slidesPlay}
       />
 
       {/* ---------- Intro: photo to the edge of the screen, the story beside it ---------- */}

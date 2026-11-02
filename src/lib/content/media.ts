@@ -10,13 +10,31 @@ import { PHOTOS } from "@/lib/photos";
 //
 // Storage: settings row "media", value { "<slot key>": "<image URL>" }.
 // Video slots (`kind: "video"`) hold a pasted .mp4/.webm link and are empty by default.
+// List slots (`kind: "list"`) hold an ordered list of photos: value { "<key>": ["<url>", …] }.
 
 export const MEDIA_TAG = "media";
 
-export type MediaSlot = { key: string; page: string; label: string; hint?: string; fallback: string; kind?: "video" };
+export type MediaSlot =
+  | { key: string; page: string; label: string; hint?: string; fallback: string; kind?: "video" }
+  | { key: string; page: string; label: string; hint?: string; fallback: string[]; kind: "list"; max: number };
 
 export const MEDIA_SLOTS: MediaSlot[] = [
-  { key: "home.hero", page: "Home page", label: "Hero (full screen)", hint: "Wide landscape photo, at least 2400 px wide", fallback: PHOTOS.aerialSunrise },
+  {
+    key: "home.hero",
+    page: "Home page",
+    label: "Hero (full screen)",
+    hint: "Wide landscape photo, at least 2400 px wide. The first photo of the slideshow, the still shown with reduced motion, and the video poster.",
+    fallback: PHOTOS.aerialSunrise,
+  },
+  {
+    key: "home.heroSlides",
+    page: "Home page",
+    label: "Hero slideshow: the photos after the first",
+    hint: "In order; each shows for about 7 seconds with a slow camera move. Wide landscape photos, 2400 px or more. Remove them all for a single still photo. A hero video, when set, replaces the slideshow.",
+    fallback: [PHOTOS.handCherries, PHOTOS.dryingBedsAerial, PHOTOS.cherriesBranch, PHOTOS.dryingBedsClose],
+    kind: "list",
+    max: 6,
+  },
   {
     key: "home.heroVideo",
     page: "Home page",
@@ -86,12 +104,37 @@ export const MEDIA_SLOTS: MediaSlot[] = [
 
 export type Media = Record<string, string>;
 
-/** URL for every slot: the admin's photo, or the original. Cached; approving a change refreshes it. */
+async function stored() {
+  const row = await (await settingRepo()).findOneBy({ key: "media" });
+  return (row?.value ?? {}) as Record<string, string | string[]>;
+}
+
+/** URL for every single-photo/video slot: the admin's photo, or the original. Cached; approving a change refreshes it. */
 export async function getMedia(): Promise<Media> {
   "use cache";
   cacheLife("max");
   cacheTag(MEDIA_TAG);
-  const row = await (await settingRepo()).findOneBy({ key: "media" });
-  const set = (row?.value ?? {}) as Record<string, string>;
-  return Object.fromEntries(MEDIA_SLOTS.map((s) => [s.key, set[s.key] || s.fallback]));
+  const set = await stored();
+  const out: Media = {};
+  for (const s of MEDIA_SLOTS) {
+    if (s.kind === "list") continue;
+    const v = set[s.key];
+    out[s.key] = (typeof v === "string" && v) || s.fallback;
+  }
+  return out;
+}
+
+/** Photos of every list slot, in order: the admin's list (an empty list is kept), or the original. */
+export async function getMediaLists(): Promise<Record<string, string[]>> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(MEDIA_TAG);
+  const set = await stored();
+  return Object.fromEntries(
+    MEDIA_SLOTS.flatMap((s) => {
+      if (s.kind !== "list") return [];
+      const v = set[s.key];
+      return [[s.key, Array.isArray(v) ? v.filter((u) => typeof u === "string") : s.fallback]];
+    }),
+  );
 }
