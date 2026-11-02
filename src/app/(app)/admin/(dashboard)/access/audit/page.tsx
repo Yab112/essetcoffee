@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import { EmptyState, NoAccess, relTime } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { can, requireStaff } from "@/lib/access/staff";
 import { listAudit } from "@/lib/data/access";
+import { TableSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Audit log" };
 
@@ -46,7 +46,7 @@ export default function AuditPage({ searchParams }: PageProps<"/admin/access/aud
   return (
     <>
       <PageHeader title="Audit log" am="መዝገብ" description="Every sign-in, refused action and change, with who did it, when and from where." />
-      <Suspense fallback={<PageBody><Skeleton className="h-96" /></PageBody>}>
+      <Suspense fallback={<PageBody><TableSkeleton rows={12} cols={5} /></PageBody>}>
         <Audit searchParams={searchParams} />
       </Suspense>
     </>

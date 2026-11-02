@@ -3,10 +3,10 @@ import { Suspense } from "react";
 import { TeamEditor } from "@/components/admin/team-editor";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { adminGetTeamMember } from "@/lib/data/admin-content";
 import { waitingChange } from "@/lib/data/waiting";
 import { uploadsEnabled } from "@/server/content-actions";
+import { FormSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Edit team member" };
 
@@ -17,7 +17,7 @@ export default function EditPage({ params }: PageProps<"/admin/team/[id]">) {
         <>
           <PageHeader title="Team" crumbs={[{ label: "Team", href: "/admin/team" }]} />
           <PageBody>
-            <Skeleton className="h-[36rem] w-full" />
+            <FormSkeleton sections={3} />
           </PageBody>
         </>
       }

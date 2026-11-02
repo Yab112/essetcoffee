@@ -3,10 +3,10 @@ import { Suspense } from "react";
 import { CoffeeEditor } from "@/components/admin/coffee-editor";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { adminGetCoffee, adminListOrigins } from "@/lib/data/admin-content";
 import { waitingChange } from "@/lib/data/waiting";
 import { uploadsEnabled } from "@/server/content-actions";
+import { FormSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Edit coffee" };
 
@@ -17,7 +17,7 @@ export default function EditCoffeePage({ params }: PageProps<"/admin/coffees/[id
         <>
           <PageHeader title="Coffee" crumbs={[{ label: "Coffees", href: "/admin/coffees" }]} />
           <PageBody>
-            <Skeleton className="h-[40rem] w-full" />
+            <FormSkeleton sections={4} />
           </PageBody>
         </>
       }
