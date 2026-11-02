@@ -147,6 +147,9 @@ export interface Inquiry {
   status: InquiryStatus;
   starred: boolean;
   adminNote: string | null;
+  /** The automatic "we received your request" email to the buyer. */
+  replyStatus: "sent" | "logged" | "failed" | null;
+  replySentAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -311,6 +314,8 @@ export const InquiryEntity = new EntitySchema<Inquiry>({
     status: { type: "varchar", length: 16, default: "new" },
     starred: { type: "boolean", default: false },
     adminNote: { type: "text", nullable: true, name: "admin_note" },
+    replyStatus: { type: "varchar", length: 8, nullable: true, name: "reply_status" },
+    replySentAt: { type: "timestamptz", nullable: true, name: "reply_sent_at" },
     ...ts,
   },
   indices: [

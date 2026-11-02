@@ -25,6 +25,7 @@ export const COPY_SECTIONS: { key: string; label: string; am: string; hint: stri
   { key: "contact", label: "Contact", am: "አግኙን", hint: "Contact page and the request form" },
   { key: "footer", label: "Footer", am: "ግርጌ", hint: "Footer text" },
   { key: "newsletter", label: "Newsletter", am: "ኢሜይል", hint: "Footer sign-up, confirm and unsubscribe pages, the footer of every email" },
+  { key: "inquiryReply", label: "Request confirmation email", am: "የጥያቄ ማረጋገጫ ኢሜይል", hint: "The automatic email a buyer gets right after sending the request form" },
   { key: "nav", label: "Menu", am: "ምናሌ", hint: "Menu items and header buttons" },
   { key: "meta", label: "Site name & search", am: "ስም", hint: "Site name, tagline and the description search engines show" },
   { key: "common", label: "Common labels", am: "የጋራ", hint: "Small labels used across pages" },

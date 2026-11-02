@@ -341,6 +341,19 @@ const am: Dictionary = {
     rights: "መብቱ በሕግ የተጠበቀ ነው።",
   },
   // English for now: needs an Amharic translation (review with a native speaker).
+  /** Automatic email to a buyer right after they send the request form. {name} and {site} are filled in. */
+  inquiryReply: {
+    subject: "ጥያቄዎ ደርሶናል · {site}",
+    preheader: "{name}፣ እናመሰግናለን። የኤክስፖርት ቡድናችን በአንድ የሥራ ቀን ውስጥ ያገኝዎታል።",
+    heading: "{name}፣ እናመሰግናለን።",
+    body: "ጥያቄዎ ደርሶናል፤ አሁን በኤክስፖርት ቡድናችን እጅ ነው። ዝርዝሩንና ቀጣይ እርምጃዎችን ለማረጋገጥ ከቡድኑ አንድ ሰው በአንድ የሥራ ቀን ውስጥ፣ ብዙ ጊዜም ቀደም ብሎ ያገኝዎታል።",
+    lotsTitle: "የጠየቁት ቡና",
+    summaryTitle: "ጥያቄዎ",
+    labels: { volume: "መጠን", destination: "መድረሻ", phone: "ስልክ" },
+    button: "አሁን ያሉትን ቡናዎች ይመልከቱ",
+    reply: "የሚጨምሩት ነገር አለ? ይህን ኢሜይል ብቻ ይመልሱ፤ ለዚያው ቡድን ይደርሳል።",
+    signoff: "የ{site} ኤክስፖርት ቡድን",
+  },
   newsletter: {
     title: "Offer lists and harvest news",
     body: "New lots, harvest updates and exhibition dates, a few times a year.",
