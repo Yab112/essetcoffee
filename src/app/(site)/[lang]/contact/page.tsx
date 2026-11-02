@@ -3,7 +3,9 @@ import { Img } from "@/components/site/img";
 import { Arrow, ArrowUpRight } from "@/components/site/icons";
 import Link from "next/link";
 import { InquiryForm } from "@/components/site/inquiry-form";
-import { getSettings } from "@/lib/data/site";
+import { getCoffees, getOrigins, getSettings } from "@/lib/data/site";
+import { tr } from "@/lib/i18n/config";
+import { countryOptions } from "@/lib/inquiry/options";
 import { getDictionary, resolveLocale } from "@/lib/i18n";
 import { localeAlternates } from "@/lib/i18n/metadata";
 import { href } from "@/lib/i18n/paths";
@@ -17,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/contact">)
 
 export default async function ContactPage({ params }: PageProps<"/[lang]/contact">) {
   const locale = await resolveLocale(params);
-  const [t, settings, m] = await Promise.all([getDictionary(locale), getSettings(), getMedia()]);
+  const [t, settings, m, coffees, origins] = await Promise.all([getDictionary(locale), getSettings(), getMedia(), getCoffees(), getOrigins()]);
   const c = t.contact;
   const { contact } = settings;
   const wa = contact.whatsapp?.replace(/[^\d]/g, "");
@@ -34,31 +36,23 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
           <div className="mt-10 md:mt-14">
             <InquiryForm
               locale={locale}
+              t={c}
+              processLabels={t.process}
+              newsletterLabel={t.newsletter.inquiryOptIn}
               offerHref={href(locale, "/coffees")}
-              labels={{
-                kindLabel: c.kindLabel,
-                kinds: c.kinds,
-                name: c.name,
-                company: c.company,
-                email: c.email,
-                phone: c.phone,
-                country: c.country,
-                destination: c.destination,
-                volume: c.volume,
-                volumePlaceholder: c.volumePlaceholder,
-                lots: c.lots,
-                lotsNone: c.lotsNone,
-                message: c.message,
-                messagePlaceholder: c.messagePlaceholder,
-                submit: c.submit,
-                sending: c.sending,
-                success: c.success,
-                error: c.error,
-                invalid: c.invalid,
-                privacy: c.privacy,
-                browse: c.browse,
-                newsletter: t.newsletter.inquiryOptIn,
-              }}
+              meetingHref={href(locale, "/meeting")}
+              calendlyUrl={/^https:\/\/(www\.)?calendly\.com\//.test(contact.calendly ?? "") ? contact.calendly : null}
+              lotOptions={coffees
+                .filter((x) => x.status !== "sold_out")
+                .map((x) => ({
+                  code: x.lotCode,
+                  name: tr(x.name, locale) || x.lotCode,
+                  process: t.process[x.process] ?? x.process,
+                  grade: x.grade,
+                  region: x.origin ? tr(x.origin.name, locale) : "",
+                }))}
+              regions={origins.map((o) => ({ slug: o.slug, name: tr(o.name, locale) || o.slug }))}
+              countries={countryOptions(locale)}
             />
           </div>
         </div>

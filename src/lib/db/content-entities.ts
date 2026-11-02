@@ -143,6 +143,12 @@ export interface Inquiry {
   lots: string[];
   volume: string | null;
   message: string | null;
+  /** Type-specific answers (address, quantity, call slots…), one shape per kind: see lib/inquiry/details. Null on old rows. */
+  details: Record<string, unknown> | null;
+  /** Price offers: "FOB", "CIF", "CFR" or "FCA". */
+  incoterm: string | null;
+  /** Price offers: the quantity as the buyer gave it, e.g. "2 × container". */
+  quantity: string | null;
   locale: string;
   status: InquiryStatus;
   starred: boolean;
@@ -310,6 +316,9 @@ export const InquiryEntity = new EntitySchema<Inquiry>({
     lots: { type: "text", array: true, default: () => "'{}'" },
     volume: { type: "varchar", length: 80, nullable: true },
     message: { type: "text", nullable: true },
+    details: { type: "jsonb", nullable: true },
+    incoterm: { type: "varchar", length: 8, nullable: true },
+    quantity: { type: "varchar", length: 60, nullable: true },
     locale: { type: "varchar", length: 2, default: "en" },
     status: { type: "varchar", length: 16, default: "new" },
     starred: { type: "boolean", default: false },
