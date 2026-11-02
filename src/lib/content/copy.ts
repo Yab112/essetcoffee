@@ -23,6 +23,7 @@ export const COPY_SECTIONS: { key: string; label: string; am: string; hint: stri
   { key: "origins", label: "Origins", am: "አካባቢዎች", hint: "Origins page and region pages" },
   { key: "journal", label: "Journal", am: "ዜናዎች", hint: "Journal page, timeline, meet-us box" },
   { key: "contact", label: "Contact", am: "አግኙን", hint: "Contact page and the request form" },
+  { key: "meeting", label: "Book a meeting", am: "ስብሰባ", hint: "Meeting page: introduction, what to expect, calendar heading" },
   { key: "footer", label: "Footer", am: "ግርጌ", hint: "Footer text" },
   { key: "newsletter", label: "Newsletter", am: "ኢሜይል", hint: "Footer sign-up, confirm and unsubscribe pages, the footer of every email" },
   { key: "inquiryReply", label: "Request confirmation email", am: "የጥያቄ ማረጋገጫ ኢሜይል", hint: "The automatic email a buyer gets right after sending the request form" },

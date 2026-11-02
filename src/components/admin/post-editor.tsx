@@ -1,4 +1,4 @@
-import { ContentForm, DeleteButton, ImagesField, LocalizedField, Section, SelectField, SwitchField, TextField, type WaitingChange } from "@/components/admin/form-kit";
+import { ContentForm, SlugField, DeleteButton, ImagesField, LocalizedField, Section, SelectField, SwitchField, TextField, type WaitingChange } from "@/components/admin/form-kit";
 import type { Post } from "@/lib/db/content-entities";
 import { POST_KINDS } from "@/lib/db/content-entities";
 import { deletePost, savePost } from "@/server/content-actions";
@@ -29,9 +29,9 @@ export function PostEditor({ post, uploads, waiting }: { post?: Post | null; upl
     >
       <Section title="Article">
         <LocalizedField name="title" label="Title" value={p?.title} placeholder="World of Coffee, Dubai" />
-        <TextField name="slug" label="URL slug" defaultValue={p?.slug} placeholder="world-of-coffee-dubai-2023" hint="Leave empty to generate from the title" />
+        <SlugField from="title.en" defaultValue={p?.slug} path="/journal/" />
         <LocalizedField name="excerpt" label="Excerpt" value={p?.excerpt} multiline rows={2} hint="Short summary shown on lists" />
-        <LocalizedField name="body" label="Body" value={p?.body} multiline rows={12} hint="Separate paragraphs with a blank line" />
+        <LocalizedField name="body" label="Body" value={p?.body} multiline rows={12} hint="The full text. English is required; other languages fall back to it." />
       </Section>
 
       <Section title="Images">

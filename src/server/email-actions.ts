@@ -3,8 +3,8 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import type { Outcome } from "@/lib/access/approvals";
-import { AccessError, audit, requireStaff } from "@/lib/access/staff";
-import { campaignRepo, campaignSendRepo, getDb, subscriberRepo } from "@/lib/db";
+import { AccessError, audit, can, requireStaff } from "@/lib/access/staff";
+import { campaignRepo, campaignSendRepo, emailGroupRepo, emailTemplateRepo, getDb, subscriberRepo } from "@/lib/db";
 import { EMPTY_STATS, type Subscriber } from "@/lib/db/email-entities";
 import { blocksSchema } from "@/lib/email/blocks";
 import { proposeCampaignSend } from "@/lib/email/campaign-changes";
@@ -22,10 +22,10 @@ import { defaultFrom, deliver } from "@/lib/mail";
 
 export type EmailResult = { ok: true; message: string; id?: string; file?: string | null } | { ok: false; error: string };
 
-async function run(fn: () => Promise<EmailResult>): Promise<EmailResult> {
+async function run<R extends EmailResult>(fn: () => Promise<R>, opts: { refresh?: boolean } = {}): Promise<R | { ok: false; error: string }> {
   try {
     const r = await fn();
-    refresh();
+    if (opts.refresh !== false) refresh();
     return r;
   } catch (err) {
     if (err instanceof z.ZodError) return { ok: false, error: err.issues[0]?.message ?? "Please check the form." };
@@ -59,22 +59,31 @@ async function draft(id: string) {
   return c;
 }
 
-export async function saveCampaign(id: string | null, input: CampaignInput) {
+async function writeCampaign(id: string | null, input: CampaignInput): Promise<EmailResult> {
   const staff = await requireStaff("email.write");
-  return run(async () => {
-    const v = campaignInput.parse(input);
-    const repo = await campaignRepo();
-    if (id) {
-      const c = await draft(id);
-      if (c.status !== "draft") throw new Error("Only drafts can be edited. Duplicate it to make a new version.");
-      await repo.update(c.id, v);
-      await audit(staff, "email.campaign_saved", `campaign:${c.id}`, { name: v.name });
-      return { ok: true, message: "Draft saved.", id: c.id };
-    }
-    const saved = await repo.save(repo.create({ ...v, status: "draft", stats: EMPTY_STATS, createdById: staff.id, createdByName: staff.name }));
-    await audit(staff, "email.campaign_created", `campaign:${saved.id}`, { name: v.name });
-    return { ok: true, message: "Draft created.", id: saved.id };
-  });
+  const v = campaignInput.parse(input);
+  const repo = await campaignRepo();
+  if (id) {
+    const c = await draft(id);
+    if (c.status !== "draft") throw new Error("Only drafts can be edited. Duplicate it to make a new version.");
+    await repo.update(c.id, v);
+    await audit(staff, "email.campaign_saved", `campaign:${c.id}`, { name: v.name });
+    return { ok: true, message: "Draft saved.", id: c.id };
+  }
+  const saved = await repo.save(repo.create({ ...v, status: "draft", stats: EMPTY_STATS, createdById: staff.id, createdByName: staff.name }));
+  await audit(staff, "email.campaign_created", `campaign:${saved.id}`, { name: v.name });
+  return { ok: true, message: "Draft created.", id: saved.id };
+}
+
+export async function saveCampaign(id: string | null, input: CampaignInput) {
+  await requireStaff("email.write");
+  return run(() => writeCampaign(id, input));
+}
+
+/** The builder saves on its own every few seconds; no page refresh, so typing is never interrupted. */
+export async function autosaveCampaign(id: string, input: CampaignInput) {
+  await requireStaff("email.write");
+  return run(() => writeCampaign(id, input), { refresh: false });
 }
 
 export async function duplicateCampaign(id: string) {
@@ -318,56 +327,14 @@ export async function resendConfirmation(id: string) {
 
 const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 const MAX_IMPORT_ROWS = 10_000;
+const MAX_IMPORT_ROWS_EXPORT = MAX_IMPORT_ROWS;
 const EMAIL_RE = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]{2,}$/;
 
-export type ImportResult = EmailResult & { added?: number; updated?: number; skipped?: number; invalid?: number };
+type ImportRow = { email: string; name: string | null; company: string | null; country: string | null; locale: string; tags: string[] };
 
-/**
- * CSV with a header row. Recognised columns: email (required), name, company,
- * country, locale/language, tags (separated by | or ;). Unsubscribed and
- * bounced people are never re-activated by an import.
- */
-export async function importSubscribers(form: FormData): Promise<ImportResult> {
-  const staff = await requireStaff("email.manage");
-  return run(async () => {
-    const file = form.get("file");
-    if (!(file instanceof File) || file.size === 0) throw new Error("Choose a CSV file.");
-    if (file.size > MAX_IMPORT_BYTES) throw new Error("The file is larger than 2 MB. Split it into smaller files.");
-    if (form.get("consent") !== "on") throw new Error("Confirm that everyone in the file agreed to receive your emails.");
-    const extraTags = normalizeTags(String(form.get("tags") ?? "").split(/[,;|]/));
-
-    const rows = parseCsv(await file.text(), MAX_IMPORT_ROWS + 1);
-    if (rows.length < 2) throw new Error("The file needs a header row and at least one person.");
-    const header = rows[0].map((h) => h.trim().toLowerCase().replace(/[^a-z]/g, ""));
-    const col = (...names: string[]) => header.findIndex((h) => names.includes(h));
-    const ci = { email: col("email", "emailaddress", "mail"), name: col("name", "fullname", "contact"), company: col("company", "organisation", "organization"), country: col("country"), locale: col("locale", "language", "lang"), tags: col("tags", "tag", "groups") };
-    if (ci.email < 0) throw new Error("No “email” column found in the header row.");
-
-    type Row = { email: string; name: string | null; company: string | null; country: string | null; locale: string; tags: string[] };
-    const byEmail = new Map<string, Row>();
-    let invalid = 0;
-    for (const r of rows.slice(1, MAX_IMPORT_ROWS + 1)) {
-      const email = normalizeEmail(r[ci.email] ?? "");
-      if (!EMAIL_RE.test(email) || email.length > 200) {
-        invalid++;
-        continue;
-      }
-      const cell = (i: number, max: number) => (i >= 0 ? (r[i] ?? "").trim().slice(0, max) || null : null);
-      const loc = (cell(ci.locale, 5) ?? "en").toLowerCase().slice(0, 2);
-      byEmail.set(email, {
-        email,
-        name: cell(ci.name, 120),
-        company: cell(ci.company, 160),
-        country: cell(ci.country, 80),
-        locale: (LOCALES as readonly string[]).includes(loc) ? loc : "en",
-        tags: normalizeTags([...(cell(ci.tags, 400)?.split(/[|;,]/) ?? []), ...extraTags]),
-      });
-    }
-    const list = [...byEmail.values()];
-    if (!list.length) throw new Error("No valid email addresses found.");
-
+/** New people become active; people already on the list get the new groups and missing details, their status untouched. */
+async function upsertImported(list: ImportRow[], note: string) {
     const db = await getDb();
-    const note = `CSV import by ${staff.name} (consent confirmed)`.slice(0, 200);
     let added = 0;
     let updated = 0;
     // In chunks, one statement each: new people become active; people already
@@ -402,10 +369,155 @@ export async function importSubscribers(form: FormData): Promise<ImportResult> {
         else updated++;
       }
     }
+    return { added, updated };
+}
+
+export type ImportResult = EmailResult & { added?: number; updated?: number; skipped?: number; invalid?: number };
+
+/**
+ * CSV with a header row. Recognised columns: email (required), name, company,
+ * country, locale/language, tags (separated by | or ;). Unsubscribed and
+ * bounced people are never re-activated by an import.
+ */
+export async function importSubscribers(form: FormData): Promise<ImportResult> {
+  const staff = await requireStaff("email.manage");
+  return run(async () => {
+    const file = form.get("file");
+    if (!(file instanceof File) || file.size === 0) throw new Error("Choose a CSV file.");
+    if (file.size > MAX_IMPORT_BYTES) throw new Error("The file is larger than 2 MB. Split it into smaller files.");
+    if (form.get("consent") !== "on") throw new Error("Confirm that everyone in the file agreed to receive your emails.");
+    const extraTags = normalizeTags(String(form.get("tags") ?? "").split(/[,;|]/));
+
+    const rows = parseCsv(await file.text(), MAX_IMPORT_ROWS + 1);
+    if (rows.length < 2) throw new Error("The file needs a header row and at least one person.");
+    const header = rows[0].map((h) => h.trim().toLowerCase().replace(/[^a-z]/g, ""));
+    const col = (...names: string[]) => header.findIndex((h) => names.includes(h));
+    const ci = { email: col("email", "emailaddress", "mail"), name: col("name", "fullname", "contact"), company: col("company", "organisation", "organization"), country: col("country"), locale: col("locale", "language", "lang"), tags: col("tags", "tag", "groups") };
+    if (ci.email < 0) throw new Error("No “email” column found in the header row.");
+
+    const byEmail = new Map<string, ImportRow>();
+    let invalid = 0;
+    for (const r of rows.slice(1, MAX_IMPORT_ROWS + 1)) {
+      const email = normalizeEmail(r[ci.email] ?? "");
+      if (!EMAIL_RE.test(email) || email.length > 200) {
+        invalid++;
+        continue;
+      }
+      const cell = (i: number, max: number) => (i >= 0 ? (r[i] ?? "").trim().slice(0, max) || null : null);
+      const loc = (cell(ci.locale, 5) ?? "en").toLowerCase().slice(0, 2);
+      byEmail.set(email, {
+        email,
+        name: cell(ci.name, 120),
+        company: cell(ci.company, 160),
+        country: cell(ci.country, 80),
+        locale: (LOCALES as readonly string[]).includes(loc) ? loc : "en",
+        tags: normalizeTags([...(cell(ci.tags, 400)?.split(/[|;,]/) ?? []), ...extraTags]),
+      });
+    }
+    const list = [...byEmail.values()];
+    if (!list.length) throw new Error("No valid email addresses found.");
+
+    const { added, updated } = await upsertImported(list, `CSV import by ${staff.name} (consent confirmed)`.slice(0, 200));
     await audit(staff, "email.subscribers_imported", null, { file: file.name, added, updated, invalid, tags: extraTags });
     return {
       ok: true,
       message: `Imported ${file.name}: ${added} added, ${updated} already on the list (tags merged; unsubscribed people stay unsubscribed)${invalid ? `, ${invalid} rows without a valid email skipped` : ""}.`,
+      added,
+      updated,
+      invalid,
+    } as ImportResult;
+  });
+}
+
+// ---------- Saved designs ----------
+
+const templateInput = z.object({
+  name: z.string().trim().min(1, "Give the design a name").max(120),
+  description: z.string().trim().max(240).default(""),
+  subject: z.string().trim().max(200),
+  preheader: z.string().trim().max(200),
+  blocks: blocksSchema,
+});
+
+export async function saveEmailTemplate(input: z.input<typeof templateInput>) {
+  const staff = await requireStaff("email.write");
+  return run(async () => {
+    const v = templateInput.parse(input);
+    const repo = await emailTemplateRepo();
+    const t = await repo.save(repo.create({ ...v, createdById: staff.id, createdByName: staff.name }));
+    await audit(staff, "email.template_saved", `email_template:${t.id}`, { name: v.name });
+    return { ok: true, message: `Saved “${v.name}”. It is now in the list when you start a new campaign.`, id: t.id };
+  }, { refresh: false });
+}
+
+export async function deleteEmailTemplate(id: string) {
+  const staff = await requireStaff("email.write");
+  return run(async () => {
+    const repo = await emailTemplateRepo();
+    const t = await repo.findOneBy({ id: uuid.parse(id) });
+    if (!t) throw new Error("That design no longer exists.");
+    await repo.delete({ id: t.id });
+    await audit(staff, "email.template_deleted", `email_template:${t.id}`, { name: t.name });
+    return { ok: true, message: `Removed “${t.name}”.` };
+  });
+}
+
+// ---------- Groups ----------
+
+/** Creates a named group (a subscriber tag) that people can then be put in. */
+export async function createEmailGroup(label: string) {
+  const staff = await requireStaff("email.view");
+  if (!can(staff, "email.write") && !can(staff, "email.manage")) throw new AccessError("You need permission to write campaigns or manage subscribers for this.");
+  return run(async () => {
+    const name = z.string().trim().min(1, "Give the group a name").max(60).parse(label);
+    const [key] = normalizeTags([name]);
+    if (!key) throw new Error("Use letters or numbers in the group name.");
+    const repo = await emailGroupRepo();
+    const existing = await repo.findOneBy({ key });
+    if (!existing) await repo.save(repo.create({ key, label: name }));
+    await audit(staff, "email.group_created", `email_group:${key}`, { label: name });
+    return { ok: true, message: existing ? `“${existing.label}” already exists.` : `Group “${name}” created.`, id: key };
+  }, { refresh: false });
+}
+
+// ---------- Import (mapped in the browser) ----------
+
+const importRowsInput = z.object({
+  rows: z
+    .array(z.object({ email: z.string().max(400), name: z.string().max(400).optional(), company: z.string().max(400).optional(), country: z.string().max(400).optional(), language: z.string().max(40).optional() }))
+    .min(1, "There is nobody to import.")
+    .max(MAX_IMPORT_ROWS_EXPORT),
+  groups: tagList,
+  consent: z.literal(true, "Confirm that everyone in the file agreed to receive your emails."),
+  fileName: z.string().max(200).default("spreadsheet"),
+});
+
+/** The import after the column-mapping step: rows already split into fields. */
+export async function importSubscriberRows(input: z.input<typeof importRowsInput>): Promise<ImportResult> {
+  const staff = await requireStaff("email.manage");
+  return run(async () => {
+    const v = importRowsInput.parse(input);
+    const LANG: Record<string, string> = { english: "en", arabic: "ar", chinese: "zh", amharic: "am", "العربية": "ar", "中文": "zh", "አማርኛ": "am" };
+    let invalid = 0;
+    const byEmail = new Map<string, ImportRow>();
+    for (const r of v.rows) {
+      const email = normalizeEmail(r.email);
+      if (!EMAIL_RE.test(email) || email.length > 200) {
+        invalid++;
+        continue;
+      }
+      const cell = (x: string | undefined, max: number) => (x ?? "").trim().slice(0, max) || null;
+      const raw = (r.language ?? "").trim().toLowerCase();
+      const loc = LANG[raw] ?? raw.slice(0, 2);
+      byEmail.set(email, { email, name: cell(r.name, 120), company: cell(r.company, 160), country: cell(r.country, 80), locale: (LOCALES as readonly string[]).includes(loc) ? loc : "en", tags: v.groups });
+    }
+    const list = [...byEmail.values()];
+    if (!list.length) throw new Error("None of the rows has a valid email address. Check that the right column is chosen as “Email”.");
+    const { added, updated } = await upsertImported(list, `Import by ${staff.name} (consent confirmed)`.slice(0, 200));
+    await audit(staff, "email.subscribers_imported", null, { file: v.fileName, added, updated, invalid, tags: v.groups });
+    return {
+      ok: true,
+      message: `${added} ${added === 1 ? "person" : "people"} added${updated ? `, ${updated} were already on the list (their groups were updated; anyone who unsubscribed stays unsubscribed)` : ""}${invalid ? `. ${invalid} ${invalid === 1 ? "row was" : "rows were"} skipped because the email address isn’t valid` : ""}.`,
       added,
       updated,
       invalid,

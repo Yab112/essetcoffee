@@ -18,9 +18,13 @@ import {
 import {
   CampaignEntity,
   CampaignSendEntity,
+  EmailGroupEntity,
+  EmailTemplateEntity,
   SubscriberEntity,
   type Campaign,
   type CampaignSend,
+  type EmailGroup,
+  type EmailTemplate,
   type Subscriber,
 } from "./email-entities";
 import { CategoryEntity, FeedbackEntity, type Category, type Feedback } from "./entities";
@@ -83,6 +87,8 @@ function createDataSource() {
       SubscriberEntity,
       CampaignEntity,
       CampaignSendEntity,
+      EmailTemplateEntity,
+      EmailGroupEntity,
       MailLogEntity,
     ],
     // Schema sync runs in init() under an advisory lock instead (see below).
@@ -174,5 +180,7 @@ export const auditRepo = () => repo<AuditEntry>("AuditEntry");
 export const subscriberRepo = () => repo<Subscriber>("Subscriber");
 export const campaignRepo = () => repo<Campaign>("Campaign");
 export const campaignSendRepo = () => repo<CampaignSend>("CampaignSend");
+export const emailTemplateRepo = () => repo<EmailTemplate>("EmailTemplate");
+export const emailGroupRepo = () => repo<EmailGroup>("EmailGroup");
 
 export type { Category, Coffee, Feedback, Inquiry, Origin, Post, Setting, TeamMember };

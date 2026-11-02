@@ -8,6 +8,7 @@ import { deliver, defaultFrom } from "@/lib/mail";
 import type { Block } from "./blocks";
 import { baseContext, emailBaseUrl } from "./context";
 import { renderEmail } from "./render";
+import { richFromLegacy } from "./rich";
 
 // The automatic "we received your request" email a buyer gets right after
 // sending a request. One version per request type (samples, price offer,
@@ -26,24 +27,24 @@ export async function sendInquiryReply(inq: InquiryLike): Promise<Inquiry["reply
 
   const blocks: Block[] = [
     { type: "heading", text: c.heading, size: "lg" },
-    { type: "text", text: c.body },
+    { type: "text", text: richFromLegacy(c.body) },
   ];
   if (c.lots.length)
     blocks.push({
       type: "text",
-      text: `**${r.lotsTitle}**\n\n${bullets(c.lots.map((l) => (l.name && l.slug ? `[${l.name}](${base}/${locale}/coffees/${l.slug}) · ${l.code}` : l.code)))}`,
+      text: richFromLegacy(`**${r.lotsTitle}**\n\n${bullets(c.lots.map((l) => (l.name && l.slug ? `[${l.name}](${base}/${locale}/coffees/${l.slug}) · ${l.code}` : l.code)))}`),
     });
-  if (c.facts.length) blocks.push({ type: "text", text: `**${r.summaryTitle}**\n\n${bullets(c.facts.map(([k, v]) => `${k}: ${v}`))}` });
-  if (c.address.length) blocks.push({ type: "text", text: `**${r.addressTitle}**\n\n${c.address.join("\n")}` });
+  if (c.facts.length) blocks.push({ type: "text", text: richFromLegacy(`**${r.summaryTitle}**\n\n${bullets(c.facts.map(([k, v]) => `${k}: ${v}`))}`) });
+  if (c.address.length) blocks.push({ type: "text", text: richFromLegacy(`**${r.addressTitle}**\n\n${c.address.join("\n")}`) });
   if (c.question) {
-    // Only the block types the campaign renderer has always had (heading, text, button, divider).
+    // Plain text in, converted to the renderer's rich-text format.
     const msg = c.question.message.slice(0, 1500);
-    blocks.push({ type: "text", text: `**${r.questionTitle}**\n\n${r.labels.subject}: ${c.question.subject}${msg ? `\n\n${msg}` : ""}` });
+    blocks.push({ type: "text", text: richFromLegacy(`**${r.questionTitle}**\n\n${r.labels.subject}: ${c.question.subject}${msg ? `\n\n${msg}` : ""}`) });
   }
   blocks.push(
     { type: "button", label: r.button, url: `${base}/${locale}/coffees`, style: "solid" },
     { type: "divider" },
-    { type: "text", text: `${fill(r.reply)}\n\n${fill(r.signoff)}` },
+    { type: "text", text: richFromLegacy(`${fill(r.reply)}\n\n${fill(r.signoff)}`) },
   );
 
   const recipient = { name: plain(inq.name), company: inq.company ?? "", email: inq.email };
