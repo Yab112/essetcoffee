@@ -32,18 +32,7 @@ export const feedbackSchema = z.object({
 
 export type FeedbackInput = z.input<typeof feedbackSchema>;
 
-export const FEEDBACK_STATUSES = ["new", "in_review", "resolved", "archived"] as const;
-export type FeedbackStatus = (typeof FEEDBACK_STATUSES)[number];
-
-export const STATUS_LABELS: Record<FeedbackStatus, string> = {
-  new: "New",
-  in_review: "In review",
-  resolved: "Resolved",
-  archived: "Archived",
-};
-
-export const SENTIMENTS = ["positive", "neutral", "negative"] as const;
-export type Sentiment = (typeof SENTIMENTS)[number];
+export { FEEDBACK_STATUSES, SENTIMENTS, STATUS_LABELS, type FeedbackStatus, type Sentiment } from "./feedback-status";
 
 export const categorySchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(60),

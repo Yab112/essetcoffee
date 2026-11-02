@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { STATUS_LABELS, type FeedbackStatus, type Sentiment } from "@/lib/validation";
+import { STATUS_LABELS, type FeedbackStatus, type Sentiment } from "@/lib/feedback-status";
 import { StatusBadge as Badge, type Tone } from "./kit";
 
 const STATUS_TONE: Record<FeedbackStatus, Tone> = {
