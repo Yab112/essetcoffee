@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { pendingByTarget } from "@/lib/access/approvals";
 import { can, currentStaff } from "@/lib/access/staff";
 import { adminListCampaigns, subscriberOverview } from "@/lib/data/email";
-import { mailTransport } from "@/lib/mail";
+import { mailTransport, transportLabel } from "@/lib/mail";
 
 export const metadata = { title: "Campaigns" };
 
@@ -51,7 +51,7 @@ async function Body() {
     <>
       {transport === "none" && (
         <Notice tone="warning">
-          Email isn’t set up on this server. Add RESEND_API_KEY (free plan) or SMTP_HOST (paid plan) to send. Until then tests and sends are only written to the server log.
+          Email isn’t set up on this server. Connect a Gmail account (GMAIL_* settings, see docs/email-gmail.md) to send. Until then tests and sends are only written to the server log.
         </Notice>
       )}
       <StatStrip>
@@ -68,7 +68,7 @@ async function Body() {
             <span>
               {rows.length} campaign{rows.length === 1 ? "" : "s"}
             </span>
-            <span>Sending by {transport === "smtp" ? "SMTP" : transport === "resend" ? "Resend" : "nothing (not set up)"}</span>
+            <span>Sending by {transportLabel(transport)}</span>
           </TableCaption>
           <div className="overflow-x-auto">
             <table className="admin-table">
