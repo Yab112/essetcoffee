@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Arrow, ArrowUpRight } from "@/components/site/icons";
 import { HomeHero } from "@/components/site/home-hero";
 import { RegionExplorer } from "@/components/site/region-explorer";
+import { BagSection } from "@/components/site/bag/bag-section";
 import { Img } from "@/components/site/img";
 import {
   CoffeeTable,
@@ -184,6 +185,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
+      {/* ---------- What's in the bag: pinned 3D, export sack and retail pouch ---------- */}
+      <BagSection t={t} locale={locale} index={3} labelFront={m["home.bagLabelFront"] || undefined} labelBack={m["home.bagLabelBack"] || undefined} />
+
       {/* ---------- Origins: pinned region explorer ---------- */}
       <RegionExplorer origins={origins} lotsByOrigin={lotsByOrigin} locale={locale} t={t} />
 
@@ -192,7 +196,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <div className="wrap py-14 md:py-20">
           <SectionHead
             label={h.journeyLabel}
-            index={4}
+            index={5}
             title={h.journeyTitle}
             tone="dark"
             action={
@@ -238,7 +242,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <section className="wrap py-14 md:py-20">
         <SectionHead
           label={h.calendarLabel}
-          index={5}
+          index={6}
           title={h.calendarTitle}
           body={h.calendarBody}
         />
@@ -260,7 +264,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <div className="wrap py-14 md:py-20">
           <SectionHead
             label={h.marketsLabel}
-            index={6}
+            index={7}
             title={h.marketsTitle}
             tone="dark"
           />
@@ -292,7 +296,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             <div className="section-rule">
               <p className="eyebrow">{h.roastedLabel}</p>
               <span className="num ms-auto font-display text-sm text-ink-mute italic">
-                07
+                08
               </span>
             </div>
             <h2 className="mt-8 font-display text-display-md text-balance">
@@ -328,7 +332,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <section className="wrap py-14 md:py-20">
           <SectionHead
             label={h.journalLabel}
-            index={8}
+            index={9}
             title={h.journalTitle}
             action={
               <TextLink to={href(locale, "/journal")}>

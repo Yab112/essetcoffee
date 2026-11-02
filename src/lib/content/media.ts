@@ -61,6 +61,20 @@ export const MEDIA_SLOTS: MediaSlot[] = [
   { key: "home.journey6", page: "Home page", label: "Journey step 6 (Shipping)", fallback: PHOTOS.farmerBag },
   { key: "home.roastery1", page: "Home page", label: "Roastery: first photo", fallback: PHOTOS.packCups },
   { key: "home.roastery2", page: "Home page", label: "Roastery: second photo", fallback: PHOTOS.farmerBag },
+  {
+    key: "home.bagLabelFront",
+    page: "Home page",
+    label: "3D pouch: front label artwork (optional)",
+    hint: "The printed front of the Eset Coffee pouch, flat, as a PNG or JPG about 1000 × 1360 px (portrait). Replaces the generated label on the 3D pouch.",
+    fallback: "",
+  },
+  {
+    key: "home.bagLabelBack",
+    page: "Home page",
+    label: "3D pouch: back label artwork (optional)",
+    hint: "The printed back of the pouch, same size as the front.",
+    fallback: "",
+  },
   { key: "home.cta", page: "Home page", label: "“Taste it before you commit” background", fallback: PHOTOS.dryingBedsAerial },
 
   { key: "about.hero", page: "About", label: "Hero", fallback: PHOTOS.founderPicking },
