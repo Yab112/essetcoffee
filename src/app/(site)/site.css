@@ -1267,3 +1267,10 @@ select {
     transition: none;
   }
 }
+
+/* World map: landing ripple on each market dot (world-motion.tsx). */
+.wr-ripple {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
