@@ -132,8 +132,10 @@ function LotTableRow({ lot, labels, showOrigin }: { lot: LotRowData; labels: Lot
         <span className="num">{lot.grade}</span>
         <span className="block text-[0.78rem] text-ink-mute">{lot.tier}</span>
       </td>
-      <td className={cn(td, "num hidden whitespace-nowrap xl:table-cell")} dir="ltr">
-        {lot.altitude}
+      <td className={cn(td, "hidden whitespace-nowrap xl:table-cell")}>
+        <span className="num" dir="ltr">
+          {lot.altitude}
+        </span>
       </td>
       <td className={cn(td, "hidden md:table-cell")}>
         <StatusDot status={lot.status} label={lot.statusLabel} />
