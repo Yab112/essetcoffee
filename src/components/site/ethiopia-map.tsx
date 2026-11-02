@@ -15,14 +15,17 @@ export const mapY = (lat: number) => (LAT1 - lat) * K;
 export type MapRegion = { name: string; lat: number | null; lng: number | null };
 
 /**
- * `active` highlights one region (region page). Without it every dot carries a
- * `data-dot` index so the home page can light it up from CSS on hover.
+ * `active` highlights one region (region page, home track): a larger sun-gold
+ * dot with a ring and its name, the others small and muted so they never
+ * crowd it. Without `active` every dot carries a `data-dot` index so the home
+ * page can light it up from CSS on hover.
  */
 export function EthiopiaMap({
   regions,
   active,
   labels = "active",
   dot = 5,
+  labelSize = 14,
   className,
 }: {
   regions: MapRegion[];
@@ -31,37 +34,45 @@ export function EthiopiaMap({
   labels?: "active" | "numbers" | "none";
   /** Dot radius in map units; small maps need larger dots to stay visible. */
   dot?: number;
+  /** Label size in map units (raise it on small maps so the name stays legible). */
+  labelSize?: number;
   className?: string;
 }) {
+  const hasActive = active !== undefined;
+  // Draw the active region last so it sits above its neighbours.
+  const order = regions.map((_, i) => i).sort((a, b) => (a === active ? 1 : 0) - (b === active ? 1 : 0));
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className={className} role="img" aria-label={regions.map((r) => r.name).join(", ")}>
-      <path d={OUTLINE} fill="var(--color-mist)" stroke="var(--color-line)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
-      {regions.map((r, i) => {
+      <path d={OUTLINE} fill="var(--color-mist)" stroke="color-mix(in oklab, var(--color-ink) 22%, transparent)" strokeWidth={1} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      {order.map((i) => {
+        const r = regions[i];
         if (r.lat == null || r.lng == null) return null;
         const x = mapX(r.lng);
         const y = mapY(r.lat);
         const on = active === i;
         const showLabel = labels === "active" && on;
         const numbered = labels === "numbers";
+        const radius = numbered ? 9 : on ? dot * 1.3 : hasActive ? dot * 0.6 : dot;
+        const place = showLabel ? labelPlace(i, regions, labelSize, dot) : null;
         return (
-          <g key={i} data-dot={i + 1} className="map-dot" data-on={on || undefined}>
-            {on && <circle cx={x} cy={y} r={dot * 2.1} fill="none" stroke="var(--color-sun)" strokeWidth={1.5} />}
-            <circle cx={x} cy={y} r={numbered ? 9 : on ? dot * 1.25 : dot} className="map-dot-core" />
+          <g key={i} data-dot={i + 1} className="map-dot" data-on={on || undefined} data-muted={(hasActive && !on) || undefined}>
+            {on && <circle cx={x} cy={y} r={dot * 2.4} fill="none" stroke="var(--color-sun)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />}
+            <circle cx={x} cy={y} r={radius} className="map-dot-core" />
             {numbered && (
               <text x={x} y={y + 3.6} textAnchor="middle" fontSize={10} fontWeight={700} fill="var(--color-paper)" fontFamily="var(--font-sans)">
                 {i + 1}
               </text>
             )}
-            {showLabel && (
+            {place && (
               <text
-                x={x + (r.lng > 40 ? -10 : 10)}
-                y={y + 4}
-                textAnchor={r.lng > 40 ? "end" : "start"}
+                x={x + place.dx}
+                y={y + place.dy}
+                textAnchor={place.anchor}
                 className="map-dot-label"
-                fontSize={14}
+                fontSize={labelSize}
                 paintOrder="stroke"
                 stroke="var(--color-mist)"
-                strokeWidth={5}
+                strokeWidth={labelSize * 0.4}
                 strokeLinejoin="round"
               >
                 {r.name}
@@ -72,4 +83,27 @@ export function EthiopiaMap({
       })}
     </svg>
   );
+}
+
+/** Put the active label where it covers the fewest other dots and stays inside the map. */
+function labelPlace(i: number, regions: MapRegion[], size: number, dot: number) {
+  const r = regions[i];
+  const x = mapX(r.lng!);
+  const y = mapY(r.lat!);
+  const w = r.name.length * size * 0.56;
+  const gap = dot * 3;
+  const options = [
+    { dx: gap, dy: size * 0.35, anchor: "start" as const, box: [x + gap, y - size / 2, x + gap + w, y + size / 2] },
+    { dx: -gap, dy: size * 0.35, anchor: "end" as const, box: [x - gap - w, y - size / 2, x - gap, y + size / 2] },
+    { dx: 0, dy: -gap - size * 0.2, anchor: "middle" as const, box: [x - w / 2, y - gap - size, x + w / 2, y - gap] },
+    { dx: 0, dy: gap + size * 0.8, anchor: "middle" as const, box: [x - w / 2, y + gap, x + w / 2, y + gap + size] },
+  ];
+  const score = (b: number[]) =>
+    regions.reduce((n, o, j) => {
+      if (j === i || o.lat == null || o.lng == null) return n;
+      const ox = mapX(o.lng);
+      const oy = mapY(o.lat);
+      return n + (ox > b[0] - dot && ox < b[2] + dot && oy > b[1] - dot && oy < b[3] + dot ? 1 : 0);
+    }, 0) + (b[0] < 0 || b[2] > W || b[1] < 0 || b[3] > H ? 5 : 0);
+  return options.reduce((best, o) => (score(o.box) < score(best.box) ? o : best));
 }

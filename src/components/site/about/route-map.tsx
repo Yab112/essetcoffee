@@ -64,7 +64,6 @@ export function RouteMap({
             stroke="var(--color-forest)"
             strokeWidth={2}
             strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
             className="route"
           />
           {/* By sea, onward to each market */}

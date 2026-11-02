@@ -531,6 +531,9 @@ details > summary::-webkit-details-marker {
 .map-dot[data-on] .map-dot-core {
   fill: var(--color-sun);
 }
+.map-dot[data-muted] .map-dot-core {
+  fill: color-mix(in oklab, var(--color-forest) 55%, var(--color-mist));
+}
 .map-dot-label {
   fill: var(--color-ink);
   font-family: var(--font-sans);
@@ -604,8 +607,10 @@ details > summary::-webkit-details-marker {
 /* World map routes: drawn once as the map arrives (reveal observer sets data-rv-wait while waiting). */
 /* No vector-effect here: with non-scaling-stroke, Chrome measures the dash in
    screen pixels instead of pathLength, so arcs stopped short of their markers. */
-.route {
+.world-map .route {
   stroke-width: 1.25;
+}
+.route {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 1.4s var(--ease-out-soft);
@@ -614,7 +619,7 @@ details > summary::-webkit-details-marker {
   stroke-dashoffset: 1;
 }
 @media (max-width: 639px) {
-  .route {
+  .world-map .route {
     stroke-width: 2.6;
   }
 }
