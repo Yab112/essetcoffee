@@ -400,14 +400,16 @@ details > summary::-webkit-details-marker {
   .hero-in > *:nth-child(4) {
     animation-delay: 0.36s;
   }
-  .hero-photo img {
+  .hero-photo > img {
     animation: hero-photo 2.4s var(--ease-out-soft) both;
   }
-  /* Home hero: a very slow Ken Burns on the photo (transform only). */
-  .hero-kb > img {
+  /* Home hero: the first slide's slow camera move (transform only), until
+     hero-stage.tsx takes over (data-js) and moves every slide itself. */
+  .hero-kb:not([data-js]) > img {
     animation:
       hero-fade 1.6s var(--ease-out-soft) both,
-      hero-kb 20s linear both;
+      hero-kb 8.6s linear both;
+    animation-play-state: var(--kb-state, running);
   }
   .hero-cue-line::after {
     animation: cue 2.2s var(--ease-out-soft) infinite;
@@ -420,10 +422,10 @@ details > summary::-webkit-details-marker {
 }
 @keyframes hero-kb {
   from {
-    scale: 1;
+    transform: scale(1.02);
   }
   to {
-    scale: 1.04;
+    transform: scale(1.12);
   }
 }
 @keyframes cue {

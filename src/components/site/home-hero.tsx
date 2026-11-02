@@ -1,17 +1,34 @@
 import Link from "next/link";
-import { HeroVideo } from "./hero-video";
+import { PHOTOS } from "@/lib/photos";
+import { HeroStage, type HeroSlide } from "./hero-stage";
 import { Arrow } from "./icons";
 import { Img } from "./img";
 import { Rich } from "./parts";
 
 // Home hero, "cinematic forest": full-screen documentary media, the headline
 // low on the content column, one primary action, and a thin fact rail along
-// the bottom edge. A server component; the only client code is the optional
-// video (hero-video.tsx). The photo is the LCP image and the video's poster.
+// the bottom edge. A server component; the only client code is hero-stage.tsx
+// (slideshow or video, and its pause control). The first photo is the LCP
+// image, the still for reduced motion and the video's poster.
 // `data-hero` makes the header transparent over it.
+
+// Where to keep the subject when a wide photo is cropped (phones crop the
+// sides, wide screens the top and bottom). Unknown photos stay centred.
+const FOCUS: Record<string, string> = {
+  [PHOTOS.aerialSunrise]: "56% 45%",
+  [PHOTOS.aerialRidge]: "55% 50%",
+  [PHOTOS.aerialValley]: "60% 50%",
+  [PHOTOS.handCherries]: "62% 55%",
+  [PHOTOS.dryingBedsAerial]: "50% 50%",
+  [PHOTOS.dryingBedsClose]: "45% 60%",
+  [PHOTOS.dryingBedsBlue]: "50% 60%",
+  [PHOTOS.cherriesBranch]: "35% 50%",
+  [PHOTOS.cherriesSunlit]: "55% 50%",
+};
 
 export function HomeHero({
   image,
+  slides = [],
   video,
   videoPortrait,
   eyebrow,
@@ -24,8 +41,12 @@ export function HomeHero({
   scrollTo,
   pauseLabel,
   playLabel,
+  slidesPauseLabel,
+  slidesPlayLabel,
 }: {
   image: string;
+  /** Photos after the first, for the slideshow. */
+  slides?: string[];
   video?: string;
   videoPortrait?: string;
   eyebrow: string;
@@ -39,18 +60,25 @@ export function HomeHero({
   scrollTo: string;
   pauseLabel: string;
   playLabel: string;
+  slidesPauseLabel: string;
+  slidesPlayLabel: string;
 }) {
+  const all: HeroSlide[] = [image, ...slides.filter((s) => s !== image)].map((src) => ({ src, pos: FOCUS[src] ?? "50% 50%" }));
   return (
     <section data-hero className="relative isolate flex h-[100svh] min-h-[34rem] flex-col justify-end overflow-hidden bg-forest-950 text-paper">
-      <div className="hero-photo hero-kb absolute inset-0 -z-10">
-        <Img src={image} fill priority sizes="100vw" className="object-cover object-[50%_45%]" />
-        {video && <HeroVideo src={video} portraitSrc={videoPortrait} controlSlot="hero-video-control" pauseLabel={pauseLabel} playLabel={playLabel} />}
+      <div className="hero-photo absolute inset-0 -z-10">
+        <div id="hero-slide-0" className="hero-kb absolute inset-0 overflow-hidden">
+          <Img src={image} fill priority sizes="100vw" className="object-cover" style={{ objectPosition: all[0].pos }} />
+        </div>
+        {/* Slides and video are placed here by hero-stage.tsx, under the scrims. */}
+        <div id="hero-media" className="absolute inset-0 isolate" />
         {/* Darken by 30–50 %, more at the foot and on the text side. */}
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(7_29_23/0.5)_0%,rgb(7_29_23/0.25)_28%,rgb(7_29_23/0.3)_55%,rgb(7_29_23/0.88)_100%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(7_29_23/0.45)_0%,transparent_65%)] rtl:bg-[linear-gradient(270deg,rgb(7_29_23/0.45)_0%,transparent_65%)]" />
       </div>
 
-      <div className="wrap">
+      {/* Phones: keep the fact rail and its pause control clear of the pinned action bar. */}
+      <div className="wrap max-md:pb-[calc(4.3rem+env(safe-area-inset-bottom))]">
         <div className="hero-in max-w-[66rem]">
           <p className="eyebrow text-paper/80!">{eyebrow}</p>
           <h1 className="hero-title mt-5 font-display text-[clamp(2.15rem,0.9rem+4.5vw,6rem)] leading-[1.02] md:mt-6">
@@ -86,7 +114,15 @@ export function HomeHero({
             {scrollLabel}
             <span aria-hidden className="hero-cue-line" />
           </a>
-          <span id="hero-video-control" className="contents" />
+          <HeroStage
+            slides={video ? all.slice(0, 1) : all}
+            video={video}
+            videoPortrait={videoPortrait}
+            mediaId="hero-media"
+            firstId="hero-slide-0"
+            pauseLabel={video ? pauseLabel : slidesPauseLabel}
+            playLabel={video ? playLabel : slidesPlayLabel}
+          />
         </div>
       </div>
     </section>
