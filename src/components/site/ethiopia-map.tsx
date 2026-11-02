@@ -49,9 +49,9 @@ export function EthiopiaMap({
     <svg style={{ direction: "ltr" }} viewBox={`0 0 ${W} ${H}`} className={className} data-tone={tone} role="img" aria-label={regions.map((r) => r.name).join(", ")}>
       <path
         d={OUTLINE}
-        fill={dark ? "rgb(255 255 255 / 0.07)" : "var(--color-mist)"}
-        stroke={dark ? "rgb(245 240 231 / 0.55)" : "color-mix(in oklab, var(--color-ink) 22%, transparent)"}
-        strokeWidth={1}
+        fill={dark ? "rgb(245 240 231 / 0.1)" : "var(--color-mist)"}
+        stroke={dark ? "rgb(245 240 231 / 0.8)" : "color-mix(in oklab, var(--color-ink) 22%, transparent)"}
+        strokeWidth={dark ? 1.6 : 1}
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
       />
@@ -83,7 +83,7 @@ export function EthiopiaMap({
                 className="map-dot-label"
                 fontSize={labelSize}
                 paintOrder="stroke"
-                stroke={dark ? "rgb(7 29 23 / 0.6)" : "var(--color-mist)"}
+                stroke={dark ? "rgb(7 29 23 / 0.85)" : "var(--color-mist)"}
                 strokeWidth={labelSize * 0.4}
                 strokeLinejoin="round"
               >

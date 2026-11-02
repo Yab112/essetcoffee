@@ -89,7 +89,9 @@ export function RegionExplorer({
                     )}
                   </div>
                   <div className="rx-scrim" aria-hidden />
-                  <EthiopiaMap regions={mapRegions} active={i} dot={7} labelSize={30} tone="dark" className="rx-map" />
+                  <div className="rx-map" aria-hidden>
+                    <EthiopiaMap regions={mapRegions} active={i} dot={7} labelSize={30} tone="dark" className="w-full" />
+                  </div>
 
                   <div className="rx-text" data-tone="dark">
                     <p className="num text-xs tracking-[0.14em] text-paper/75">
