@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { CoffeeWithOrigin } from "@/lib/data/site";
 import type { Dictionary } from "@/lib/i18n";
@@ -6,7 +5,8 @@ import { splitNotes, tr, type Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/i18n/paths";
 import { cn } from "@/lib/utils";
 import { Arrow } from "./icons";
-import { LotRow } from "./lot-row";
+import { Img } from "./img";
+import { LotTable, type LotRowData } from "./lot-row";
 
 /** Headline copy may mark emphasis with *asterisks*; it renders as an italic accent. */
 export function Rich({ text }: { text: string }) {
@@ -49,7 +49,7 @@ export function SectionHead({
           </span>
         )}
       </div>
-      <div className="mt-8 grid gap-6 md:mt-10 md:grid-cols-12 md:items-end">
+      <div className="mt-6 grid gap-5 md:mt-8 md:grid-cols-12 md:items-end">
         <h2 className="font-display text-display-md text-balance md:col-span-7">
           <Rich text={title} />
         </h2>
@@ -83,60 +83,89 @@ export function Altitude({ min, max, unit }: { min: number | null; max: number |
   );
 }
 
-export function StatusDot({ status, label }: { status: string; label: string }) {
-  const color =
-    status === "spot" ? "bg-forest" : status === "sold_out" ? "bg-ink-mute/40" : status === "afloat" ? "bg-[#c9973b]" : "bg-cherry";
-  return (
-    <span className="inline-flex items-center gap-2 text-sm whitespace-nowrap">
-      <span className={cn("size-1.5 rounded-full", color)} />
-      {label}
-    </span>
-  );
-}
+export { StatusDot } from "./lot-row";
 
-/** One lot as a spec row, from a database coffee (home page, region pages). */
-export function CoffeeRow({ coffee, locale, t }: { coffee: CoffeeWithOrigin; locale: Locale; t: Dictionary }) {
+/** A database coffee as a lot-table row. */
+export function lotFromCoffee(coffee: CoffeeWithOrigin, locale: Locale, t: Dictionary): LotRowData {
   const alt =
     coffee.altitudeMin || coffee.altitudeMax
       ? [coffee.altitudeMin, coffee.altitudeMax].filter(Boolean).map((n) => n!.toLocaleString("en-US")).join("–") + ` ${t.common.masl}`
       : "—";
-  return (
-    <LotRow
-      lot={{
-        href: href(locale, `/coffees/${coffee.slug}`),
-        image: coffee.images[0] ?? null,
-        lotCode: coffee.lotCode,
-        name: tr(coffee.name, locale),
-        origin: coffee.origin ? tr(coffee.origin.name, locale) : "",
-        process: t.process[coffee.process],
-        grade: `${coffee.grade} · ${t.tier[coffee.tier]}`,
-        altitude: alt,
-        notes: splitNotes(coffee.notes, locale),
-        status: coffee.status,
-        statusLabel: t.status[coffee.status],
-      }}
-      labels={{
-        process: t.common.process,
-        grade: t.common.grade,
-        altitude: t.common.altitude,
-        status: t.common.status,
-        addSample: t.coffees.addSample,
-        added: t.coffees.added,
-      }}
-    />
-  );
+  return {
+    href: href(locale, `/coffees/${coffee.slug}`),
+    image: coffee.images[0] ?? null,
+    lotCode: coffee.lotCode,
+    name: tr(coffee.name, locale),
+    origin: coffee.origin ? tr(coffee.origin.name, locale) : "—",
+    process: t.process[coffee.process],
+    grade: coffee.grade,
+    tier: t.tier[coffee.tier],
+    altitude: alt,
+    cropYear: coffee.cropYear ?? "",
+    notes: splitNotes(coffee.notes, locale),
+    status: coffee.status,
+    statusLabel: t.status[coffee.status],
+  };
 }
 
-export function PageIntro({ label, title, body, children }: { label?: string; title: string; body?: string; children?: React.ReactNode }) {
+export const lotTableLabels = (t: Dictionary) => ({
+  lot: t.common.lot,
+  coffee: t.coffees.colCoffee,
+  origin: t.common.region,
+  process: t.common.process,
+  grade: t.common.grade,
+  altitude: t.common.altitude,
+  status: t.common.status,
+  sample: t.coffees.colSample,
+  addSample: t.coffees.addSample,
+  added: t.coffees.added,
+});
+
+/** Database coffees as the lot table (home page, region and lot pages). */
+export function CoffeeTable({
+  coffees,
+  locale,
+  t,
+  tone,
+  showOrigin,
+}: {
+  coffees: CoffeeWithOrigin[];
+  locale: Locale;
+  t: Dictionary;
+  tone?: "paper" | "mist";
+  showOrigin?: boolean;
+}) {
+  return <LotTable lots={coffees.map((c) => lotFromCoffee(c, locale, t))} labels={lotTableLabels(t)} tone={tone} showOrigin={showOrigin} />;
+}
+
+/**
+ * Inner-page heading without a photo. `wide` puts the children (a summary of
+ * figures) in a column beside the title instead of under it.
+ */
+export function PageIntro({
+  label,
+  title,
+  body,
+  children,
+  wide,
+}: {
+  label?: string;
+  title: string;
+  body?: string;
+  children?: React.ReactNode;
+  wide?: boolean;
+}) {
   return (
-    <section className="wrap pt-[calc(var(--header-h)+2.5rem)] pb-10 md:pt-[calc(var(--header-h)+4rem)] md:pb-14">
-      <div className="hero-in max-w-5xl">
-        {label && <p className="eyebrow">{label}</p>}
-        <h1 className="mt-5 font-display text-display-lg text-balance">
-          <Rich text={title} />
-        </h1>
-        {body && <p className="mt-8 max-w-2xl text-lead text-ink-soft">{body}</p>}
-        {children}
+    <section className="wrap pt-[calc(var(--header-h)+2rem)] pb-8 md:pt-[calc(var(--header-h)+3.5rem)] md:pb-12">
+      <div className={cn("hero-in", wide ? "grid gap-8 md:grid-cols-12 md:items-end md:gap-8" : "max-w-5xl")}>
+        <div className={cn(wide && "md:col-span-7")}>
+          {label && <p className="eyebrow">{label}</p>}
+          <h1 className="mt-4 font-display text-display-lg text-balance">
+            <Rich text={title} />
+          </h1>
+          {body && <p className="mt-6 max-w-2xl text-lead text-ink-soft">{body}</p>}
+        </div>
+        {children && <div className={cn(wide && "md:col-span-5 md:col-start-8")}>{children}</div>}
       </div>
     </section>
   );
@@ -177,12 +206,12 @@ export function PhotoHero({
   children?: React.ReactNode;
 }) {
   return (
-    <section data-hero className="relative isolate flex min-h-[72svh] items-end overflow-hidden bg-forest-950 text-paper">
+    <section data-hero className="relative isolate flex min-h-[62svh] md:min-h-[66svh] items-end overflow-hidden bg-forest-950 text-paper">
       <div className="hero-photo absolute inset-0 -z-10">
-        <Image src={image} alt="" fill priority sizes="100vw" className="object-cover" />
+        <Img src={image} fill priority sizes="100vw" className="object-cover" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(7_29_23/0.6)_0%,rgb(7_29_23/0.15)_35%,rgb(7_29_23/0.92)_100%)]" />
       </div>
-      <div className="wrap pt-[calc(var(--header-h)+3rem)] pb-12 md:pb-16">
+      <div className="wrap pt-[calc(var(--header-h)+3rem)] pb-10 md:pb-14">
         <div className="hero-in max-w-4xl">
           <p className="eyebrow text-paper/75!">{label}</p>
           <h1 className="mt-6 font-display text-display-lg text-balance">

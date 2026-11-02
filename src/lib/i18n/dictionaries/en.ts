@@ -104,6 +104,8 @@ const en = {
     mapOrigin: "Ethiopia",
     introPoints: [{"title": "Family owned", "body": "Founded and led by Esete Barega; trading from Ethiopia since 2004."}, {"title": "Our own farm", "body": "150 hectares in Bensa, Sidama, alongside partner washing stations."}, {"title": "Every grade", "body": "From specialty micro lots to commercial grades, each with a fair market."}],
     introGloss: "noun, Amharic · value, worth",
+    introWord: "Eset",
+    introWordNative: "እሴት",
     marketsLabel: "Where our coffee goes",
     marketsTitle: "Roasters and importers on *four continents.*",
     markets: [
@@ -123,6 +125,8 @@ const en = {
     ctaSecondary: "Talk to our export team",
   },
   coffees: {
+    colCoffee: "Coffee",
+    colSample: "Samples",
     title: "Offer list",
     intro:
       "Green coffee we are offering this season. Prices are quoted FOB Djibouti on request and depend on volume and shipment period. Select lots to request samples.",

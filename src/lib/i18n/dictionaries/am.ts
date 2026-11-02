@@ -104,6 +104,8 @@ const am: Dictionary = {
     mapOrigin: "ኢትዮጵያ",
     introPoints: [{"title": "የቤተሰብ ድርጅት", "body": "በእሴቴ ባረጋ የተመሠረተና የሚመራ፤ ከ2004 ጀምሮ ከኢትዮጵያ ይነግዳል።"}, {"title": "የራሳችን እርሻ", "body": "በሲዳማ ቤንሳ 150 ሄክታር፣ ከአጋር ማጠቢያ ጣቢያዎች ጋር።"}, {"title": "ሁሉም ደረጃዎች", "body": "ከስፔሻሊቲ ማይክሮ ሎቶች እስከ ኮሜርሻል ደረጃዎች፣ ሁሉም ፍትሐዊ ገበያ ያገኛሉ።"}],
     introGloss: "ስም · ዋጋ፣ ክብር",
+    introWord: "Eset",
+    introWordNative: "እሴት",
     marketsLabel: "ቡናችን የሚሄድበት",
     marketsTitle: "በአራት አህጉራት ያሉ ቆይዎችና አስመጪዎች።",
     markets: [
@@ -123,6 +125,8 @@ const am: Dictionary = {
     ctaSecondary: "የኤክስፖርት ቡድናችንን ያነጋግሩ",
   },
   coffees: {
+    colCoffee: "ቡና",
+    colSample: "ናሙና",
     title: "የአቅርቦት ዝርዝር",
     intro:
       "በዚህ ወቅት የምናቀርበው አረንጓዴ ቡና። ዋጋ ሲጠየቅ በ FOB ጅቡቲ ይቀርባል፤ በመጠንና በጭነት ጊዜ ይወሰናል። ናሙና ለመጠየቅ ሎቶችን ይምረጡ።",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { OfferList, type OfferItem } from "@/components/site/offer-list";
-import { PageIntro } from "@/components/site/parts";
+import { lotTableLabels, PageIntro } from "@/components/site/parts";
 import { TrayBar } from "@/components/site/sample-tray";
 import { getCoffees } from "@/lib/data/site";
 import { getDictionary, resolveLocale, splitNotes, tr } from "@/lib/i18n";
@@ -31,7 +31,7 @@ export default async function CoffeesPage({ params }: PageProps<"/[lang]/coffees
     tierLabel: t.tier[c.tier],
     altitude:
       c.altitudeMin || c.altitudeMax
-        ? `${[c.altitudeMin, c.altitudeMax].filter(Boolean).map((n) => n!.toLocaleString("en-US")).join("–")} m`
+        ? `${[c.altitudeMin, c.altitudeMax].filter(Boolean).map((n) => n!.toLocaleString("en-US")).join("–")} ${t.common.masl}`
         : "—",
     notes: splitNotes(c.notes, locale),
     status: c.status,
@@ -42,13 +42,32 @@ export default async function CoffeesPage({ params }: PageProps<"/[lang]/coffees
     href: href(locale, `/coffees/${c.slug}`),
   }));
 
+  const open = coffees.filter((c) => c.status !== "sold_out");
+  const origins = new Set(open.map((c) => c.originId).filter(Boolean));
+  const summary: [string, number][] = [
+    [t.home.offerNow, open.length],
+    [t.nav.origins, origins.size],
+    [t.tier.specialty, open.filter((c) => c.tier === "specialty").length],
+  ];
+
   return (
     <>
-      <PageIntro label={t.nav.coffees} title={t.coffees.title} body={t.coffees.intro} />
-      <section className="wrap pb-28 md:pb-28">
+      <PageIntro label={t.nav.coffees} title={t.coffees.title} body={t.coffees.intro} wide>
+        <dl className="grid grid-cols-3 border-t border-line md:border-t-0 md:border-s md:ps-8">
+          {summary.map(([k, v]) => (
+            <div key={k} className="pt-5 md:pt-0">
+              <dt className="eyebrow">{k}</dt>
+              <dd className="num mt-2 font-display text-[2.6rem] leading-none text-forest">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </PageIntro>
+      <section className="wrap pb-20 md:pb-24">
         <OfferList
           items={items}
           labels={{
+            table: lotTableLabels(t),
+            fileName: `${t.meta.siteName} ${t.coffees.title}`.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-"),
             all: t.coffees.filterAll,
             process: t.coffees.filterProcess,
             tier: t.coffees.filterTier,
@@ -57,15 +76,7 @@ export default async function CoffeesPage({ params }: PageProps<"/[lang]/coffees
             clear: t.coffees.clear,
             results: t.coffees.results,
             empty: t.coffees.empty,
-            addSample: t.coffees.addSample,
-            added: t.coffees.added,
             downloadCsv: t.coffees.downloadCsv,
-            colLot: t.common.lot,
-            colProcess: t.common.process,
-            colGrade: t.common.grade,
-            colAltitude: t.common.altitude,
-            colNotes: t.common.notes,
-            colStatus: t.common.status,
           }}
         />
       </section>

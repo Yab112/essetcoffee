@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Img } from "@/components/site/img";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Arrow } from "@/components/site/icons";
-import { Altitude, CoffeeRow, StatusDot, TextLink } from "@/components/site/parts";
+import { Altitude, CoffeeTable, StatusDot, TextLink } from "@/components/site/parts";
 import { TrayBar, TrayToggle } from "@/components/site/sample-tray";
 import { getCoffee, getCoffees } from "@/lib/data/site";
 import { fmt, getDictionary, LOCALES, resolveLocale, splitNotes, tr } from "@/lib/i18n";
@@ -64,7 +64,7 @@ export default async function CoffeePage({ params }: PageProps<"/[lang]/coffees/
     sku: coffee.lotCode,
     description: tr(coffee.description, locale),
     image: coffee.images,
-    brand: { "@type": "Brand", name: "Eset Coffee" },
+    brand: { "@type": "Brand", name: t.meta.siteName },
     countryOfOrigin: "ET",
     url: `${SITE_URL}${href(locale, `/coffees/${coffee.slug}`)}`,
   };
@@ -72,7 +72,7 @@ export default async function CoffeePage({ params }: PageProps<"/[lang]/coffees/
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <article className="wrap pt-[calc(var(--header-h)+2.5rem)] pb-16 md:pt-[calc(var(--header-h)+4rem)] md:pb-24">
+      <article className="wrap pt-[calc(var(--header-h)+2.5rem)] pb-14 md:pt-[calc(var(--header-h)+3rem)] md:pb-20">
         <nav className="text-sm text-ink-mute" aria-label="Breadcrumb">
           <Link href={href(locale, "/coffees")} className="link">
             {t.coffees.title}
@@ -91,13 +91,13 @@ export default async function CoffeePage({ params }: PageProps<"/[lang]/coffees/
           {/* The gallery is the shorter column, so it is the one that stays in view. */}
           <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:col-span-7">
             <div className="photo aspect-[4/3] lg:aspect-[5/4]">
-              {hero && <Image src={hero} alt={name} fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />}
+              {hero && <Img src={hero} alt={name} fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />}
             </div>
             {rest.length > 0 && (
               <div className="mt-4 grid grid-cols-3 gap-4">
                 {rest.slice(0, 3).map((src) => (
                   <div key={src} className="photo aspect-square">
-                    <Image src={src} alt="" fill sizes="20vw" className="object-cover" />
+                    <Img src={src} fill sizes="20vw" className="object-cover" />
                   </div>
                 ))}
               </div>
@@ -145,7 +145,7 @@ export default async function CoffeePage({ params }: PageProps<"/[lang]/coffees/
 
       {origin && (
         <section className="bg-mist">
-          <div className="wrap grid gap-10 py-20 md:grid-cols-12 md:gap-8 md:py-20">
+          <div className="wrap grid gap-10 py-14 md:grid-cols-12 md:gap-8 md:py-20">
             <div className="md:col-span-5">
               <p className="eyebrow">{t.coffees.aboutOrigin}</p>
               <h2 className="mt-4 font-display text-display-md">{originName}</h2>
@@ -161,13 +161,11 @@ export default async function CoffeePage({ params }: PageProps<"/[lang]/coffees/
       )}
 
       {related.length > 0 && (
-        <section className="wrap py-20 md:py-28">
+        <section className="wrap py-14 md:py-20">
           <h2 className="font-display text-display-sm">{fmt(t.coffees.moreFrom, { origin: originName ?? "" })}</h2>
-          <ul className="mt-10 border-b border-line">
-            {related.map((c) => (
-              <CoffeeRow key={c.id} coffee={c} locale={locale} t={t} />
-            ))}
-          </ul>
+          <div className="mt-8">
+            <CoffeeTable coffees={related} locale={locale} t={t} showOrigin={false} />
+          </div>
         </section>
       )}
 

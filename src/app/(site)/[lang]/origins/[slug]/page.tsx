@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Img } from "@/components/site/img";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Arrow } from "@/components/site/icons";
 import { EthiopiaMap } from "@/components/site/ethiopia-map";
-import { Altitude, CoffeeRow, harvestWindow, Meter, TextLink } from "@/components/site/parts";
+import { Altitude, CoffeeTable, harvestWindow, Meter, TextLink } from "@/components/site/parts";
 import { TrayBar } from "@/components/site/sample-tray";
 import { getCoffees, getOrigin, getOrigins } from "@/lib/data/site";
 import { fmt, getDictionary, LOCALE_META, LOCALES, resolveLocale, splitNotes, tr } from "@/lib/i18n";
@@ -73,10 +73,10 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
   return (
     <>
       {/* ---------- Hero ---------- */}
-      <section data-hero className="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-forest-950 text-paper">
+      <section data-hero className="relative isolate flex min-h-[66svh] items-end overflow-hidden bg-forest-950 text-paper">
         {origin.image && (
           <div className="hero-photo absolute inset-0 -z-10">
-            <Image src={origin.image} alt="" fill priority sizes="100vw" className="object-cover" />
+            <Img src={origin.image} fill priority sizes="100vw" className="object-cover" />
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(7_29_23/0.55)_0%,rgb(7_29_23/0.1)_35%,rgb(7_29_23/0.85)_100%)]" />
           </div>
         )}
@@ -125,7 +125,7 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
       </section>
 
       {/* ---------- Where it grows + story ---------- */}
-      <section className="wrap py-16 md:py-24">
+      <section className="wrap py-14 md:py-20">
         <div className="grid gap-14 md:grid-cols-12 md:gap-8">
           <div className="reveal md:col-span-5 md:sticky md:top-[calc(var(--header-h)+2rem)] md:self-start">
             <div className="section-rule">
@@ -161,13 +161,13 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
             <div className="mt-14 grid grid-cols-2 gap-4">
               <figure className="reveal-img">
                 <div className="photo aspect-[3/4]">
-                  <Image src={extra[0]} alt="" fill sizes="(min-width: 768px) 24vw, 50vw" className="object-cover" />
+                  <Img src={extra[0]} fill sizes="(min-width: 768px) 24vw, 50vw" className="object-cover" />
                 </div>
                 <figcaption className="mt-3 text-sm text-ink-mute">{zone || name}</figcaption>
               </figure>
               <figure className="reveal-img mt-16">
                 <div className="photo aspect-[3/4]">
-                  <Image src={extra[1]} alt="" fill sizes="(min-width: 768px) 24vw, 50vw" className="object-cover" />
+                  <Img src={extra[1]} fill sizes="(min-width: 768px) 24vw, 50vw" className="object-cover" />
                 </div>
                 <figcaption className="mt-3 text-sm text-ink-mute">
                   {[processes, origin.grades].filter(Boolean).join(" · ")}
@@ -211,7 +211,7 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
       </section>
 
       {/* ---------- Spec sheet ---------- */}
-      <section className="wrap py-16 md:py-24">
+      <section className="wrap py-14 md:py-20">
         <div className="grid gap-10 md:grid-cols-12 md:gap-8">
           <div className="reveal md:col-span-4">
             <div className="section-rule">
@@ -231,24 +231,22 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
       </section>
 
       {/* ---------- Coffees ---------- */}
-      <section id="lots" className="bg-mist py-16 md:py-24">
+      <section id="lots" className="bg-mist py-14 md:py-20">
         <div className="wrap">
           <div className="reveal flex flex-wrap items-end justify-between gap-6">
             <h2 className="font-display text-display-md text-balance">{fmt(o.coffeesFrom, { origin: name })}</h2>
             <TextLink to={href(locale, "/coffees")}>{t.coffees.title}</TextLink>
           </div>
           {lots.length > 0 ? (
-            <ul className="mt-14 border-b border-line md:mt-20">
-              {lots.map((c) => (
-                <CoffeeRow key={c.id} coffee={c} locale={locale} t={t} />
-              ))}
-            </ul>
+            <div className="mt-8 md:mt-10">
+              <CoffeeTable coffees={lots} locale={locale} t={t} tone="mist" showOrigin={false} />
+            </div>
           ) : (
-            <div className="reveal mt-14 border-t border-line pt-8 md:mt-20">
+            <div className="reveal mt-8 border-t border-line pt-8 md:mt-10">
               <p className="max-w-xl leading-relaxed text-ink-soft">{o.noCoffees}</p>
             </div>
           )}
-          <Link href={samplesHref} className="btn btn-primary mt-12">
+          <Link href={samplesHref} className="btn btn-primary mt-10">
             {fmt(o.samplesFrom, { origin: name })} <Arrow />
           </Link>
         </div>
@@ -256,7 +254,7 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
 
       {/* ---------- Other regions ---------- */}
       {others.length > 0 && (
-        <section className="wrap py-16 md:py-24">
+        <section className="wrap py-14 md:py-20">
           <div className="section-rule reveal">
             <p className="eyebrow">{o.otherRegions}</p>
           </div>
@@ -264,7 +262,7 @@ export default async function OriginPage({ params }: PageProps<"/[lang]/origins/
             {others.map((x) => (
               <li key={x.id} className="group relative w-[62vw] shrink-0 sm:w-[34vw] lg:w-[calc((100%-6.25rem)/5)]">
                 <div className="photo photo-zoom aspect-[4/5]">
-                  {x.image && <Image src={x.image} alt="" fill sizes="(min-width: 1024px) 18vw, 60vw" className="object-cover" />}
+                  {x.image && <Img src={x.image} fill sizes="(min-width: 1024px) 18vw, 60vw" className="object-cover" />}
                 </div>
                 <h3 className="mt-4 font-display text-2xl">
                   <Link href={href(locale, `/origins/${x.slug}`)} className="after:absolute after:inset-0">
