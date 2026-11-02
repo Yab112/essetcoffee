@@ -104,6 +104,8 @@ const zh: Dictionary = {
     mapOrigin: "埃塞俄比亚",
     introPoints: [{"title": "家族企业", "body": "由 Esete Barega 创立并领导；自 2004 年起从埃塞俄比亚开展贸易。"}, {"title": "自有庄园", "body": "位于西达摩本萨的 150 公顷庄园，并与合作水洗站协作。"}, {"title": "各个等级", "body": "从精品微批次到商业等级，每种咖啡都有公平的市场。"}],
     introGloss: "阿姆哈拉语名词 · 价值",
+    introWord: "Eset",
+    introWordNative: "እሴት",
     marketsLabel: "我们的咖啡销往何处",
     marketsTitle: "遍布四大洲的烘焙商与进口商。",
     markets: [
@@ -123,6 +125,8 @@ const zh: Dictionary = {
     ctaSecondary: "联系出口团队",
   },
   coffees: {
+    colCoffee: "咖啡",
+    colSample: "样品",
     title: "报价单",
     intro:
       "本季在售的咖啡生豆。价格按 FOB 吉布提报价，需询价，并视数量和装运期而定。选择批次即可索取样品。",
