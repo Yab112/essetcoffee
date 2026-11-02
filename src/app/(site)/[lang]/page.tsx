@@ -259,13 +259,13 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             title={h.marketsTitle}
             tone="dark"
           />
-          <div className="reveal mt-10 md:mt-12">
+          <div className="reveal mx-auto mt-10 max-w-[68rem] md:mt-12">
             <WorldRoutes
               labels={h.markets.map((m) => m.name)}
               origin={h.mapOrigin}
             />
           </div>
-          <ul className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 md:mt-12 lg:grid-cols-4">
+          <ul className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 md:mt-10 lg:grid-cols-4">
             {h.markets.map((m) => (
               <li key={m.name} className="reveal border-t border-white/15 pt-6">
                 <h3 className="font-display text-[1.75rem] leading-tight">
