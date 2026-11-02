@@ -1,13 +1,11 @@
 import Link from "next/link";
 import { Arrow, ArrowUpRight } from "@/components/site/icons";
-import { EthiopiaMap } from "@/components/site/ethiopia-map";
+import { HomeHero } from "@/components/site/home-hero";
+import { RegionExplorer } from "@/components/site/region-explorer";
 import { Img } from "@/components/site/img";
 import { LeafBackdrop } from "@/components/site/leaf-backdrop";
 import {
-  Altitude,
   CoffeeTable,
-  harvestWindow,
-  Meter,
   Rich,
   SectionHead,
   TextLink,
@@ -15,7 +13,7 @@ import {
 import { TrayBar } from "@/components/site/sample-tray";
 import { WorldRoutes } from "@/components/site/world-routes";
 import { getCoffees, getOrigins, getPosts, getSettings } from "@/lib/data/site";
-import { fmt, getDictionary, resolveLocale, splitNotes, tr } from "@/lib/i18n";
+import { fmt, getDictionary, LOCALE_META, resolveLocale, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
 import { getMedia } from "@/lib/content/media";
 
@@ -57,6 +55,10 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         href: href(locale, `/journal/${p.slug}`),
       })),
   ];
+  const onOffer = coffees.filter((c) => c.status !== "sold_out");
+  const regionsOnOffer = new Set(onOffer.map((c) => c.originId).filter(Boolean)).size;
+  const updatedAt = Math.max(0, ...coffees.map((c) => Date.parse(String(c.updatedAt)) || 0));
+  const updated = updatedAt ? new Date(updatedAt) : null;
   const lotsByOrigin = new Map<string, number>();
   for (const c of coffees)
     if (c.originId && c.status !== "sold_out")
@@ -65,46 +67,15 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   return (
     <>
       {/* ---------- Hero ---------- */}
-      <section
-        data-hero
-        className="relative isolate flex min-h-[92svh] items-end overflow-hidden bg-forest-950 text-paper"
-      >
-        <div className="hero-photo absolute inset-0 -z-10">
-          <Img
-            src={m["home.hero"]}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-[50%_40%]"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(7_29_23/0.55)_0%,rgb(7_29_23/0.05)_30%,rgb(7_29_23/0.25)_55%,rgb(7_29_23/0.88)_100%)]" />
-        </div>
-        <div className="wrap pt-[calc(var(--header-h)+3rem)] pb-10 md:pb-14">
-          <div className="hero-in max-w-[64rem]">
-            <p className="eyebrow text-paper/75!">{h.heroEyebrow}</p>
-            <h1 className="mt-6 font-display text-display-xl text-balance">
-              <Rich text={h.heroTitle} />
-            </h1>
-            <p className="mt-8 max-w-xl text-lead text-paper/85">
-              {h.heroBody}
-            </p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Link href={href(locale, "/coffees")} className="btn btn-light">
-                {h.heroPrimary} <Arrow />
-              </Link>
-              <Link
-                href={href(locale, "/contact?type=sample")}
-                className="btn btn-outline text-paper"
-              >
-                {h.heroSecondary}
-              </Link>
-            </div>
-          </div>
-          <div className="mt-12 flex items-end justify-between gap-6 border-t border-white/20 pt-5 text-xs text-paper/70 md:mt-16">
-            <p>{h.heroCaption}</p>
-          </div>
-        </div>
-      </section>
+      <HomeHero
+        image={m["home.hero"]}
+        eyebrow={h.heroEyebrow}
+        title={h.heroTitle}
+        body={h.heroBody}
+        primary={{ href: href(locale, "/coffees"), label: h.heroPrimary }}
+        secondary={{ href: href(locale, "/contact?type=sample"), label: h.heroSecondary }}
+        caption={h.heroCaption}
+      />
 
       {/* ---------- Facts: dark, so the hero flows straight into it ---------- */}
       <section className="relative isolate overflow-hidden bg-forest-950 text-paper">
@@ -204,217 +175,39 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      {/* ---------- Current offer: a photo band carries the title and count, the lot table follows ---------- */}
-      <section className="bg-mist pb-14 md:pb-20">
-        <div className="relative isolate overflow-hidden bg-forest-950 text-paper">
-          <Img
-            src={m["home.offer"]}
-            fill
-            quality={50}
-            sizes="100vw"
-            className="-z-10 object-cover opacity-55"
-          />
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(7_29_23/0.92)_0%,rgb(7_29_23/0.6)_55%,rgb(7_29_23/0.25)_100%)] rtl:bg-[linear-gradient(270deg,rgb(7_29_23/0.92)_0%,rgb(7_29_23/0.6)_55%,rgb(7_29_23/0.25)_100%)]" />
-          <div className="wrap grid gap-8 py-12 md:grid-cols-12 md:items-end md:py-16">
-            <div className="reveal md:col-span-7">
-              <p className="eyebrow text-paper/70!">{h.offerLabel}</p>
-              <h2 className="mt-4 font-display text-display-lg text-balance">
+      {/* ---------- Current offer: light, the heading flows straight into the lot table ---------- */}
+      <section className="bg-mist py-14 md:py-20">
+        <div className="wrap">
+          <div className="reveal grid gap-6 md:grid-cols-12 md:items-end">
+            <div className="md:col-span-7">
+              <div className="section-rule">
+                <p className="eyebrow">{h.offerLabel}</p>
+                <span className="num ms-auto font-display text-sm text-ink-mute italic">02</span>
+              </div>
+              <h2 className="mt-8 font-display text-display-md text-balance">
                 <Rich text={h.offerTitle} />
               </h2>
-              <p className="mt-5 max-w-md leading-relaxed text-paper/80">
-                {h.offerBody}
+              <p className="mt-4 max-w-xl leading-relaxed text-ink-soft">{h.offerBody}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 md:col-span-5 md:justify-end">
+              <p className="num text-sm text-ink-soft">
+                {fmt(h.offerMeta, {
+                  n: lotsOnOffer,
+                  r: regionsOnOffer,
+                  date: updated ? new Intl.DateTimeFormat(LOCALE_META[locale].htmlLang, { day: "numeric", month: "short", year: "numeric" }).format(updated) : "—",
+                })}
               </p>
-            </div>
-            <div className="reveal flex items-end justify-between gap-6 border-t border-white/20 pt-5 md:col-span-4 md:col-start-9 md:border-t-0 md:border-s md:ps-8 md:pt-0">
-              <div>
-                <p className="num font-display text-[4rem] leading-none md:text-[5.5rem]">
-                  {lotsOnOffer}
-                </p>
-                <p className="mt-2 text-sm text-paper/75">{h.offerNow}</p>
-              </div>
-              <TextLink to={href(locale, "/coffees")} className="text-paper">
-                {h.offerAll}
-              </TextLink>
+              <TextLink to={href(locale, "/coffees")}>{h.offerAll}</TextLink>
             </div>
           </div>
-        </div>
-        <div className="wrap mt-2">
-          <CoffeeTable coffees={featured} locale={locale} t={t} tone="mist" />
-        </div>
-      </section>
-
-      {/* ---------- Origins: region explorer ---------- */}
-      <section className="rx wrap py-14 md:py-20">
-        {/* Which layer and map dot belong to which row: one rule per region. */}
-        <style>
-          {origins
-            .map(
-              (_, i) =>
-                `.rx:has(.rx-list li:nth-child(${i + 1}):is(:hover,:focus-within)) [data-layer="${i + 1}"]{opacity:1;visibility:visible;transition-delay:0s}` +
-                `.rx:has(.rx-list li:nth-child(${i + 1}):is(:hover,:focus-within)) [data-dot="${i + 1}"] .map-dot-core{fill:var(--color-sun);scale:1.6}`,
-            )
-            .join("") +
-            `.rx:has(.rx-list li:is(:hover,:focus-within)) .rx-facts [data-layer="0"]{opacity:0;visibility:hidden}`}
-        </style>
-        <div className="grid gap-10 md:grid-cols-12 md:gap-8">
-          <div className="md:col-span-6">
-            <div className="section-rule reveal">
-              <p className="eyebrow">{h.originsLabel}</p>
-              <span className="num ms-auto font-display text-sm text-ink-mute italic">
-                03
-              </span>
-            </div>
-            <h2 className="reveal mt-8 font-display text-display-md text-balance">
-              <Rich text={h.originsTitle} />
-            </h2>
-            <p className="reveal mt-4 max-w-md leading-relaxed text-ink-soft">
-              {h.originsBody}
-            </p>
-            <ol className="rx-list mt-10">
-              {origins.map((o, i) => {
-                const n = lotsByOrigin.get(o.id) ?? 0;
-                return (
-                  <li key={o.id} className="border-t border-line last:border-b">
-                    <Link
-                      href={href(locale, `/origins/${o.slug}`)}
-                      className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-x-4 py-5 md:py-6"
-                    >
-                      <span className="num text-xs text-ink-mute">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <span className="font-display text-[2rem] leading-none md:text-[2.6rem]">
-                        {tr(o.name, locale)}
-                      </span>
-                      <span className="text-end text-sm text-ink-mute">
-                        <Altitude
-                          min={o.altitudeMin}
-                          max={o.altitudeMax}
-                          unit="m"
-                        />
-                      </span>
-                      <span className="col-start-2 col-end-4 mt-2 text-sm text-ink-soft md:hidden">
-                        {splitNotes(o.profile, locale).slice(0, 3).join(" · ")}
-                        {n > 0 && (
-                          <span className="text-forest">
-                            {" "}
-                            · {fmt(t.origins.lotsOnOffer, { n })}
-                          </span>
-                        )}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-
-          <div className="hidden md:col-span-6 md:col-start-7 md:block lg:col-span-5 lg:col-start-8">
-            <div className="sticky top-[calc(var(--header-h)+2rem)]">
-              <div className="rx-photos photo grid aspect-[4/3]">
-                {/* Every region photo sits in the frame from the start, only
-                    transparent (never display:none or visibility:hidden), so the
-                    browser's lazy loader fetches them all as the section scrolls
-                    near. By the time a name is hovered the photo is already there. */}
-                <div className="rx-layer relative" data-layer="0">
-                  <Img
-                    src={m["home.regions"]}
-                    fill
-                    sizes="(min-width: 1024px) 34vw, 45vw"
-                    className="object-cover"
-                  />
-                </div>
-                {origins.map((o, i) => (
-                  <div
-                    key={o.id}
-                    className="rx-layer relative"
-                    data-layer={i + 1}
-                  >
-                    {o.image && (
-                      <Img
-                        src={o.image}
-                        fill
-                        sizes="(min-width: 1024px) 34vw, 45vw"
-                        className="object-cover"
-                      />
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-6 grid grid-cols-[10rem_1fr] gap-6 lg:grid-cols-[13rem_1fr]">
-                <EthiopiaMap
-                  regions={origins.map((o) => ({
-                    name: tr(o.name, locale),
-                    lat: o.lat,
-                    lng: o.lng,
-                  }))}
-                  labels="none"
-                  dot={9}
-                  className="w-full"
-                />
-                <div className="rx-facts grid">
-                  <div className="rx-layer" data-layer="0">
-                    <p className="eyebrow">{t.origins.atAGlance}</p>
-                    <p className="mt-3 font-display text-2xl leading-snug">
-                      {t.origins.intro.split(". ")[0]}.
-                    </p>
-                  </div>
-                  {origins.map((o, i) => {
-                    const n = lotsByOrigin.get(o.id) ?? 0;
-                    return (
-                      <div key={o.id} className="rx-layer" data-layer={i + 1}>
-                        <p className="eyebrow">
-                          {tr(o.zone, locale) || tr(o.name, locale)}
-                        </p>
-                        <p className="mt-2 font-display text-2xl leading-snug">
-                          {splitNotes(o.profile, locale).join(" · ")}
-                        </p>
-                        <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-                          <dt className="text-ink-mute">
-                            {t.origins.harvestWindow}
-                          </dt>
-                          <dd>{harvestWindow(o.harvestMonths, t.months)}</dd>
-                          <dt className="text-ink-mute">
-                            {t.origins.processes}
-                          </dt>
-                          <dd>
-                            {o.processes
-                              .map(
-                                (p) =>
-                                  t.process[p as keyof typeof t.process] ?? p,
-                              )
-                              .join(", ") || "—"}
-                          </dd>
-                          <dt className="text-ink-mute">{t.origins.grades}</dt>
-                          <dd className="num">{o.grades ?? "—"}</dd>
-                          <dt className="text-ink-mute">{t.origins.acidity}</dt>
-                          <dd className="self-center">
-                            <Meter
-                              value={o.acidity}
-                              label={t.origins.acidity}
-                            />
-                          </dd>
-                          <dt className="text-ink-mute">{t.origins.body}</dt>
-                          <dd className="self-center">
-                            <Meter value={o.body} label={t.origins.body} />
-                          </dd>
-                        </dl>
-                        <p
-                          className={`mt-4 text-sm font-semibold ${n ? "text-forest" : "text-ink-mute"}`}
-                        >
-                          {n
-                            ? fmt(t.origins.lotsOnOffer, { n })
-                            : t.origins.noneOnOffer}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+          <div className="mt-8 md:mt-10">
+            <CoffeeTable coffees={featured} locale={locale} t={t} tone="mist" />
           </div>
         </div>
       </section>
+
+      {/* ---------- Origins: pinned region explorer ---------- */}
+      <RegionExplorer origins={origins} lotsByOrigin={lotsByOrigin} locale={locale} t={t} overview={m["home.regions"]} />
 
       {/* ---------- Journey: six stops along one line, cherry to container ---------- */}
       <section className="bg-forest text-paper">
@@ -430,17 +223,18 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               </TextLink>
             }
           />
-          <ol className="snap-row -mx-[var(--gutter)] mt-10 flex gap-5 overflow-x-auto px-[var(--gutter)] pb-2 md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:gap-x-6 md:gap-y-10 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-6">
+          <ol data-stagger className="journey snap-row -mx-[var(--gutter)] mt-10 flex gap-5 overflow-x-auto px-[var(--gutter)] pb-2 md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:gap-x-6 md:gap-y-10 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-6">
             {h.journey.map((step, i) => (
               <li
                 key={step.title}
-                className="reveal w-[64vw] shrink-0 sm:w-[40vw] md:w-auto"
+                className="journey-step w-[64vw] shrink-0 sm:w-[40vw] md:w-auto"
               >
+                {/* The step's stretch of the route: it fills in as the step comes into view. */}
                 <div className="flex items-center gap-3 text-sun">
-                  <span className="num font-display text-xl italic">
+                  <span className="journey-num num flex size-9 shrink-0 items-center justify-center rounded-full border border-sun font-display text-base italic">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span aria-hidden className="h-px flex-1 bg-white/20" />
+                  <span aria-hidden className="journey-seg h-px flex-1 bg-white/20" />
                 </div>
                 <div className="photo mt-4 aspect-[4/5] bg-forest-900">
                   <Img
@@ -472,22 +266,13 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         />
         <HarvestCalendar
           months={t.months}
+          peakLabel={h.calendarPeak}
+          shoulderLabel={h.calendarShoulder}
+          legendLabel={h.calendarLegend}
           rows={[
-            {
-              label: h.calendarRows.harvest,
-              months: [10, 11, 12, 1],
-              tone: "var(--color-cherry)",
-            },
-            {
-              label: h.calendarRows.drying,
-              months: [11, 12, 1, 2],
-              tone: "var(--color-sun)",
-            },
-            {
-              label: h.calendarRows.shipping,
-              months: [2, 3, 4, 5, 6, 7, 8],
-              tone: "var(--color-forest)",
-            },
+            { label: h.calendarRows.harvest, mark: "cherry", peak: [11, 12], shoulder: [10, 1] },
+            { label: h.calendarRows.drying, mark: "sun", peak: [12, 1], shoulder: [11, 2] },
+            { label: h.calendarRows.shipping, mark: "ship", peak: [3, 4, 5, 6], shoulder: [2, 7, 8] },
           ]}
         />
       </section>
@@ -650,7 +435,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                   {t.journal.meetBody}
                 </p>
                 <Link
-                  href={href(locale, "/contact?type=meeting")}
+                  href={href(locale, "/meeting")}
                   className="mt-5 inline-flex items-center gap-2 text-sm font-semibold after:absolute after:inset-0"
                 >
                   <span className="link-static">{t.journal.meetCta}</span>{" "}
@@ -705,64 +490,116 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   );
 }
 
+type CalMark = "cherry" | "sun" | "ship";
+
+/** Small hand-drawn marks for the calendar: filled for peak months, outlined for the shoulders. */
+function Mark({ kind, full }: { kind: CalMark; full: boolean }) {
+  const tone = kind === "cherry" ? "text-cherry" : kind === "sun" ? "text-sun-ink" : "text-forest";
+  const fill = full ? "currentColor" : "none";
+  return (
+    <svg viewBox="0 0 24 24" className={`cal-mark ${tone}`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden>
+      {kind === "cherry" && (
+        <>
+          <path d="M12 9.5c0-3 1.2-5.2 3.6-6.5" strokeLinecap="round" />
+          <path d="M15.6 3c-1.9-.4-3.6.3-4.4 1.7 1.8.6 3.4.1 4.4-1.7Z" fill={fill} />
+          <circle cx="8.6" cy="15.2" r="4.6" fill={fill} />
+          <circle cx="15.6" cy="15.8" r="4.2" fill={fill} />
+        </>
+      )}
+      {kind === "sun" && (
+        <>
+          <circle cx="12" cy="12" r="4.4" fill={fill} />
+          <path
+            d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+      {kind === "ship" && (
+        <>
+          <rect x="3" y="7" width="18" height="10.5" fill={fill} />
+          <path d="M7.5 9v6.5M12 9v6.5M16.5 9v6.5" stroke={full ? "var(--color-paper)" : "currentColor"} strokeLinecap="round" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 function HarvestCalendar({
   months,
   rows,
+  peakLabel,
+  shoulderLabel,
+  legendLabel,
 }: {
   months: string[];
-  rows: { label: string; months: number[]; tone: string }[];
+  rows: { label: string; mark: CalMark; peak: number[]; shoulder: number[] }[];
+  peakLabel: string;
+  shoulderLabel: string;
+  legendLabel: string;
 }) {
-  // Bars are styled by `.cal-bar` in site.css; each cell only says whether it
-  // is on and whether it joins its neighbours, to keep the markup small.
+  // Set like a printed almanac: month columns ruled in hairlines, one mark per
+  // active month. Styles in site.css (`.cal`).
   return (
-    <div className="reveal mt-10 overflow-x-auto md:mt-12">
-      <table className="cal w-full min-w-[44rem] table-fixed border-collapse text-sm">
-        <thead>
-          <tr>
-            <th className="w-44 md:w-52" />
-            {months.map((m) => (
-              <th
-                key={m}
-                scope="col"
-                className="pb-4 text-center text-xs font-medium text-ink-mute"
-              >
-                {m}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr
-              key={r.label}
-              className="border-t border-line"
-              style={{ "--tone": r.tone } as React.CSSProperties}
-            >
-              <th scope="row" className="pe-6 text-start font-medium">
-                {r.label}
-              </th>
-              {months.map((m, i) => {
-                const on = r.months.includes(i + 1);
-                const join = [
-                  r.months.includes(i === 0 ? 12 : i) && "prev",
-                  r.months.includes(i === 11 ? 1 : i + 2) && "next",
-                ]
-                  .filter(Boolean)
-                  .join(" ");
-                return (
-                  <td key={m}>
-                    <div
-                      className="cal-bar"
-                      data-on={on || undefined}
-                      data-join={(on && join) || undefined}
-                    />
-                  </td>
-                );
-              })}
+    <div className="reveal mt-10 md:mt-12">
+      <div className="relative overflow-x-auto pb-2">
+        <table className="cal w-full min-w-[46rem] table-fixed border-collapse text-sm">
+          <thead>
+            <tr>
+              <th className="w-44 md:w-56" />
+              {months.map((m) => (
+                <th key={m} scope="col" className="cal-month">
+                  {m}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.label}>
+                <th scope="row" className="cal-row">
+                  <span className="flex items-center gap-3">
+                    <Mark kind={r.mark} full />
+                    {r.label}
+                  </span>
+                </th>
+                {months.map((m, i) => {
+                  const n = i + 1;
+                  const peak = r.peak.includes(n);
+                  const on = peak || r.shoulder.includes(n);
+                  return (
+                    <td key={m} className="cal-cell">
+                      {on ? (
+                        <>
+                          <Mark kind={r.mark} full={peak} />
+                          <span className="sr-only">{peak ? peakLabel : shoulderLabel}</span>
+                        </>
+                      ) : (
+                        <span aria-hidden className="cal-dot" />
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 text-xs text-ink-soft">
+        <span className="eyebrow">{legendLabel}</span>
+        <span className="flex items-center gap-2">
+          <Mark kind="cherry" full />
+          <Mark kind="sun" full />
+          <Mark kind="ship" full />
+          {peakLabel}
+        </span>
+        <span className="flex items-center gap-2">
+          <Mark kind="cherry" full={false} />
+          <Mark kind="sun" full={false} />
+          <Mark kind="ship" full={false} />
+          {shoulderLabel}
+        </span>
+      </div>
     </div>
   );
 }
