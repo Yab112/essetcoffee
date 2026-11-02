@@ -11,6 +11,11 @@ import { fmt, getDictionary, LOCALES, resolveLocale, splitNotes, tr } from "@/li
 import { localeAlternates } from "@/lib/i18n/metadata";
 import { href, SITE_URL } from "@/lib/i18n/paths";
 
+// Every known slug is prerendered (generateStaticParams); a brand-new one
+// renders on its first request, which is allowed to block. Without this the
+// dev overlay flags the params read as a non-instant navigation.
+export const instant = false;
+
 export async function generateStaticParams() {
   const coffees = await getCoffees();
   return LOCALES.flatMap((lang) => coffees.map((c) => ({ lang, slug: c.slug })));
