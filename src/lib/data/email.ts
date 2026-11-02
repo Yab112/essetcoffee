@@ -157,7 +157,7 @@ export async function campaignEditorData() {
   ]);
   const base = emailBaseUrl();
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-  const alt = (a: number | null, b: number | null) => (a || b ? `${[a, b].filter(Boolean).map((n) => n!.toLocaleString("en")).join("–")} m` : "");
+  const alt = (a: number | null, b: number | null) => (a || b ? `${[a, b].filter(Boolean).map((n) => n!.toLocaleString("en")).join("–")}\u00a0m` : "");
 
   const lots: LotPick[] = coffees.map((c) => {
     const origin = c.origin ? tr(c.origin.name, "en") : "";

@@ -517,7 +517,7 @@ export async function importSubscriberRows(input: z.input<typeof importRowsInput
     await audit(staff, "email.subscribers_imported", null, { file: v.fileName, added, updated, invalid, tags: v.groups });
     return {
       ok: true,
-      message: `${added} ${added === 1 ? "person" : "people"} added${updated ? `, ${updated} were already on the list (their groups were updated; anyone who unsubscribed stays unsubscribed)` : ""}${invalid ? `. ${invalid} rows were skipped because the email address isn’t valid` : ""}.`,
+      message: `${added} ${added === 1 ? "person" : "people"} added${updated ? `, ${updated} were already on the list (their groups were updated; anyone who unsubscribed stays unsubscribed)` : ""}${invalid ? `. ${invalid} ${invalid === 1 ? "row was" : "rows were"} skipped because the email address isn’t valid` : ""}.`,
       added,
       updated,
       invalid,

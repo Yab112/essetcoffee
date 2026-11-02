@@ -2,17 +2,18 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { amFor, TableCaption } from "@/components/admin/content-bits";
 import { SubscriberStatusBadge } from "@/components/admin/email/email-bits";
-import { AddSubscriber, ImportSubscribers, SubscriberFilters, SubscriberRowActions } from "@/components/admin/email/subscriber-tools";
-import { EmptyState, Panel, relTime, Stat, StatStrip } from "@/components/admin/kit";
+import { AddPeople, ImportPeople, SubscriberFilters, SubscriberRowActions } from "@/components/admin/email/subscriber-tools";
+import { EmptyState, relTime, Stat, StatStrip } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { can, currentStaff } from "@/lib/access/staff";
-import { adminListSubscribers, parseSubscriberFilters, subscriberOverview } from "@/lib/data/email";
+import { adminListSubscribers, emailGroups, parseSubscriberFilters, subscriberOverview } from "@/lib/data/email";
 
 export const metadata = { title: "Subscribers" };
 
 type SP = Record<string, string | string[] | undefined>;
+const SOURCE: Record<string, string> = { footer: "Website sign-up", inquiry: "Request form", import: "Imported", admin: "Added by staff" };
 const DESCRIPTION = "Everyone on the mailing list. Only confirmed (subscribed) people receive campaigns.";
 
 export default function SubscribersPage({ searchParams }: PageProps<"/admin/email/subscribers">) {
@@ -31,7 +32,7 @@ export default function SubscribersPage({ searchParams }: PageProps<"/admin/emai
 }
 
 async function Header({ searchParams }: { searchParams: Promise<SP> }) {
-  const [staff, sp] = await Promise.all([currentStaff(), searchParams]);
+  const [staff, sp, groups] = await Promise.all([currentStaff(), searchParams, emailGroups()]);
   const q = new URLSearchParams();
   for (const k of ["q", "status", "tag", "locale"]) {
     const v = sp[k];
@@ -40,9 +41,15 @@ async function Header({ searchParams }: { searchParams: Promise<SP> }) {
   }
   return (
     <PageHeader title="Subscribers" am={amFor("/admin/email/subscribers")} description={DESCRIPTION}>
+      {can(staff, "email.manage") && (
+        <>
+          <AddPeople groups={groups} />
+          <ImportPeople groups={groups} />
+        </>
+      )}
       {can(staff, "email.export") && (
         <Button size="sm" variant="outline" asChild>
-          <a href={`/api/admin/email/subscribers${q.size ? `?${q}` : ""}`}>Export CSV</a>
+          <a href={`/api/admin/email/subscribers${q.size ? `?${q}` : ""}`}>Download as a spreadsheet (CSV)</a>
         </Button>
       )}
     </PageHeader>
@@ -52,7 +59,8 @@ async function Header({ searchParams }: { searchParams: Promise<SP> }) {
 async function Body({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const filters = parseSubscriberFilters(sp);
-  const [{ rows, total, pages }, overview, staff] = await Promise.all([adminListSubscribers(filters), subscriberOverview(), currentStaff()]);
+  const [{ rows, total, pages }, overview, staff, groups] = await Promise.all([adminListSubscribers(filters), subscriberOverview(), currentStaff(), emailGroups()]);
+  const label = (key: string) => groups.find((g) => g.key === key)?.label ?? key;
   const canManage = can(staff, "email.manage");
   const pageHref = (p: number) => {
     const q = new URLSearchParams();
@@ -68,11 +76,11 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
     <>
       <StatStrip>
         <Stat label="Subscribed" value={overview.counts.active} />
-        <Stat label="Waiting for confirmation" value={overview.counts.pending} />
+        <Stat label="Waiting for them to confirm" value={overview.counts.pending} />
         <Stat label="Unsubscribed" value={overview.counts.unsubscribed} />
         <Stat label="Bounced" value={overview.counts.bounced} attention={overview.counts.bounced > 0} />
       </StatStrip>
-      <SubscriberFilters tags={overview.tags.map((t) => t.tag)} />
+      <SubscriberFilters groups={groups} />
       {rows.length === 0 ? (
         <EmptyState title="Nobody here">
           {filters.q || filters.status || filters.tag || filters.locale ? "Nothing matches these filters." : "People who sign up in the website footer or tick the box on a request form appear here."}
@@ -95,8 +103,8 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
                 <tr>
                   <th>Email</th>
                   <th>Status</th>
-                  <th>Tags</th>
-                  <th>Source</th>
+                  <th>Groups</th>
+                  <th>Joined from</th>
                   <th className="text-end">Joined</th>
                   {canManage && <th className="text-end">Actions</th>}
                 </tr>
@@ -113,14 +121,14 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
                     <td>
                       <SubscriberStatusBadge status={s.status} />
                     </td>
-                    <td className="max-w-48 text-[11px] text-muted-foreground">{s.tags.join(", ") || "—"}</td>
+                    <td className="max-w-48 text-[11px] text-muted-foreground">{s.tags.map(label).join(", ") || "—"}</td>
                     <td className="text-[11px] text-muted-foreground" title={s.consentNote ?? undefined}>
-                      {s.source}
+                      {SOURCE[s.source] ?? s.source}
                     </td>
                     <td className="text-end whitespace-nowrap text-muted-foreground">{relTime(s.createdAt)}</td>
                     {canManage && (
                       <td className="text-end">
-                        <SubscriberRowActions s={s} />
+                        <SubscriberRowActions s={s} groups={groups} />
                       </td>
                     )}
                   </tr>
@@ -139,16 +147,6 @@ async function Body({ searchParams }: { searchParams: Promise<SP> }) {
             </div>
           )}
         </>
-      )}
-      {canManage && (
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Panel title="Add one person" description="For a buyer who asked you in person or by email.">
-            <AddSubscriber />
-          </Panel>
-          <Panel title="Import a CSV" description="From a spreadsheet, a trade-fair scanner or another email tool.">
-            <ImportSubscribers />
-          </Panel>
-        </div>
       )}
     </>
   );
