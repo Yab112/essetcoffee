@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Img } from "@/components/site/img";
 import { ArrowUpRight } from "@/components/site/icons";
 import { InquiryForm } from "@/components/site/inquiry-form";
 import { getSettings } from "@/lib/data/site";
@@ -22,7 +22,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
   const wa = contact.whatsapp?.replace(/[^\d]/g, "");
 
   return (
-    <div className="wrap pt-[calc(var(--header-h)+4rem)] pb-28 md:pt-[calc(var(--header-h)+7rem)] md:pb-28">
+    <div className="wrap pt-[calc(var(--header-h)+2rem)] pb-20 md:pt-[calc(var(--header-h)+3.5rem)] md:pb-24">
       <div className="grid gap-16 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-7">
           <div className="hero-in">
@@ -64,7 +64,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
         <aside className="lg:col-span-4 lg:col-start-9">
           <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
             <div className="photo aspect-[4/5]">
-              <Image src={m["contact.photo"]} alt="" fill sizes="(min-width: 1024px) 30vw, 100vw" className="object-cover" />
+              <Img src={m["contact.photo"]} fill sizes="(min-width: 1024px) 30vw, 100vw" className="object-cover" />
             </div>
             <h2 className="eyebrow mt-10">{c.direct}</h2>
             <dl className="mt-4 border-t border-line text-sm">

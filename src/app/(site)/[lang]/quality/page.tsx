@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Img } from "@/components/site/img";
 import { Altitude, PhotoHero, Rich, SectionHead, TextLink } from "@/components/site/parts";
 import { getCoffees } from "@/lib/data/site";
 import { getDictionary, LOCALE_META, LOCALES, resolveLocale, tr } from "@/lib/i18n";
@@ -26,21 +26,23 @@ export default async function QualityPage({ params }: PageProps<"/[lang]/quality
   const locale = await resolveLocale(params);
   const [t, coffees, m] = await Promise.all([getDictionary(locale), getCoffees(), getMedia()]);
   const q = t.quality;
-  // A real lot from the offer list as the traceability example: prefer the farm lot.
-  const example = coffees.find((c) => c.slug.includes("bensa")) ?? coffees.find((c) => c.featured) ?? coffees[0];
+  // A real lot from the offer list as the traceability example: the first
+  // featured lot that names its washing station or farm, else any lot.
+  const example =
+    coffees.find((c) => c.featured && c.locality) ?? coffees.find((c) => c.locality) ?? coffees.find((c) => c.featured) ?? coffees[0];
 
   return (
     <>
       <PhotoHero label={t.nav.quality} title={q.title} body={q.intro} image={m["quality.hero"]} />
 
       {/* Principles, each with a photo */}
-      <section className="wrap py-16 md:py-24">
+      <section className="wrap py-14 md:py-20">
         <SectionHead label={t.nav.quality} title={q.principlesTitle} />
-        <ol className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 md:mt-20 lg:grid-cols-4">
+        <ol className="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 md:mt-12 lg:grid-cols-4">
           {q.principles.map((p, i) => (
             <li key={p.title} className="reveal">
               <div className="photo aspect-[4/5]">
-                <Image src={m[`quality.principle${(i % 4) + 1}`]} alt="" fill sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 100vw" className="object-cover" />
+                <Img src={m[`quality.principle${(i % 4) + 1}`]} fill sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 100vw" className="object-cover" />
               </div>
               <h3 className="mt-6 border-t border-line pt-5 font-display text-[1.5rem] leading-tight">{p.title}</h3>
               <p className="mt-3 leading-relaxed text-ink-soft">{p.body}</p>
@@ -50,7 +52,7 @@ export default async function QualityPage({ params }: PageProps<"/[lang]/quality
       </section>
 
       {/* Grades as a scale of defects */}
-      <section className="bg-mist py-16 md:py-24">
+      <section className="bg-mist py-14 md:py-20">
         <div className="wrap">
           <SectionHead label={t.common.grade} title={q.gradingTitle} body={q.gradingBody} />
           <div className="reveal mt-10 md:mt-14">
@@ -141,9 +143,9 @@ export default async function QualityPage({ params }: PageProps<"/[lang]/quality
       </section>
 
       {/* Checks */}
-      <section className="wrap py-16 md:py-24">
+      <section className="wrap py-14 md:py-20">
         <SectionHead label={t.nav.quality} title={q.checksTitle} />
-        <ol className="mt-14 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3 md:mt-20">
+        <ol className="mt-10 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3 md:mt-12">
           {q.checks.map((c, i) => (
             <li key={c} className="reveal bg-paper p-6 md:p-8">
               <h3 className="font-display text-[1.6rem] leading-tight">{c}</h3>

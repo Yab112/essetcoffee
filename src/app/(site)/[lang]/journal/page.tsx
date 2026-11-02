@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Img } from "@/components/site/img";
 import Link from "next/link";
 import { PageIntro } from "@/components/site/parts";
 import { getPosts } from "@/lib/data/site";
@@ -41,7 +41,7 @@ export default async function JournalPage({ params }: PageProps<"/[lang]/journal
             <article className="group relative grid items-end gap-10 border-t border-line pt-10 md:grid-cols-12 md:gap-8 md:pt-14">
               <div className="reveal-img photo photo-zoom aspect-[4/3] md:col-span-8 md:aspect-[16/10]">
                 {first.cover && (
-                  <Image src={first.cover} alt="" fill priority sizes="(min-width: 768px) 66vw, 100vw" className="object-cover" />
+                  <Img src={first.cover} fill priority sizes="(min-width: 768px) 66vw, 100vw" className="object-cover" />
                 )}
               </div>
               <div className="reveal md:col-span-4">
@@ -59,12 +59,12 @@ export default async function JournalPage({ params }: PageProps<"/[lang]/journal
             </article>
 
             {rest.length > 0 && (
-              <ul className="mt-24 grid gap-x-8 gap-y-16 border-t border-line pt-14 sm:grid-cols-2 lg:grid-cols-3 md:mt-32">
+              <ul className="mt-14 grid gap-x-8 gap-y-12 border-t border-line pt-10 sm:grid-cols-2 lg:grid-cols-3 md:mt-16">
                 {rest.map((p) => (
                   <li key={p.id} className="reveal group relative">
                     <div className="photo photo-zoom aspect-[4/3]">
                       {p.cover && (
-                        <Image src={p.cover} alt="" fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover" />
+                        <Img src={p.cover} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover" />
                       )}
                     </div>
                     <p className="eyebrow mt-6">{postEyebrow(p, t)}</p>

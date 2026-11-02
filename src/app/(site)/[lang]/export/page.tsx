@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Img } from "@/components/site/img";
 import Link from "next/link";
 import { Arrow } from "@/components/site/icons";
 import { PhotoHero, SectionHead } from "@/components/site/parts";
@@ -48,7 +48,7 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
       </section>
 
       {/* Route */}
-      <section className="wrap pt-24 md:pt-24">
+      <section className="wrap pt-14 md:pt-20">
         <div className="section-rule reveal">
           <p className="eyebrow">{e.routeTitle}</p>
         </div>
@@ -72,13 +72,13 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
       </section>
 
       {/* Steps, each with a photo */}
-      <section className="wrap py-16 md:py-24">
+      <section className="wrap py-14 md:py-20">
         <SectionHead label={t.nav.export} title={e.stepsTitle} />
-        <ol className="snap-row -mx-[var(--gutter)] mt-14 flex gap-5 overflow-x-auto px-[var(--gutter)] pb-2 md:mx-0 md:mt-20 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-16 md:overflow-visible md:px-0">
+        <ol className="snap-row -mx-[var(--gutter)] mt-10 flex gap-5 overflow-x-auto px-[var(--gutter)] pb-2 md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-12 md:overflow-visible md:px-0">
           {e.steps.map((st, i) => (
             <li key={st.title} className="reveal w-[78vw] shrink-0 sm:w-[46vw] md:w-auto">
               <div className="photo aspect-[4/3]">
-                <Image src={m[`export.step${(i % 6) + 1}`]} alt="" fill sizes="(min-width: 768px) 30vw, 78vw" className="object-cover" />
+                <Img src={m[`export.step${(i % 6) + 1}`]} fill sizes="(min-width: 768px) 30vw, 78vw" className="object-cover" />
               </div>
               <div className="mt-6 flex items-baseline gap-4 border-t border-line pt-5">
                 <span className="num font-display text-2xl text-sun italic">{String(i + 1).padStart(2, "0")}</span>
@@ -91,10 +91,10 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
       </section>
 
       {/* Terms as figures */}
-      <section className="bg-mist py-16 md:py-24">
+      <section className="bg-mist py-14 md:py-20">
         <div className="wrap">
           <SectionHead label={t.nav.export} title={e.termsTitle} />
-          <dl className="mt-14 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3 md:mt-20">
+          <dl className="mt-10 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3 md:mt-12">
             {e.terms.map((term, i) => (
               <div key={term.label} className="reveal bg-mist p-6 md:p-8">
                 <dt className="eyebrow">{term.label}</dt>
@@ -109,9 +109,9 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
       </section>
 
       {/* Documents as paper */}
-      <section className="wrap py-16 md:py-24">
+      <section className="wrap py-14 md:py-20">
         <SectionHead label={t.common.lot} title={e.docsTitle} />
-        <ul className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-3 md:mt-20 lg:grid-cols-4 lg:gap-6">
+        <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 md:mt-12 lg:grid-cols-4 lg:gap-6">
           {e.docs.map((d) => (
             <li key={d} className="reveal doc-card">
               <span aria-hidden className="doc-lines" />
@@ -144,7 +144,7 @@ export default async function ExportPage({ params }: PageProps<"/[lang]/export">
 
       {/* CTA */}
       <section className="relative isolate overflow-hidden bg-forest-950 text-paper">
-        <Image src={m["export.cta"]} alt="" fill sizes="100vw" className="-z-10 object-cover opacity-30" />
+        <Img src={m["export.cta"]} fill quality={50} sizes="100vw" className="-z-10 object-cover opacity-30" />
         <div className="wrap py-20 md:py-24">
           <div className="reveal max-w-3xl">
             <h2 className="font-display text-display-lg text-balance">{e.steps[0].title}</h2>

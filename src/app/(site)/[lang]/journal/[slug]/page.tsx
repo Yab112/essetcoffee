@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Img } from "@/components/site/img";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TextLink } from "@/components/site/parts";
@@ -46,7 +46,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/journal/[s
     .filter(Boolean);
 
   return (
-    <article className="pt-[calc(var(--header-h)+4rem)] pb-16 md:pt-[calc(var(--header-h)+6rem)] md:pb-24">
+    <article className="pt-[calc(var(--header-h)+2.5rem)] pb-14 md:pt-[calc(var(--header-h)+4rem)] md:pb-20">
       <header className="wrap hero-in max-w-4xl text-center">
         <Link href={href(locale, "/journal")} className="eyebrow link">
           {t.journal.title}
@@ -61,7 +61,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/journal/[s
       {post.cover && (
         <div className="wrap mt-10 md:mt-14">
           <div className="reveal-img photo mx-auto aspect-[4/3] max-w-6xl md:aspect-[16/9]">
-            <Image src={post.cover} alt="" fill priority sizes="(min-width: 1200px) 72rem, 100vw" className="object-cover object-[50%_30%]" />
+            <Img src={post.cover} fill priority sizes="(min-width: 1200px) 72rem, 100vw" className="object-cover object-[50%_30%]" />
           </div>
         </div>
       )}
@@ -81,7 +81,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/journal/[s
           <ul className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2">
             {post.gallery.map((src, i) => (
               <li key={src} className={`reveal-img photo aspect-[4/3] ${i % 3 === 0 ? "sm:col-span-2 sm:aspect-[16/9]" : ""}`}>
-                <Image src={src} alt="" fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover" />
+                <Img src={src} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover" />
               </li>
             ))}
           </ul>

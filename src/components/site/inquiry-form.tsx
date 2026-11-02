@@ -62,10 +62,10 @@ export function InquiryForm({ locale, labels, offerHref }: { locale: Locale; lab
   if (state?.ok) {
     return (
       <div className="reveal border-t border-forest pt-10">
-        <span className="flex size-12 items-center justify-center rounded-full bg-forest text-paper">
-          <Check className="size-5" />
-        </span>
-        <p className="mt-6 max-w-md font-display text-display-sm">{labels.success}</p>
+        <p className="flex max-w-md items-start gap-3 font-display text-display-sm">
+          <Check className="mt-2 size-6 shrink-0 text-forest" />
+          {labels.success}
+        </p>
       </div>
     );
   }
@@ -92,6 +92,22 @@ export function InquiryForm({ locale, labels, offerHref }: { locale: Locale; lab
         </div>
       </fieldset>
 
+      <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
+        <Field name="name" label={labels.name} required autoComplete="name" defaultValue={f.name} />
+        <Field name="company" label={labels.company} autoComplete="organization" defaultValue={f.company} />
+        <Field name="email" type="email" label={labels.email} required autoComplete="email" defaultValue={f.email} />
+        <Field name="phone" type="tel" label={labels.phone} autoComplete="tel" defaultValue={f.phone} />
+        <Field name="country" label={labels.country} autoComplete="country-name" defaultValue={f.country} />
+        {/* Always present (optional), so the form never jumps when the request type is read from the URL. */}
+        <Field name="destination" label={labels.destination} defaultValue={f.destination} />
+        <Field name="volume" label={labels.volume} placeholder={labels.volumePlaceholder} defaultValue={f.volume} className="sm:col-span-2" />
+        <label className="block sm:col-span-2">
+          <span className="text-sm font-medium">{labels.message}</span>
+          <textarea name="message" rows={4} placeholder={labels.messagePlaceholder} defaultValue={f.message} className="field resize-y" />
+        </label>
+      </div>
+
+      {/* Last before the button: the only part that depends on the request type. */}
       {showLots && (
         <div>
           <p className="eyebrow mb-3">{labels.lots}</p>
@@ -124,26 +140,6 @@ export function InquiryForm({ locale, labels, offerHref }: { locale: Locale; lab
           )}
         </div>
       )}
-
-      <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
-        <Field name="name" label={labels.name} required autoComplete="name" defaultValue={f.name} />
-        <Field name="company" label={labels.company} autoComplete="organization" defaultValue={f.company} />
-        <Field name="email" type="email" label={labels.email} required autoComplete="email" defaultValue={f.email} />
-        <Field name="phone" type="tel" label={labels.phone} autoComplete="tel" defaultValue={f.phone} />
-        <Field name="country" label={labels.country} autoComplete="country-name" defaultValue={f.country} />
-        {showLots ? (
-          <Field name="destination" label={labels.destination} defaultValue={f.destination} />
-        ) : (
-          <div className="hidden sm:block" />
-        )}
-        {showLots && (
-          <Field name="volume" label={labels.volume} placeholder={labels.volumePlaceholder} defaultValue={f.volume} className="sm:col-span-2" />
-        )}
-        <label className="block sm:col-span-2">
-          <span className="text-sm font-medium">{labels.message}</span>
-          <textarea name="message" rows={4} placeholder={labels.messagePlaceholder} defaultValue={f.message} className="field resize-y" />
-        </label>
-      </div>
 
       {state?.error && (
         <p role="alert" className="text-sm text-cherry">
