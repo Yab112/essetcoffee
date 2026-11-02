@@ -21,22 +21,26 @@ export default async function MeetingPage({ params }: PageProps<"/[lang]/meeting
   const [t, settings, m] = await Promise.all([getDictionary(locale), getSettings(), getMedia()]);
   const mt = t.meeting;
   const { contact } = settings;
+  const photo = m["meeting.photo"];
   const calendly = /^https:\/\/(www\.)?calendly\.com\//.test(contact.calendly ?? "") ? contact.calendly : "";
 
   return (
     <>
       <section className="wrap pt-[calc(var(--header-h)+2rem)] pb-10 md:pt-[calc(var(--header-h)+3.5rem)] md:pb-14">
         <div className="hero-in grid gap-8 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-8">
+          <div className={photo ? "md:col-span-7" : "md:col-span-10"}>
             <p className="eyebrow">{mt.title}</p>
             <h1 className="mt-4 font-display text-display-lg text-balance">
               <Rich text={mt.heading} />
             </h1>
             <p className="mt-6 max-w-2xl text-lead text-ink-soft">{mt.intro}</p>
           </div>
-          <div className="photo hidden aspect-[4/5] md:col-span-3 md:col-start-10 md:block">
-            <Img src={m["contact.photo"]} fill sizes="22vw" className="object-cover" />
-          </div>
+          {/* Photo slot "Book a meeting → Photo beside the heading"; without one the heading takes the row. */}
+          {photo && (
+            <div className="photo aspect-[16/10] md:col-span-4 md:col-start-9 md:aspect-[4/5]">
+              <Img src={photo} fill sizes="(min-width: 768px) 30vw, 100vw" className="object-cover" />
+            </div>
+          )}
         </div>
       </section>
 
