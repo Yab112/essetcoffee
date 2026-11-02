@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { can, currentStaff } from "@/lib/access/staff";
 import { adminGetCampaign, campaignEditorData, campaignFailures } from "@/lib/data/email";
 import { waitingChange } from "@/lib/data/waiting";
-import { campaignBlocks } from "@/lib/email/queue";
+import { campaignBlocks, sendingProgress } from "@/lib/email/queue";
 import { audienceLabel } from "@/lib/email/campaign-changes";
 import { baseContext } from "@/lib/email/context";
 import { renderEmail } from "@/lib/email/render";
@@ -61,7 +61,7 @@ async function Campaign({ params }: { params: Promise<{ id: string }> }) {
         {header}
         <PageBody className="space-y-4">
           {mailTransport() === "none" && (
-            <Notice tone="warning">Email isn’t set up on this server (RESEND_API_KEY or SMTP_HOST), so tests are written to the server log instead of being sent.</Notice>
+            <Notice tone="warning">Email isn’t set up on this server (Gmail or SMTP, see docs/email-gmail.md), so tests are written to the server log instead of being sent.</Notice>
           )}
           <CampaignEditor
             id={c.id}
@@ -88,7 +88,7 @@ async function Campaign({ params }: { params: Promise<{ id: string }> }) {
     );
   }
 
-  const [ctx, failures] = await Promise.all([baseContext(locale), campaignFailures(c.id)]);
+  const [ctx, failures, progress] = await Promise.all([baseContext(locale), campaignFailures(c.id), c.status === "sending" ? sendingProgress(c.id) : null]);
   const { html } = renderEmail({ subject: c.subject, preheader: c.preheader, blocks: campaignBlocks(c) }, { ...ctx, recipient: { name: "Amina Haddad", company: "Harbour Roasters" }, unsubscribeUrl: "#" });
   const s = c.stats;
   const delivered = s.sent + s.logged;
@@ -98,7 +98,7 @@ async function Campaign({ params }: { params: Promise<{ id: string }> }) {
       {header}
       <PageBody className="space-y-6">
         {c.status === "scheduled" && <Notice tone="neutral">Scheduled for {fmtDate(c.scheduledAt)}. It is checked every few minutes and starts on its own.</Notice>}
-        {c.status === "sending" && <Notice tone="warning">Sending in batches. This page shows progress; refresh to update. A restart picks up where it stopped.</Notice>}
+        {c.status === "sending" && <Notice tone="warning">{progress}</Notice>}
         {s.logged > 0 && <Notice tone="warning">{s.logged} emails were only written to the server log because email isn’t set up on this server.</Notice>}
         <StatStrip>
           <Stat label="Recipients" value={s.total} hint={audienceLabel(c)} />
