@@ -12,6 +12,9 @@
     "db:seed-content": "tsx scripts/seed-content.ts"
   },
   "dependencies": {
+    "@tiptap/pm": "3.22.0",
+    "@tiptap/react": "3.22.0",
+    "@tiptap/starter-kit": "3.22.0",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
     "cn": "^0.4.0",
