@@ -42,6 +42,15 @@ export const GROUPS: AdminNavGroup[] = [
     ],
   },
   {
+    label: "Email",
+    am: "ኢሜይል",
+    hint: "Newsletter campaigns to buyers and the mailing list.",
+    items: [
+      { title: "Campaigns", am: "ዘመቻዎች", url: "/admin/email/campaigns", perm: "email.view", hint: "Write, test, approve and send" },
+      { title: "Subscribers", am: "ተመዝጋቢዎች", url: "/admin/email/subscribers", perm: "email.view", hint: "The mailing list: import, export, tags" },
+    ],
+  },
+  {
     label: "Guest feedback",
     am: "አስተያየት",
     hint: "The café QR questionnaire.",

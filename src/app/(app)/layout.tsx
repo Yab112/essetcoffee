@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono, Noto_Sans, Noto_Sans_Ethiopic } from "next/font/google";
-import { BUSINESS_NAME } from "@/components/brand";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { getSiteName } from "@/lib/content/site-name";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { themeToggleScript } from "@/lib/theme-toggle-script";
 import "./globals.css";
@@ -14,12 +14,14 @@ const ethiopic = Noto_Sans_Ethiopic({ variable: "--font-ethiopic", subsets: ["et
 // The admin's text face (pairs with Noto Sans Ethiopic for Amharic labels).
 const noto = Noto_Sans({ variable: "--font-noto", subsets: ["latin"], preload: false });
 
-const business = BUSINESS_NAME;
-
-export const metadata: Metadata = {
-  title: { default: `${business} · Guest Feedback`, template: `%s · ${business}` },
-  description: "Tell us about your visit — guest satisfaction questionnaire.",
-};
+// The business name comes from the admin (Page text → Site name), cached.
+export async function generateMetadata(): Promise<Metadata> {
+  const business = await getSiteName();
+  return {
+    title: { default: `${business} · Guest Feedback`, template: `%s · ${business}` },
+    description: "Tell us about your visit — guest satisfaction questionnaire.",
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [

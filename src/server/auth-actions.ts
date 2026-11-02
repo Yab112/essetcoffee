@@ -21,6 +21,7 @@ import {
   verifyPassword,
 } from "@/lib/access/staff";
 import { roleRepo, staffRepo } from "@/lib/db";
+import { getSiteName } from "@/lib/content/site-name";
 import { sendMail } from "@/lib/mail";
 
 // Sign-in and account flows for staff. Messages never reveal whether an email
@@ -150,7 +151,7 @@ export async function forgotPassword(_: AuthState, f: FormData): Promise<AuthSta
   const user = await (await staffRepo()).findOneBy({ email });
   if (user?.status === "active") {
     const link = await adminUrl(`/admin/reset-password?token=${await issueToken(user.id, "reset")}`);
-    await sendMail(user.email, "Reset your Eset Coffee admin password", `Hello ${user.name},\n\nReset your password here (the link works for one hour):\n\n${link}\n\nIf you didn’t ask for this, ignore this email.`);
+    await sendMail(user.email, `Reset your ${await getSiteName()} admin password`, `Hello ${user.name},\n\nReset your password here (the link works for one hour):\n\n${link}\n\nIf you didn’t ask for this, ignore this email.`);
     await audit({ id: user.id, name: user.name }, "auth.reset_requested", email);
   } else await audit(null, "auth.login_failed", email, { reason: "reset_unknown" });
   return same;

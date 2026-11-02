@@ -32,6 +32,9 @@ export const APPROVAL_RULES: Record<string, ApprovalRule> = {
   "staff.enable": { approver: "staff.manage", ttl: 3 * DAY },
   "role.update": { approver: "roles.manage", ttl: 3 * DAY },
   "role.delete": { approver: "roles.manage", ttl: 3 * DAY },
+  // Sending a campaign to the list. Waivable so a one-person team can still
+  // send; the waiver is recorded in the audit log.
+  "email.send": { approver: "email.send", ttl: 3 * DAY, waivable: true },
 };
 
 export type ChangeRequest = {

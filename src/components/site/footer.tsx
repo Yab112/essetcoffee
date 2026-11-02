@@ -5,6 +5,7 @@ import { LOCALE_META, LOCALES, type Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/i18n/paths";
 import { ArrowUpRight } from "./icons";
 import { Logo, type LogoBrand } from "./logo";
+import { NewsletterSignup } from "./newsletter-signup";
 
 export function SiteFooter({
   locale,
@@ -45,6 +46,9 @@ export function SiteFooter({
                   {contact.phone}
                 </a>
               )}
+            </div>
+            <div className="mt-10">
+              <NewsletterSignup locale={locale} t={t.newsletter} />
             </div>
           </div>
 
