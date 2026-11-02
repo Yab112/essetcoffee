@@ -10,7 +10,7 @@ the **free plan** in **Frankfurt**, next to the Supabase database
 | | Free | Starter ($7/month) |
 | --- | --- | --- |
 | Sleeps after 15 min without traffic | Yes. The first visit after that waits ~30–60 s. The keep-warm job below prevents it. | No |
-| Outbound SMTP (ports 25/465/587) | **Blocked.** Email goes through Resend's HTTP API. | Allowed. Set `SMTP_*` and every email uses SMTP. |
+| Outbound SMTP (ports 25/465/587) | **Blocked.** Email goes through the Gmail API over HTTPS. | Allowed. Gmail SMTP with an App Password also works. |
 | Instance hours | 750 a month, enough for one service awake all month | Unlimited |
 | Memory | 512 MB | 512 MB |
 
@@ -31,10 +31,11 @@ the **free plan** in **Frankfurt**, next to the Supabase database
    (Skip this if the database already holds the site content.) Tables are
    created automatically (`DB_SYNCHRONIZE=true`); the sync runs under a
    Postgres advisory lock, so the parallel build workers don't race.
-3. **Email (Resend).** In Resend, add and verify the sending domain
-   (`esetcoffee.com`: SPF, DKIM and, recommended, a DMARC record). Create an
-   API key with "Sending access". The `MAIL_FROM` / `MARKETING_FROM` addresses
-   must be on that domain.
+3. **Email (Gmail).** Follow [`email-gmail.md`](email-gmail.md): a Google
+   Cloud project with the Gmail API, an OAuth client (Desktop app), and a
+   refresh token from `pnpm gmail:token`. That gives the four `GMAIL_*`
+   values. Publish the consent screen (step 7 there), or the token stops
+   working after 7 days.
 4. **Cloudinary.** Copy the `cloudinary://…` API environment variable.
 
 ## 2. Create the service
@@ -80,16 +81,19 @@ build runs out of memory, add `NODE_OPTIONS=--max-old-space-size=460`.
 | `NEXT_PUBLIC_SITE_URL` | **yes** | `https://www.esetcoffee.com` (canonical URLs, sitemap, links in emails) |
 | `NEXT_PUBLIC_BUSINESS_NAME` | set in yaml | Last-resort fallback only; the real name comes from Admin → Page text → Site name |
 | `FEEDBACK_HOSTS` | no | Hosts that show the guest form at `/` |
-| `RESEND_API_KEY` | **yes on free** | Resend API key |
-| `MAIL_FROM` | **yes** | e.g. `admin@esetcoffee.com` (the site name is added as the display name) |
-| `MARKETING_FROM` | recommended | e.g. `news@esetcoffee.com` (newsletters) |
+| `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` | **yes on free** | The Google Cloud OAuth client (Desktop app) |
+| `GMAIL_REFRESH_TOKEN` | **yes on free** | From `pnpm gmail:token` |
+| `GMAIL_USER` | **yes on free** | The sending Gmail address, e.g. `esetecoffee@gmail.com` |
+| `MAIL_FROM` | no | Empty = `GMAIL_USER` with the site name as the display name. Only a verified Gmail "Send mail as" alias works here |
+| `MARKETING_FROM` | no | Newsletter sender (same rule; defaults to `MAIL_FROM`) |
 | `MAIL_REPLY_TO` | recommended | Where buyers' replies to newsletters go |
 | `INQUIRY_NOTIFY_TO` | recommended | Comma-separated addresses for buyer-request alerts |
 | `INQUIRY_NOTIFY_FROM` | no | Defaults to `MAIL_FROM` |
-| `MAIL_RATE_PER_SECOND` | set in yaml | `2` (Resend's default limit; each request carries up to 100 emails) |
+| `MAIL_RATE_PER_SECOND` | set in yaml | `2` messages per second |
+| `MAIL_DAILY_LIMIT` | no | Recipients per 24 h. Empty = 450 for `@gmail.com`, 1800 for Workspace. Newsletters past it continue the next day |
 | `CRON_SECRET` | generated | Protects `POST /api/cron/email`. Copy it to GitHub (below) |
 | `EMAIL_TOKEN_SECRET` | no | Separate key for unsubscribe/tracking links (defaults to `SESSION_SECRET`) |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | paid plan only | When `SMTP_HOST` is set, all email goes through SMTP instead of Resend |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | paid plan only | `smtp.gmail.com`, `465`, `true`, the Gmail address, an App Password. Used when the `GMAIL_*` values are not set |
 | `CLOUDINARY_URL` | **yes** | `cloudinary://KEY:SECRET@CLOUD` (admin photo uploads) |
 
 ## 4. Keep it warm (free plan) and run the email queue
@@ -124,10 +128,12 @@ Actions). Without `KEEP_WARM_URL` the job does nothing.
 The pings also keep the Supabase free project from pausing after a week
 without activity.
 
-Campaigns start sending the moment they are approved; the queue run is only
-needed for **scheduled** campaigns and to **resume** a send interrupted by a
+Campaigns start sending the moment they are approved; the queue run is
+needed for **scheduled** campaigns, to **resume** a send interrupted by a
 restart or redeploy (it picks up where it stopped, never sending twice to the
-same person).
+same person), and to continue a newsletter that reached the **Gmail daily
+limit** (about 450 recipients a day on a free Gmail account; the rest goes out
+the next day).
 
 ## 5. After deploying
 
@@ -137,11 +143,14 @@ same person).
 - Admin → Email → Campaigns → New campaign → **Send test to me**.
 - In Gmail, open the test → ⋮ → *Show original*: SPF, DKIM and DMARC should
   say PASS, and there should be an "Unsubscribe" link next to the sender.
+  (Admin → Email → Campaigns should say *Sending by Gmail*.)
 
 ## Upgrading to Starter later
 
 Change `plan: free` to `plan: starter` in `render.yaml` (or in the dashboard).
-To use SMTP instead of Resend, set `SMTP_HOST`, `SMTP_PORT` (587, or 465 with
-`SMTP_SECURE=true`), `SMTP_USER` and `SMTP_PASS`. Nothing else changes. The
+The Gmail API keeps working; nothing has to change. To use Gmail SMTP instead,
+create an App Password and set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`,
+`SMTP_SECURE=true`, `SMTP_USER` and `SMTP_PASS`, then delete the `GMAIL_*`
+values (they take priority). See [`email-gmail.md`](email-gmail.md), part 2. The
 keep-warm job can stay (it still runs the email queue) or be reduced to the
 email-queue call.
