@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Img } from "@/components/site/img";
 import Link from "next/link";
 import { EthiopiaMap } from "@/components/site/ethiopia-map";
 import { Altitude, harvestWindow, Meter, PageIntro, Rich, TextLink } from "@/components/site/parts";
@@ -99,7 +99,7 @@ export default async function OriginsPage({ params }: PageProps<"/[lang]/origins
       </section>
 
       <section className="wrap pb-16 md:pb-24">
-        <ol className="space-y-24 md:space-y-36">
+        <ol className="space-y-16 md:space-y-24">
           {origins.map((o, i) => {
             const flip = i % 2 === 1;
             const url = href(locale, `/origins/${o.slug}`);
@@ -116,7 +116,7 @@ export default async function OriginsPage({ params }: PageProps<"/[lang]/origins
                   )}
                 >
                   {o.image && (
-                    <Image src={o.image} alt="" fill sizes="(min-width: 768px) 58vw, 100vw" className="object-cover" />
+                    <Img src={o.image} fill sizes="(min-width: 768px) 58vw, 100vw" className="object-cover" />
                   )}
                 </Link>
                 <div className={cn("reveal md:col-span-4", flip ? "md:order-1 md:col-start-1" : "md:col-start-9")}>
