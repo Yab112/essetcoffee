@@ -9,11 +9,13 @@ import { Img } from "./img";
 import { Altitude, harvestWindow, Meter, Rich } from "./parts";
 import { RegionTrack } from "./region-track";
 
-// Home page "regions" section. One markup, two layouts (site.css, `.rx`):
-// - pinned: the section stays on screen and vertical scrolling slides a
-//   horizontal track of region panels past (region-track.tsx);
-// - stacked: the same panels one under another (phones, short screens,
-//   reduced motion, no JavaScript).
+// Home page "regions" section: each region is a full-bleed photo chapter with
+// its facts set over a dark scrim. One markup, three layouts (site.css, `.rx`):
+// - pinned (≥ 900 px wide, tall enough, motion allowed): the section stays on
+//   screen and vertical scrolling slides the chapters sideways (region-track.tsx);
+// - phones (< 900 px): a native swipe carousel with scroll-snap, a counter and
+//   a progress line; the page itself never scrolls sideways;
+// - wide screens with reduced motion or a short window: chapters stacked.
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -24,85 +26,108 @@ export function RegionExplorer({
   t,
 }: {
   origins: Origin[];
-  lotsByOrigin: Map<string, number>;
+  lotsByOrigin: Map<string, string[]>;
   locale: Locale;
   t: Dictionary;
 }) {
   const h = t.home;
   const o_ = t.origins;
   const mapRegions = origins.map((o) => ({ name: tr(o.name, locale), lat: o.lat, lng: o.lng }));
+  const total = pad(origins.length);
+
+  const intro = (
+    <>
+      <div className="section-rule reveal">
+        <p className="eyebrow">{h.originsLabel}</p>
+        <span className="num ms-auto font-display text-sm text-ink-mute italic">03</span>
+      </div>
+      <h2 className="reveal mt-8 font-display text-display-md text-balance">
+        <Rich text={h.originsTitle} />
+      </h2>
+      <p className="reveal mt-5 max-w-md leading-relaxed text-ink-soft">{h.originsBody}</p>
+    </>
+  );
 
   return (
     <RegionTrack className="rx bg-paper">
       <div className="rx-frame">
-        <div className="rx-viewport">
+        {/* Heading above the carousel / stack (hidden while pinned, where it is the first panel). */}
+        <div className="rx-head wrap">{intro}</div>
+
+        <div className="rx-viewport" role="region" aria-label={h.originsLabel}>
           <ol className="rx-track">
-            {/* Intro panel */}
             <li className="rx-intro-panel">
-              <div className="section-rule reveal">
-                <p className="eyebrow">{h.originsLabel}</p>
-                <span className="num ms-auto font-display text-sm text-ink-mute italic">03</span>
-              </div>
-              <h2 className="reveal mt-8 font-display text-display-md text-balance">
-                <Rich text={h.originsTitle} />
-              </h2>
-              <p className="reveal mt-5 max-w-md leading-relaxed text-ink-soft">{h.originsBody}</p>
-              <p aria-hidden className="rx-hint mt-10 items-center gap-3 text-xs font-semibold tracking-[0.14em] text-forest uppercase">
+              {intro}
+              <p className="rx-hint mt-10 items-center gap-3 text-xs font-semibold tracking-[0.14em] text-forest uppercase">
                 {h.scrollCue} <Arrow />
               </p>
             </li>
 
             {origins.map((o, i) => {
-              const n = lotsByOrigin.get(o.id) ?? 0;
+              const lots = lotsByOrigin.get(o.id) ?? [];
+              const n = lots.length;
+              const name = tr(o.name, locale);
               const notes = splitNotes(o.profile, locale);
+              const samples = `${href(locale, "/contact")}?type=sample${n ? `&lot=${encodeURIComponent(lots.join(","))}` : ""}`;
+              const facts: [string, React.ReactNode][] = [
+                [t.common.altitude, <Altitude key="a" min={o.altitudeMin} max={o.altitudeMax} unit={t.common.masl} />],
+                [o_.harvestWindow, harvestWindow(o.harvestMonths, t.months)],
+                [o_.processes, o.processes.map((p) => t.process[p as keyof typeof t.process] ?? p).join(", ") || "—"],
+                [o_.grades, <span key="g" className="num">{o.grades ?? "—"}</span>],
+              ];
               return (
-                <li key={o.id} className="rx-panel" data-variant={i % 3} data-panel={i + 1}>
-                  <div className="rx-photo photo">
+                <li key={o.id} className="rx-panel" data-panel={i + 1}>
+                  <div className="rx-photo" aria-hidden>
                     {o.image && (
                       <Img
                         src={o.image}
                         fill
-                        loading={i < 2 ? "eager" : "lazy"}
-                        sizes="(min-width: 900px) 45vw, (min-width: 768px) 45vw, 100vw"
+                        loading={i === 0 ? "eager" : "lazy"}
+                        sizes="(min-width: 900px) 86vw, 90vw"
                         className="rx-photo-img object-cover"
                       />
                     )}
                   </div>
-                  <div className="rx-text">
-                    <p className="num text-sm text-ink-mute">
+                  <div className="rx-scrim" aria-hidden />
+                  <EthiopiaMap regions={mapRegions} active={i} dot={7} labelSize={30} tone="dark" className="rx-map" />
+
+                  <div className="rx-text" data-tone="dark">
+                    <p className="num text-xs tracking-[0.14em] text-paper/75">
                       <bdi dir="ltr">
-                        {pad(i + 1)} / {pad(origins.length)}
+                        {pad(i + 1)} / {total}
                       </bdi>
                     </p>
-                    <h3 className="rx-name mt-2 font-display">{tr(o.name, locale)}</h3>
-                    <p className="eyebrow mt-3">{tr(o.zone, locale) || tr(o.name, locale)}</p>
-                    {notes.length > 0 && <p className="rx-notes mt-4 font-display leading-snug text-ink-soft italic">{notes.join(" · ")}</p>}
-                    <dl className="rx-facts mt-6 border-t border-line">
-                      {(
-                        [
-                          [t.common.altitude, <Altitude key="a" min={o.altitudeMin} max={o.altitudeMax} unit={t.common.masl} />],
-                          [o_.harvestWindow, harvestWindow(o.harvestMonths, t.months)],
-                          [o_.processes, o.processes.map((p) => t.process[p as keyof typeof t.process] ?? p).join(", ") || "—"],
-                          [o_.grades, <span key="g" className="num">{o.grades ?? "—"}</span>],
-                          [o_.acidity, <Meter key="m1" value={o.acidity} label={o_.acidity} />],
-                          [o_.body, <Meter key="m2" value={o.body} label={o_.body} />],
-                        ] as [string, React.ReactNode][]
-                      ).map(([k, v]) => (
-                        <div key={k} className="grid grid-cols-[minmax(7.5rem,auto)_1fr] items-center gap-x-5 border-b border-line">
-                          <dt className="text-ink-mute">{k}</dt>
+                    <h3 className="rx-name mt-2 font-display">{name}</h3>
+                    <p className="mt-3 text-[0.7rem] font-semibold tracking-[0.16em] text-paper/80 uppercase">{tr(o.zone, locale) || name}</p>
+                    {notes.length > 0 && <p className="rx-notes mt-3 font-display leading-snug text-paper/90 italic">{notes.join(" · ")}</p>}
+
+                    <dl className="rx-facts">
+                      {facts.map(([k, v]) => (
+                        <div key={k}>
+                          <dt>{k}</dt>
                           <dd>{v}</dd>
                         </div>
                       ))}
+                      <div className="rx-meters">
+                        <dt>{o_.acidity}</dt>
+                        <dd>
+                          <Meter value={o.acidity} label={o_.acidity} />
+                        </dd>
+                        <dt>{o_.body}</dt>
+                        <dd>
+                          <Meter value={o.body} label={o_.body} />
+                        </dd>
+                      </div>
                     </dl>
-                    <div className="rx-foot mt-5 flex items-end justify-between gap-4">
-                      <Link
-                        href={href(locale, `/origins/${o.slug}`)}
-                        className={`group inline-flex min-h-11 items-center gap-2 text-[0.95rem] font-semibold whitespace-nowrap ${n ? "text-forest" : "text-ink"}`}
-                      >
-                        <span className="link-static">{n ? fmt(o_.lotsOnOffer, { n }) : tr(o.name, locale)}</span>
+
+                    <div className="rx-links">
+                      <Link href={href(locale, `/origins/${o.slug}`)} className="group inline-flex min-h-11 items-center gap-2 font-semibold whitespace-nowrap text-paper">
+                        <span className="link-static">{n ? fmt(o_.lotsOnOffer, { n }) : name}</span>
                         <Arrow />
                       </Link>
-                      <EthiopiaMap regions={mapRegions} active={i} dot={7} labelSize={28} className="rx-map min-w-0 shrink" />
+                      <Link href={samples} className="inline-flex min-h-11 items-center text-sm text-paper/80 underline decoration-paper/30 underline-offset-4 hover:text-paper">
+                        {fmt(o_.samplesFrom, { origin: name })}
+                      </Link>
                     </div>
                   </div>
                 </li>
@@ -111,11 +136,21 @@ export function RegionExplorer({
           </ol>
         </div>
 
+        {/* Phones: counter and progress under the carousel. */}
+        <div className="rx-mob wrap" aria-hidden>
+          <span className="num text-sm font-semibold text-forest" data-rx-mcount dir="ltr">
+            01 / {total}
+          </span>
+          <span className="rx-mbar">
+            <i />
+          </span>
+        </div>
+
         {/* Progress rail (pinned layout only). */}
         <div className="rx-rail wrap">
           <div className="flex items-center gap-6 border-t border-line pt-3">
             <span className="num shrink-0 text-sm font-semibold text-forest" data-rx-count dir="ltr" aria-hidden>
-              {pad(0)} / {pad(origins.length)}
+              {pad(0)} / {total}
             </span>
             <ol className="flex min-w-0 flex-1 items-center justify-between gap-2">
               {origins.map((o, i) => (

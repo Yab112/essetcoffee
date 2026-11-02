@@ -26,6 +26,7 @@ export function EthiopiaMap({
   labels = "active",
   dot = 5,
   labelSize = 14,
+  tone = "light",
   className,
 }: {
   regions: MapRegion[];
@@ -36,14 +37,24 @@ export function EthiopiaMap({
   dot?: number;
   /** Label size in map units (raise it on small maps so the name stays legible). */
   labelSize?: number;
+  /** "dark": translucent parchment line art for use over a photo. */
+  tone?: "light" | "dark";
   className?: string;
 }) {
+  const dark = tone === "dark";
   const hasActive = active !== undefined;
   // Draw the active region last so it sits above its neighbours.
   const order = regions.map((_, i) => i).sort((a, b) => (a === active ? 1 : 0) - (b === active ? 1 : 0));
   return (
-    <svg style={{ direction: "ltr" }} viewBox={`0 0 ${W} ${H}`} className={className} role="img" aria-label={regions.map((r) => r.name).join(", ")}>
-      <path d={OUTLINE} fill="var(--color-mist)" stroke="color-mix(in oklab, var(--color-ink) 22%, transparent)" strokeWidth={1} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+    <svg style={{ direction: "ltr" }} viewBox={`0 0 ${W} ${H}`} className={className} data-tone={tone} role="img" aria-label={regions.map((r) => r.name).join(", ")}>
+      <path
+        d={OUTLINE}
+        fill={dark ? "rgb(255 255 255 / 0.07)" : "var(--color-mist)"}
+        stroke={dark ? "rgb(245 240 231 / 0.55)" : "color-mix(in oklab, var(--color-ink) 22%, transparent)"}
+        strokeWidth={1}
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
       {order.map((i) => {
         const r = regions[i];
         if (r.lat == null || r.lng == null) return null;
@@ -56,6 +67,7 @@ export function EthiopiaMap({
         const place = showLabel ? labelPlace(i, regions, labelSize, dot) : null;
         return (
           <g key={i} data-dot={i + 1} className="map-dot" data-on={on || undefined} data-muted={(hasActive && !on) || undefined}>
+            {on && dark && <circle cx={x} cy={y} r={dot * 3.2} fill="var(--color-sun)" opacity={0.25} />}
             {on && <circle cx={x} cy={y} r={dot * 2.4} fill="none" stroke="var(--color-sun)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />}
             <circle cx={x} cy={y} r={radius} className="map-dot-core" />
             {numbered && (
@@ -71,7 +83,7 @@ export function EthiopiaMap({
                 className="map-dot-label"
                 fontSize={labelSize}
                 paintOrder="stroke"
-                stroke="var(--color-mist)"
+                stroke={dark ? "rgb(7 29 23 / 0.6)" : "var(--color-mist)"}
                 strokeWidth={labelSize * 0.4}
                 strokeLinejoin="round"
               >
