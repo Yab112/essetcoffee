@@ -27,12 +27,19 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/about">): 
   };
 }
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("");
+function MemberContact({ markets, email }: { markets?: string | null; email?: string | null }) {
+  if (!markets && !email) return null;
+  return (
+    <div className="mt-4 space-y-1 text-sm">
+      {markets && <p className="text-ink-mute">{markets}</p>}
+      {email && (
+        <a href={`mailto:${email}`} className="link">
+          {email}
+        </a>
+      )}
+    </div>
+  );
+}
 
 export default async function AboutPage({ params }: PageProps<"/[lang]/about">) {
   const locale = await resolveLocale(params);
@@ -188,32 +195,40 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       {team.length > 0 && (
         <section className="wrap py-14 md:py-20">
           <SectionHead label={t.nav.about} title={a.teamTitle} />
-          <ul className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 md:mt-12 lg:grid-cols-4">
-            {team.map((m) => (
-              <li key={m.id} className="reveal">
-                <div className="photo aspect-[4/5]">
-                  {m.photo ? (
-                    <Img src={m.photo} alt={m.name} fill sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 100vw" className="object-cover" />
-                  ) : (
-                    <div className="flex h-full items-center justify-center font-display text-[5rem] text-forest/40">{initials(m.name)}</div>
-                  )}
-                </div>
-                <h3 className="mt-5 font-display text-[1.6rem] leading-tight">{m.name}</h3>
-                <p className="eyebrow mt-2">{tr(m.role, locale)}</p>
-                {tr(m.bio, locale) && <p className="mt-4 max-w-md leading-relaxed text-ink-soft">{tr(m.bio, locale)}</p>}
-                {(m.markets || m.email) && (
-                  <div className="mt-4 space-y-1 text-sm">
-                    {m.markets && <p className="text-ink-mute">{m.markets}</p>}
-                    {m.email && (
-                      <a href={`mailto:${m.email}`} className="link">
-                        {m.email}
-                      </a>
-                    )}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
+          {/* People with a photo get a portrait row; the rest a ruled list, never an empty photo box. */}
+          {team.some((m) => m.photo) && (
+            <ul className="mt-10 space-y-12 md:mt-12 md:space-y-16">
+              {team
+                .filter((m) => m.photo)
+                .map((m) => (
+                  <li key={m.id} className="reveal grid gap-6 md:grid-cols-12 md:items-end md:gap-8">
+                    <div className="photo aspect-[4/5] md:col-span-4">
+                      <Img src={m.photo!} alt={m.name} fill sizes="(min-width: 768px) 30vw, 100vw" className="object-cover" />
+                    </div>
+                    <div className="md:col-span-6 md:col-start-6 md:pb-4">
+                      <p className="eyebrow">{tr(m.role, locale)}</p>
+                      <h3 className="mt-3 font-display text-display-sm">{m.name}</h3>
+                      {tr(m.bio, locale) && <p className="mt-5 max-w-xl text-lead text-ink-soft">{tr(m.bio, locale)}</p>}
+                      <MemberContact markets={m.markets} email={m.email} />
+                    </div>
+                  </li>
+                ))}
+            </ul>
+          )}
+          {team.some((m) => !m.photo) && (
+            <ul className="mt-12 grid gap-x-8 border-t border-line sm:grid-cols-2 md:mt-16 lg:grid-cols-3" data-stagger>
+              {team
+                .filter((m) => !m.photo)
+                .map((m) => (
+                  <li key={m.id} className="border-b border-line py-7">
+                    <h3 className="font-display text-[1.6rem] leading-tight">{m.name}</h3>
+                    <p className="eyebrow mt-2">{tr(m.role, locale)}</p>
+                    {tr(m.bio, locale) && <p className="mt-4 max-w-md leading-relaxed text-ink-soft">{tr(m.bio, locale)}</p>}
+                    <MemberContact markets={m.markets} email={m.email} />
+                  </li>
+                ))}
+            </ul>
+          )}
         </section>
       )}
 
