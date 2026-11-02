@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Img } from "@/components/site/img";
-import { ArrowUpRight } from "@/components/site/icons";
+import { Arrow, ArrowUpRight } from "@/components/site/icons";
+import Link from "next/link";
 import { InquiryForm } from "@/components/site/inquiry-form";
 import { getSettings } from "@/lib/data/site";
 import { getDictionary, resolveLocale } from "@/lib/i18n";
@@ -67,6 +68,16 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
             <div className="photo aspect-[4/5]">
               <Img src={m["contact.photo"]} fill sizes="(min-width: 1024px) 30vw, 100vw" className="object-cover" />
             </div>
+            <Link
+              href={href(locale, "/meeting")}
+              className="group mt-8 flex items-center justify-between gap-4 border-y border-line py-5 text-[0.95rem] font-semibold"
+            >
+              <span>
+                <span className="block font-display text-2xl font-normal">{t.nav.meeting}</span>
+                <span className="mt-1 block text-sm font-normal text-ink-soft">{c.meetingPrompt}</span>
+              </span>
+              <Arrow className="size-5 shrink-0 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+            </Link>
             <h2 className="eyebrow mt-10">{c.direct}</h2>
             <dl className="mt-4 border-t border-line text-sm">
               {contact.email && (

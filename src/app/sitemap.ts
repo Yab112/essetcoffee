@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/about", priority: 0.6 },
     { path: "/journal", priority: 0.5 },
     { path: "/contact", priority: 0.6 },
+    { path: "/meeting", priority: 0.6 },
     ...coffees.map((c) => ({ path: `/coffees/${c.slug}`, priority: 0.8, lastModified: String(c.updatedAt) })),
     ...origins.map((o) => ({ path: `/origins/${o.slug}`, priority: 0.6, lastModified: String(o.updatedAt) })),
     ...posts.map((p) => ({ path: `/journal/${p.slug}`, priority: 0.4, lastModified: String(p.updatedAt) })),
