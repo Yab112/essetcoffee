@@ -183,3 +183,56 @@ export const CampaignSendEntity = new EntitySchema<CampaignSend>({
   uniques: [{ name: "uq_email_send_recipient", columns: ["campaignId", "subscriberId"] }],
   indices: [{ name: "idx_email_sends_queue", columns: ["campaignId", "status"] }],
 });
+
+/** A design a staff member saved from the builder to start new campaigns from. */
+export interface EmailTemplate {
+  id: string;
+  name: string;
+  description: string;
+  subject: string;
+  preheader: string;
+  blocks: unknown[];
+  createdById: string | null;
+  createdByName: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export const EmailTemplateEntity = new EntitySchema<EmailTemplate>({
+  name: "EmailTemplate",
+  tableName: "email_templates",
+  columns: {
+    id: uuidPk,
+    name: { type: "varchar", length: 120 },
+    description: { type: "varchar", length: 240, default: "" },
+    subject: { type: "varchar", length: 200, default: "" },
+    preheader: { type: "varchar", length: 200, default: "" },
+    blocks: { type: "jsonb", default: () => "'[]'" },
+    createdById: { type: "uuid", nullable: true, name: "created_by_id" },
+    createdByName: { type: "varchar", length: 120, nullable: true, name: "created_by_name" },
+    createdAt: created,
+    updatedAt: updated,
+  },
+});
+
+/**
+ * A named group of subscribers ("Buyers", "Middle East"). Membership is the
+ * subscriber's `tags` array holding the group's key; this table gives the
+ * group a readable name and lets staff create one before anyone is in it.
+ */
+export interface EmailGroup {
+  /** The tag stored on subscribers, e.g. "middle-east". */
+  key: string;
+  label: string;
+  createdAt: Date;
+}
+
+export const EmailGroupEntity = new EntitySchema<EmailGroup>({
+  name: "EmailGroup",
+  tableName: "email_groups",
+  columns: {
+    key: { type: "varchar", length: 40, primary: true },
+    label: { type: "varchar", length: 60 },
+    createdAt: created,
+  },
+});

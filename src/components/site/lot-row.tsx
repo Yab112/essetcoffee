@@ -91,7 +91,7 @@ export function LotTable({
           </th>
         </tr>
       </thead>
-      <tbody>
+      <tbody data-stagger>
         {lots.map((lot) => (
           <LotTableRow key={lot.lotCode} lot={lot} labels={labels} showOrigin={showOrigin} />
         ))}
@@ -104,7 +104,7 @@ function LotTableRow({ lot, labels, showOrigin }: { lot: LotRowData; labels: Lot
   const sold = lot.status === "sold_out";
   // Cell padding and alignment come from `.lots td` in site.css (less markup per row).
   return (
-    <tr className={cn("relative border-b border-line transition-colors hover:bg-forest/[0.045]", sold && "text-ink-mute")}>
+    <tr className={cn("lot-row relative border-b border-line", sold && "text-ink-mute")}>
       <td className={"hidden md:table-cell"}>
         <span className="num text-[0.78rem] font-semibold tracking-[0.06em] whitespace-nowrap">{lot.lotCode}</span>
       </td>
@@ -114,7 +114,7 @@ function LotTableRow({ lot, labels, showOrigin }: { lot: LotRowData; labels: Lot
             {lot.image && <Img src={lot.image} fill sizes="64px" className="object-cover" />}
           </div>
           <div className="min-w-0">
-            <Link href={lot.href} className="font-display text-[1.2rem] leading-tight text-ink after:absolute after:inset-0 hover:text-forest md:text-[1.3rem]">
+            <Link href={lot.href} className="lot-name font-display text-[1.2rem] leading-tight text-ink after:absolute after:inset-0 md:text-[1.3rem]">
               {lot.name}
             </Link>
             {lot.notes.length > 0 && <p className="mt-0.5 font-display text-[0.98rem] text-ink-soft italic">{lot.notes.join(", ")}</p>}

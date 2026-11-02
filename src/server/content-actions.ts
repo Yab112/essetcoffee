@@ -105,6 +105,9 @@ const slugify = (s: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 90);
 
+/** "linkedin.com/company/eset" → "https://linkedin.com/company/eset": staff may paste addresses without the https part. */
+const webAddress = (v: string) => (v && !/^[a-z][a-z0-9+.-]*:/i.test(v) ? `https://${v.replace(/^\/+/, "")}` : v);
+
 const urlList = z.array(z.string().url().max(600)).max(20);
 const fail = (error: string, issues?: Record<string, string>): SaveState => ({ error, issues });
 
@@ -116,13 +119,15 @@ function issuesOf(err: z.ZodError) {
 
 async function uniqueSlugError(repo: { findOneBy: (w: object) => Promise<{ id: string } | null> }, slug: string, id: string | null) {
   const clash = await repo.findOneBy({ slug });
-  return clash && clash.id !== id ? fail("That URL slug is already used.", { slug: "Already in use" }) : null;
+  return clash && clash.id !== id
+    ? fail("Another page already has this web address. Change it under “Web address (advanced)”.", { slug: "Another page already uses this address. Add a word or a year to make it different." })
+    : null;
 }
 
 // ---------- Coffees ----------
 
 const coffeeSchema = z.object({
-  slug: z.string().regex(/^[a-z0-9-]{2,100}$/, "Use lowercase letters, numbers and dashes"),
+  slug: z.string().regex(/^[a-z0-9-]{2,100}$/, "Use only small letters, numbers and dashes in the web address"),
   lotCode: z.string().min(2, "Required").max(40),
   name: z.object({ en: z.string().min(2, "English name is required") }).passthrough(),
   originId: z.uuid().nullable(),
@@ -190,7 +195,7 @@ export async function deleteCoffee(id: string): Promise<ActionResult> {
 // ---------- Origins ----------
 
 const originSchema = z.object({
-  slug: z.string().regex(/^[a-z0-9-]{2,80}$/, "Use lowercase letters, numbers and dashes"),
+  slug: z.string().regex(/^[a-z0-9-]{2,80}$/, "Use only small letters, numbers and dashes in the web address"),
   name: z.object({ en: z.string().min(2, "English name is required") }).passthrough(),
   harvestMonths: z.array(z.number().int().min(1).max(12)),
   image: z.string().url().max(600).nullable(),
@@ -259,7 +264,7 @@ export async function deleteOrigin(id: string): Promise<ActionResult> {
 // ---------- Journal ----------
 
 const postSchema = z.object({
-  slug: z.string().regex(/^[a-z0-9-]{2,120}$/, "Use lowercase letters, numbers and dashes"),
+  slug: z.string().regex(/^[a-z0-9-]{2,120}$/, "Use only small letters, numbers and dashes in the web address"),
   kind: z.enum(POST_KINDS),
   title: z.object({ en: z.string().min(2, "English title is required") }).passthrough(),
   eventDate: z.iso.date().nullable(),
@@ -335,11 +340,11 @@ export async function saveSettings(_: SaveState, f: FormData): Promise<SaveState
     email: str(f, "email"),
     phone: str(f, "phone"),
     whatsapp: str(f, "whatsapp"),
-    calendly: str(f, "calendly"),
+    calendly: webAddress(str(f, "calendly")),
     offices,
   };
   const social = Object.fromEntries(
-    ["facebook", "instagram", "linkedin", "youtube", "tiktok"].map((k) => [k, str(f, `social.${k}`)]).filter(([, v]) => v),
+    ["facebook", "instagram", "linkedin", "youtube", "tiktok"].map((k) => [k, webAddress(str(f, `social.${k}`))]).filter(([, v]) => v),
   );
   const facts = {
     tradingSince: int(f, "tradingSince") ?? 2004,
@@ -349,7 +354,7 @@ export async function saveSettings(_: SaveState, f: FormData): Promise<SaveState
     markets: str(f, "markets"),
   };
   const check = z
-    .object({ email: z.email("Enter a valid email"), social: z.record(z.string(), z.string().url("Must be a full URL")) })
+    .object({ email: z.email("Enter a valid email"), social: z.record(z.string(), z.string().url("This doesn’t look like a web address. Copy it from the address bar of the page.")) })
     .safeParse({ email: contact.email, social });
   if (!check.success) return fail("Please fix the highlighted fields.", issuesOf(check.error));
 

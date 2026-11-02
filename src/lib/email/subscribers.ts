@@ -7,6 +7,7 @@ import { isLocale, type Locale } from "@/lib/i18n/config";
 import { deliver } from "@/lib/mail";
 import { baseContext, emailBaseUrl } from "./context";
 import { renderEmail } from "./render";
+import { richFromLegacy } from "./rich";
 
 // The list itself: double opt-in sign-up, confirmation and unsubscribe.
 // Nobody becomes "active" without clicking the link in the confirmation
@@ -105,7 +106,7 @@ async function sendConfirmation(sub: Pick<Subscriber, "email" | "name" | "locale
       preheader: e.confirmPreheader,
       blocks: [
         { type: "heading", text: e.confirmHeading, size: "lg" },
-        { type: "text", text: fmt(e.confirmBody, { site }) },
+        { type: "text", text: richFromLegacy(fmt(e.confirmBody, { site })) },
         { type: "button", label: e.confirmButton, url: link, style: "solid" },
       ],
     },

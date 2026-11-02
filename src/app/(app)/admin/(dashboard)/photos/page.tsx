@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ContentForm, ImagesField, Section } from "@/components/admin/form-kit";
+import { ContentForm, ImagesField, Section, TextField } from "@/components/admin/form-kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { pendingByTarget } from "@/lib/access/approvals";
 import { requireStaff } from "@/lib/access/staff";
@@ -41,9 +41,23 @@ async function Photos() {
         {pages.map((page) => (
           <Section key={page} title={page}>
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {MEDIA_SLOTS.filter((s) => s.page === page).map((s) => (
-                <ImagesField key={s.key} name={s.key} label={s.label} hint={s.hint} value={[media[s.key]]} max={1} uploads={uploads} />
-              ))}
+              {MEDIA_SLOTS.filter((s) => s.page === page).map((s) =>
+                s.kind === "video" ? (
+                  // Video is a pasted link: the uploader only handles photos.
+                  <TextField
+                    key={s.key}
+                    name={s.key}
+                    label={s.label}
+                    hint={s.hint}
+                    type="url"
+                    inputMode="url"
+                    placeholder="https://res.cloudinary.com/…/video/upload/…/hero.mp4"
+                    defaultValue={media[s.key]}
+                  />
+                ) : (
+                  <ImagesField key={s.key} name={s.key} label={s.label} hint={s.hint} value={[media[s.key]]} max={1} uploads={uploads} />
+                ),
+              )}
             </div>
           </Section>
         ))}

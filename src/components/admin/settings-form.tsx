@@ -1,4 +1,4 @@
-import { ContentForm, Section, TextField, type WaitingChange } from "@/components/admin/form-kit";
+import { ContentForm, Section, TextField, WebAddressField, type WaitingChange } from "@/components/admin/form-kit";
 import { saveSettings } from "@/server/content-actions";
 
 // Site-wide settings. Saving asks for approval like any other website change.
@@ -29,7 +29,7 @@ export function SettingsForm({ values, waiting }: { values: SettingsValues; wait
           <TextField name="email" label="Email" type="email" defaultValue={c.email ?? ""} />
           <TextField name="phone" label="Phone" type="tel" defaultValue={c.phone ?? ""} />
           <TextField name="whatsapp" label="WhatsApp" type="tel" defaultValue={c.whatsapp ?? ""} hint="International format, e.g. +251…" />
-          <TextField name="calendly" label="Calendly link" type="url" defaultValue={c.calendly ?? ""} placeholder="https://calendly.com/…" />
+          <WebAddressField name="calendly" label="Booking page (Calendly)" defaultValue={c.calendly ?? ""} placeholder="calendly.com/eset/meeting" />
         </div>
       </Section>
 
@@ -45,15 +45,15 @@ export function SettingsForm({ values, waiting }: { values: SettingsValues; wait
         </div>
       </Section>
 
-      <Section title="Social links" description="Full URLs. Empty links are hidden.">
+      <Section title="Social links" description="Open your page on each site and copy the address from the address bar. Empty ones are hidden.">
         <div className="grid gap-5 sm:grid-cols-2">
           {(["facebook", "instagram", "linkedin", "youtube", "tiktok"] as const).map((k) => (
-            <TextField
+            <WebAddressField
               key={k}
               name={`social.${k}`}
               label={k === "tiktok" ? "TikTok" : k === "youtube" ? "YouTube" : k === "linkedin" ? "LinkedIn" : k[0].toUpperCase() + k.slice(1)}
-              type="url"
               defaultValue={s[k] ?? ""}
+              placeholder={`${k === "linkedin" ? "linkedin.com/company" : `${k}.com`}/esetcoffee`}
             />
           ))}
         </div>

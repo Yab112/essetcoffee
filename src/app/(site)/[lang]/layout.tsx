@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { SiteFooter } from "@/components/site/footer";
 import { fontVariables } from "@/components/site/fonts";
 import { SiteHeader } from "@/components/site/header";
+import { RevealObserver } from "@/components/site/reveal";
 import { getBrand } from "@/lib/content/brand";
 import { getMedia } from "@/lib/content/media";
 import { getSiteName } from "@/lib/content/site-name";
@@ -55,6 +57,9 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
       <body className="min-h-dvh">
         <SiteHeader locale={locale} t={t} brand={brand} />
         <main id="main">{children}</main>
+        <Suspense fallback={null}>
+          <RevealObserver />
+        </Suspense>
         <SiteFooter locale={locale} t={t} settings={settings} year={year} brand={brand} siteName={siteName} />
       </body>
     </html>

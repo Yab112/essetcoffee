@@ -9,7 +9,7 @@ export const CAMPAIGN_STATUS: Record<string, { label: string; tone: Tone }> = {
 };
 
 export const SUBSCRIBER_STATUS: Record<string, { label: string; tone: Tone }> = {
-  pending: { label: "Waiting for confirmation", tone: "info" },
+  pending: { label: "Waiting for them to confirm", tone: "info" },
   active: { label: "Subscribed", tone: "good" },
   unsubscribed: { label: "Unsubscribed", tone: "neutral" },
   bounced: { label: "Bounced", tone: "critical" },
