@@ -281,7 +281,7 @@ html:has(.admin-root) .native-select {
 
 /* Admin long-text fields that use the rich editor. */
 .rich-field .rich-edit {
-  min-height: 6rem;
+  min-height: var(--rich-min, 6rem);
   border: 1px solid var(--input);
   background: var(--card);
   padding: 0.5rem 0.75rem;

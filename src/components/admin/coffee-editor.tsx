@@ -1,4 +1,4 @@
-import { ContentForm, DeleteButton, ImagesField, LocalizedField, Section, SelectField, SwitchField, TextField, type WaitingChange } from "@/components/admin/form-kit";
+import { ContentForm, SlugField, DeleteButton, ImagesField, LocalizedField, Section, SelectField, SwitchField, TextField, type WaitingChange } from "@/components/admin/form-kit";
 import type { Coffee, Origin } from "@/lib/db/content-entities";
 import { COFFEE_PROCESSES, COFFEE_STATUSES, COFFEE_TIERS } from "@/lib/db/content-entities";
 import en from "@/lib/i18n/dictionaries/en";
@@ -31,7 +31,7 @@ export function CoffeeEditor({ coffee, origins, uploads, waiting }: { coffee?: C
         <LocalizedField name="name" label="Name" value={c?.name} placeholder="Yirgacheffe Grade 1 Washed" />
         <div className="grid gap-5 sm:grid-cols-2">
           <TextField name="lotCode" label="Lot code" defaultValue={c?.lotCode} placeholder="ESC-YRG-G1-W" hint="Buyers quote this back to you" />
-          <TextField name="slug" label="URL slug" defaultValue={c?.slug} placeholder="yirgacheffe-g1-washed" hint="Leave empty to generate from the name" />
+          <SlugField from="name.en" defaultValue={c?.slug} path="/coffees/" />
         </div>
       </Section>
 
