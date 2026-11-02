@@ -4,6 +4,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { setCoffeeFlags } from "@/server/content-actions";
+import { useCan } from "./staff-context";
 
 /**
  * Inline availability / publish controls on the coffees table. The control
@@ -29,6 +30,7 @@ export function CoffeeRowActions({
   options?: { value: string; label: string }[];
 }) {
   const [pending, start] = useTransition();
+  const allowed = useCan("content.edit");
   const live = part === "published" ? published : status;
   const [requested, setRequested] = useState<string | boolean | null>(null);
   const [shown, setShown] = useOptimistic<string | boolean>(requested ?? live);
@@ -58,7 +60,7 @@ export function CoffeeRowActions({
       <span className="inline-flex flex-col items-end">
         <Switch
           checked={shown as boolean}
-          disabled={pending}
+          disabled={pending || !allowed}
           onCheckedChange={(v) => save(v)}
           aria-label={shown ? "Published: ask to hide" : "Hidden: ask to publish"}
         />
@@ -68,7 +70,7 @@ export function CoffeeRowActions({
 
   return (
     <span className="block">
-      <select value={shown as string} disabled={pending} onChange={(e) => save(e.target.value)} aria-label="Availability" className="native-select">
+      <select value={shown as string} disabled={pending || !allowed} onChange={(e) => save(e.target.value)} aria-label="Availability" className="native-select">
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}

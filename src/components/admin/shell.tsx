@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand";
 import { BrandLogoView, type AdminBrand } from "./brand-view";
+import { PermissionsProvider } from "./staff-context";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { DAILY, GROUPS, isActive, type AdminNavItem } from "@/lib/admin-nav";
 import { cn } from "@/lib/utils";
@@ -169,7 +170,7 @@ export function AdminShell({
       )}
 
       <main id="main" className="flex-1">
-        {children}
+        <PermissionsProvider value={staff.permissions}>{children}</PermissionsProvider>
       </main>
     </div>
   );
