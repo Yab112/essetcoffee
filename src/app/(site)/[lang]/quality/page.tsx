@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Img } from "@/components/site/img";
 import { Altitude, PhotoHero, Rich, SectionHead, TextLink } from "@/components/site/parts";
 import { getCoffees } from "@/lib/data/site";
-import { getDictionary, LOCALE_META, LOCALES, resolveLocale, tr } from "@/lib/i18n";
+import { fmt, getDictionary, LOCALE_META, LOCALES, resolveLocale, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
 import { getMedia } from "@/lib/content/media";
 
@@ -22,10 +23,34 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/quality">)
 // Upper bound of each grade's defect range, in the order of the grades list.
 const GRADE_MAX = [3, 12, 25, 45, 100];
 
+/** Fifty marks for 0–100 defects (two per mark); the grade's range is inked in. */
+function DefectScale({ from, to, specialty }: { from: number; to: number; specialty: boolean }) {
+  return (
+    <svg viewBox="0 0 200 18" preserveAspectRatio="none" className="block h-[18px] w-full max-w-[34rem]" aria-hidden>
+      {Array.from({ length: 50 }, (_, k) => {
+        const lo = k * 2;
+        const on = lo + 1 >= from && lo <= to;
+        return (
+          <rect
+            key={k}
+            x={k * 4}
+            y={on ? 0 : 6}
+            width="1.6"
+            height={on ? 18 : 12}
+            className={on ? (specialty ? "fill-forest" : "fill-sun-ink") : "fill-ink/20"}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
 export default async function QualityPage({ params }: PageProps<"/[lang]/quality">) {
   const locale = await resolveLocale(params);
   const [t, coffees, m] = await Promise.all([getDictionary(locale), getCoffees(), getMedia()]);
   const q = t.quality;
+  const lotsByGrade = new Map<string, number>();
+  for (const c of coffees) if (c.status !== "sold_out") lotsByGrade.set(c.grade, (lotsByGrade.get(c.grade) ?? 0) + 1);
   // A real lot from the offer list as the traceability example: the first
   // featured lot that names its washing station or farm, else any lot.
   const example =
@@ -51,46 +76,90 @@ export default async function QualityPage({ params }: PageProps<"/[lang]/quality
         </ol>
       </section>
 
-      {/* Grades as a scale of defects */}
+      {/* Grades as a spec sheet: a ladder from G1 to G5, defects drawn as marks on one 0–100 scale */}
       <section className="bg-mist py-14 md:py-20">
         <div className="wrap">
           <SectionHead label={t.common.grade} title={q.gradingTitle} body={q.gradingBody} />
           <div className="reveal mt-10 md:mt-14">
-            <div className="flex justify-between text-xs text-ink-mute">
-              <span>{q.scaleLabel}</span>
-              <span className="flex gap-5">
-                <span className="flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-forest" />
-                  {q.specialty}
-                </span>
-                <span className="flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-sun" />
-                  {q.commercial}
-                </span>
-              </span>
-            </div>
-            <ol className="mt-6 border-t border-line">
-              {q.grades.map((g, i) => {
-                const from = i === 0 ? 0 : GRADE_MAX[i - 1] + 1;
-                const to = GRADE_MAX[i];
-                return (
-                  <li key={g.grade} className="grid grid-cols-[3.5rem_1fr] items-center gap-x-5 gap-y-3 border-b border-line py-5 md:grid-cols-[6rem_1fr_minmax(0,22rem)] md:gap-x-8">
-                    <span className="num font-display text-[2.2rem] leading-none md:text-[3rem]">{g.grade}</span>
-                    {/* Bar: where this grade sits on a 0–100 defect axis */}
-                    <div className="relative h-2.5 rounded-full bg-paper" dir="ltr">
-                      <div
-                        className={`absolute inset-y-0 rounded-full ${i < 2 ? "bg-forest" : "bg-sun"}`}
-                        style={{ left: `${from}%`, width: `${Math.max(to - from, 2)}%` }}
-                      />
-                      <span className="num absolute top-4 text-[0.7rem] text-ink-mute" style={{ left: `${from}%` }}>
-                        {from}–{to}
+            <table className="ladder w-full border-collapse text-[0.95rem]">
+              <caption className="sr-only">{q.gradingTitle}</caption>
+              <thead>
+                <tr className="border-b border-ink/70 text-start text-[0.68rem] font-semibold tracking-[0.12em] text-ink-mute uppercase">
+                  <th scope="col" className="w-[5.5rem] py-3 text-start md:w-[7rem]">
+                    {t.common.grade}
+                  </th>
+                  <th scope="col" className="py-3 text-start">
+                    {q.scaleLabel}
+                  </th>
+                  <th scope="col" className="hidden py-3 text-start md:table-cell">
+                    {t.common.cupScore}
+                  </th>
+                  <th scope="col" className="hidden py-3 text-start lg:table-cell">
+                    {q.colUse}
+                  </th>
+                  <th scope="col" className="hidden py-3 text-end md:table-cell">
+                    {q.colOffer}
+                  </th>
+                </tr>
+              </thead>
+              {[
+                { name: q.specialty, rows: q.grades.slice(0, 2), from: 0 },
+                { name: q.commercial, rows: q.grades.slice(2), from: 2 },
+              ].map((group) => (
+                <tbody key={group.name} data-stagger>
+                  <tr>
+                    <th scope="rowgroup" colSpan={5} className="pt-8 pb-3 text-start">
+                      <span className="flex items-center gap-4">
+                        <span className="font-display text-xl italic">{fmt(q.gradeGroup, { a: group.name })}</span>
+                        <span aria-hidden className="h-px flex-1 bg-line" />
                       </span>
-                    </div>
-                    <p className="col-span-2 leading-relaxed text-ink-soft md:col-span-1">{g.body}</p>
-                  </li>
-                );
-              })}
-            </ol>
+                    </th>
+                  </tr>
+                  {group.rows.map((g, k) => {
+                    const i = group.from + k;
+                    const from = i === 0 ? 0 : GRADE_MAX[i - 1] + 1;
+                    const to = GRADE_MAX[i];
+                    const lots = lotsByGrade.get(g.grade) ?? 0;
+                    const offer = lots ? (
+                      <Link href={href(locale, "/coffees")} className="link font-semibold text-forest">
+                        {fmt(q.offerLots, { n: lots })}
+                      </Link>
+                    ) : (
+                      <span className="text-ink-mute">{q.offerRequest}</span>
+                    );
+                    return (
+                      <tr key={g.grade} className="ladder-row border-t border-line align-top">
+                        <th scope="row" className="py-5 text-start align-top">
+                          <span className="num block font-display text-[2.4rem] leading-none font-normal md:text-[3.2rem]">{g.grade}</span>
+                        </th>
+                        <td className="py-5 pe-4 md:pe-10">
+                          <DefectScale from={from} to={to} specialty={i < 2} />
+                          <p className="num mt-2 text-[0.8rem] text-ink-soft">
+                            <span className="font-semibold text-ink">
+                              {from}–{to}
+                            </span>{" "}
+                            · {g.body.replace(/^[^.。።]*[.。።]\s*/, "")}
+                          </p>
+                          {/* Phones: the columns that don't fit, as lines. */}
+                          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[0.85rem] md:hidden">
+                            <dt className="text-ink-mute">{t.common.cupScore}</dt>
+                            <dd className="num">{g.cup}</dd>
+                            <dt className="text-ink-mute">{q.colUse}</dt>
+                            <dd>{g.use}</dd>
+                            <dt className="text-ink-mute">{q.colOffer}</dt>
+                            <dd>{offer}</dd>
+                          </dl>
+                        </td>
+                        <td className="num hidden py-5 pe-6 font-display text-2xl whitespace-nowrap md:table-cell">{g.cup}</td>
+                        <td className="hidden max-w-[18rem] py-5 pe-6 leading-relaxed text-ink-soft lg:table-cell">{g.use}</td>
+                        <td className="hidden py-5 text-end whitespace-nowrap md:table-cell">{offer}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              ))}
+            </table>
+            <p className="mt-6 text-xs text-ink-mute">{q.scaleNote}</p>
           </div>
         </div>
       </section>

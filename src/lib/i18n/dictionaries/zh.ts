@@ -22,6 +22,7 @@ const zh: Dictionary = {
     close: "关闭",
     language: "语言",
     skip: "跳至正文",
+    meeting: "预约会议",
   },
   common: {
     viewAll: "查看全部",
@@ -60,13 +61,20 @@ const zh: Dictionary = {
   tier: { specialty: "精品", premium: "优质", commercial: "商业" },
   months: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
   home: {
-    heroEyebrow: "埃塞俄比亚咖啡生豆 · 始于 2004 年",
+    heroEyebrow: "埃塞俄比亚生豆 · 西达摩本萨",
     heroTitle: "来自咖啡发源地的高原。",
     heroBody:
       "我们出口来自埃塞俄比亚核心产区的精品与商业阿拉比卡咖啡——可追溯至自有农场和合作水洗站，发往中东、亚洲、欧洲和北美的烘焙商。",
     heroPrimary: "查看当季报价",
     heroSecondary: "索取样品",
     heroCaption: "咖啡森林上空的日出，埃塞俄比亚",
+    heroLine: "家族在本萨种植 {ha} 公顷，从亚的斯亚贝巴和迪拜出口。",
+    railSince: "始于 {year}",
+    railFarm: "自有农场 {ha} 公顷",
+    railPlace: "西达摩本萨",
+    scrollCue: "向下滚动",
+    videoPause: "暂停视频",
+    videoPlay: "播放视频",
     factsTrading: "立足埃塞俄比亚开展贸易",
     factsCoffee: "出口咖啡",
     factsFarm: "公顷，本萨自有农场",
@@ -84,6 +92,7 @@ const zh: Dictionary = {
     offerBody: "我们当前在售咖啡的规格、风味与供应情况。将批次加入样品清单，我们会通过快递寄送样品。",
     offerNow: "个批次现可供应",
     offerAll: "查看完整报价单",
+    offerMeta: "{n} 个批次 · {r} 个产区 · 更新于 {date}",
     originsLabel: "产区",
     originsTitle: "七大产区，各具风味。",
     originsBody: "海拔、土壤和处理法对埃塞俄比亚咖啡风味的影响，几乎胜过世界上任何地方。以下是我们采购的产区。",
@@ -101,6 +110,9 @@ const zh: Dictionary = {
     calendarTitle: "埃塞俄比亚咖啡的流转周期。",
     calendarBody: "以下为典型年份。具体时间因海拔和降雨而异——欢迎咨询本季供应情况。",
     calendarRows: { harvest: "采收", drying: "处理与干燥", shipping: "出口装运" },
+    calendarPeak: "高峰月份",
+    calendarShoulder: "首尾月份",
+    calendarLegend: "图例",
     mapOrigin: "埃塞俄比亚",
     introPoints: [{"title": "家族企业", "body": "由 Esete Barega 创立并领导；自 2004 年起从埃塞俄比亚开展贸易。"}, {"title": "自有庄园", "body": "位于西达摩本萨的 150 公顷庄园，并与合作水洗站协作。"}, {"title": "各个等级", "body": "从精品微批次到商业等级，每种咖啡都有公平的市场。"}],
     introGloss: "阿姆哈拉语名词 · 价值",
@@ -196,11 +208,11 @@ const zh: Dictionary = {
     gradingTitle: "埃塞俄比亚出口等级",
     gradingBody: "埃塞俄比亚咖啡生豆根据 300 克样品中的瑕疵数量及杯测品质进行分级。1 级和 2 级为精品级；3 至 5 级通常用于商业项目和拼配。",
     grades: [
-      { grade: "G1", body: "0–3 个瑕疵。精品级——杯中干净度出众。" },
-      { grade: "G2", body: "4–12 个瑕疵。精品级——干净且风味鲜明。" },
-      { grade: "G3", body: "13–25 个瑕疵。高品质商业级。" },
-      { grade: "G4", body: "26–45 个瑕疵。商业级，适合拼配。" },
-      { grade: "G5", body: "46–100 个瑕疵。商业基础豆。" },
+      { grade: "G1", body: "0–3 个瑕疵。精品级——杯中干净度出众。", cup: "86+", use: "单一产区意式与手冲、比赛批次" },
+      { grade: "G2", body: "4–12 个瑕疵。精品级——干净且风味鲜明。", cup: "84–86", use: "精品菜单与高端单一产区" },
+      { grade: "G3", body: "13–25 个瑕疵。高品质商业级。", cup: "82–84", use: "高端拼配与门店意式" },
+      { grade: "G4", body: "26–45 个瑕疵。商业级，适合拼配。", cup: "80–82", use: "拼配与大型烘焙项目" },
+      { grade: "G5", body: "46–100 个瑕疵。商业基础豆。", cup: "80 以下", use: "商业基础拼配" },
     ],
     traceTitle: "可向您的客户展示的可追溯性",
     traceBody: "每个批次我们都会提供产区、具体产地或水洗站、海拔、处理法和产季信息。来自本萨自有农场的咖啡更可追溯到具体地块。欢迎咨询您所在市场所需的文件——包括对欧盟零毁林法规（EUDR）尽职调查的支持。",
@@ -209,6 +221,12 @@ const zh: Dictionary = {
     scaleLabel: "每 300 克样品瑕疵数",
     specialty: "精品级",
     commercial: "商业级",
+    colUse: "典型用途",
+    colOffer: "Eset 供应",
+    offerLots: "现有 {n} 个",
+    offerRequest: "按需提供",
+    gradeGroup: "{a}等级",
+    scaleNote: "每个刻度代表 2 个瑕疵，范围 0–100",
     passportTitle: "可追溯的批次",
     passportBody: "这是伴随每个批次的记录，从水洗站一直到您的烘焙厂。",
     passportStation: "水洗站 / 庄园",
@@ -412,6 +430,7 @@ const zh: Dictionary = {
     invalid: "请检查必填项：姓名和有效的电子邮箱。",
     browse: "浏览供应清单",
     direct: "或直接联系我们",
+    meetingPrompt: "想直接沟通？选一个时间进行视频通话。",
     email_label: "电子邮箱",
     phone_label: "电话",
     whatsapp_label: "WhatsApp",
@@ -477,6 +496,39 @@ const zh: Dictionary = {
       unsubscribe: "退订",
       visit: "访问我们的网站",
     },
+  },
+  meeting: {
+    title: "预约会议",
+    heading: "与*为您发货的团队*直接交流。",
+    intro: "与我们的出口团队进行 30 分钟视频通话。我们会介绍本季批次、价格和装运窗口，并为您的实验室安排样品。",
+    expectTitle: "会议内容",
+    expect: [
+      {
+        title: "您将见到",
+        body: "我们在亚的斯亚贝巴的出口团队，通常还有我们的创始人。海湾地区买家可与迪拜办公室会面。"
+      },
+      {
+        title: "我们将讨论",
+        body: "您的杯测风味与采购量、当前批次与等级、FOB 价格、装运期与单证。"
+      },
+      {
+        title: "语言",
+        body: "英语、阿姆哈拉语和阿拉伯语。中文可提前安排——预约时请告知。"
+      },
+      {
+        title: "时区",
+        body: "日历会按您所在时区显示时间。我们使用东非时间（UTC+3）和海湾时间（UTC+4）。"
+      }
+    ],
+    calendarTitle: "选择时间",
+    calendarBody: "选择适合您的时段，您将收到含视频链接的确认邮件。",
+    show: "查看可预约时间",
+    loading: "正在加载日历…",
+    open: "在新标签页中打开日历",
+    noCalendarTitle: "申请会议",
+    noCalendarBody: "告诉我们您方便的时间和所在时区，我们会在一个工作日内发送邀请。",
+    offices: "我们的办公室",
+    direct: "更想写邮件？"
   },
   notFound: { title: "页面未找到", body: "您访问的页面已移动或不存在。", home: "返回首页" },
 };
