@@ -3,18 +3,18 @@ import { Suspense } from "react";
 import { StaffActions, StaffRolesForm } from "@/components/admin/access-forms";
 import { NoAccess, Panel, relTime, StatusBadge } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { AREAS, permissionDef } from "@/lib/access/permissions";
 import { STAFF_STATUS } from "@/lib/access/labels";
 import { pickableRoles } from "@/lib/access/pick-roles";
 import { can, requireStaff } from "@/lib/access/staff";
 import { getStaffMember, listRoles } from "@/lib/data/access";
+import { CardsSkeleton, HeaderSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Staff member" };
 
 export default function StaffMemberPage({ params }: PageProps<"/admin/access/staff/[id]">) {
   return (
-    <Suspense fallback={<PageBody><Skeleton className="h-96" /></PageBody>}>
+    <Suspense fallback={<><HeaderSkeleton back /><PageBody><CardsSkeleton count={3} /></PageBody></>}>
       <Member params={params} />
     </Suspense>
   );

@@ -2,10 +2,10 @@ import { Suspense } from "react";
 import { AuthForm } from "@/components/admin/auth-form";
 import { Panel } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { AREAS, permissionDef } from "@/lib/access/permissions";
 import { PASSWORD_RULE, requireStaff } from "@/lib/access/staff";
 import { changePassword } from "@/server/auth-actions";
+import { FormSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Your account" };
 
@@ -13,7 +13,7 @@ export default function AccountPage() {
   return (
     <>
       <PageHeader title="Your account" am="የእርስዎ መለያ" description="Your details, what you can do in the admin, and your password." />
-      <Suspense fallback={<PageBody><Skeleton className="h-64" /></PageBody>}>
+      <Suspense fallback={<PageBody><FormSkeleton sections={2} /></PageBody>}>
         <Account />
       </Suspense>
     </>

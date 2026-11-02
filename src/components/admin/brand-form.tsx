@@ -2,9 +2,10 @@
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { uploadPhoto } from "@/lib/upload-client";
+import { cn } from "@/lib/utils";
+import { useMarkDirty } from "./form-kit";
 
 /** Logo picker with live previews on paper and over a dark photo. Posts as part of ContentForm. */
 export function BrandFields({ initial, uploads }: { initial: { logo: string; style: "mono" | "original"; logoWidth: number; logoHeight: number }; uploads: boolean }) {
@@ -12,7 +13,9 @@ export function BrandFields({ initial, uploads }: { initial: { logo: string; sty
   const [style, setStyle] = useState(initial.style);
   const [size, setSize] = useState({ w: initial.logoWidth, h: initial.logoHeight });
   const [progress, setProgress] = useState<number | null>(null);
+  const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const markDirty = useMarkDirty();
 
   const onFile = async (file?: File) => {
     if (!file) return;
@@ -21,6 +24,8 @@ export function BrandFields({ initial, uploads }: { initial: { logo: string; sty
       const r = await uploadPhoto(file, setProgress);
       setLogo(r.url);
       if (r.width && r.height) setSize({ w: r.width, h: r.height });
+      markDirty();
+      toast.success("Logo uploaded", { description: "Check the previews, then send it for approval." });
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -59,16 +64,58 @@ export function BrandFields({ initial, uploads }: { initial: { logo: string; sty
           {preview(true)}
         </div>
       </div>
+      {uploads && (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => progress === null && fileRef.current?.click()}
+          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), fileRef.current?.click())}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            onFile(e.dataTransfer.files?.[0]);
+          }}
+          className={cn(
+            "flex cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed px-4 py-6 text-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            dragging ? "border-primary bg-primary/5" : "hover:border-foreground/30 hover:bg-muted/40",
+          )}
+        >
+          <input ref={fileRef} type="file" accept="image/png,image/svg+xml,image/webp" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+          {progress !== null ? (
+            <div className="w-full max-w-xs">
+              <p className="text-xs text-muted-foreground tabular-nums">Uploading {Math.round(progress * 100)}%</p>
+              <div className="mt-1.5 h-1 bg-border">
+                <div className="h-full bg-primary transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
+              </div>
+            </div>
+          ) : (
+            <>
+              <p className="text-sm">
+                Drag a new logo here, or <span className="font-medium text-primary underline underline-offset-2">choose a file</span>
+              </p>
+              <p className="text-xs text-muted-foreground">PNG or SVG with a transparent background works best</p>
+            </>
+          )}
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-2">
-        {uploads && (
-          <>
-            <input ref={fileRef} type="file" accept="image/png,image/svg+xml,image/webp" hidden onChange={(e) => onFile(e.target.files?.[0])} />
-            <Button type="button" size="sm" variant="outline" disabled={progress !== null} onClick={() => fileRef.current?.click()}>
-              {progress !== null ? `Uploading ${Math.round(progress * 100)}%` : "Upload a new logo"}
-            </Button>
-          </>
-        )}
-        <Input value={logo} onChange={(e) => setLogo(e.target.value)} aria-label="Logo link" className="h-8 max-w-md text-xs" />
+        <label htmlFor="logo-link" className="text-[11px] text-muted-foreground">
+          {uploads ? "Or a link to the logo" : "Link to the logo"}
+        </label>
+        <Input
+          id="logo-link"
+          value={logo}
+          onChange={(e) => {
+            setLogo(e.target.value);
+            markDirty();
+          }}
+          className="h-8 max-w-md text-xs"
+        />
       </div>
       <fieldset className="space-y-2">
         <legend className="text-[13px] font-medium">How it is shown</legend>

@@ -6,10 +6,10 @@ import { InquiryStatusBadge, KindBadge, LotChips } from "@/components/admin/inqu
 import { EmptyState, relTime } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { adminListInquiries, parseInquiryFilters } from "@/lib/data/admin-content";
 import type { Inquiry } from "@/lib/db/content-entities";
 import { cn } from "@/lib/utils";
+import { Bone, TableSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Inquiries" };
 
@@ -22,10 +22,10 @@ export default function InquiriesPage({ searchParams }: PageProps<"/admin/inquir
         <Header />
       </Suspense>
       <PageBody className="space-y-5">
-        <Suspense fallback={<Skeleton className="h-20 w-full" />}>
+        <Suspense fallback={<div className="space-y-3"><Bone className="h-8 w-full max-w-xl" /><Bone className="h-7 w-80 max-w-full" /></div>}>
           <InquiryFilters />
         </Suspense>
-        <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+        <Suspense fallback={<TableSkeleton rows={10} cols={7} />}>
           <InquiryTable searchParams={searchParams as Promise<SP>} />
         </Suspense>
       </PageBody>
@@ -93,13 +93,13 @@ async function InquiryTable({ searchParams }: { searchParams: Promise<SP> }) {
         <table className="admin-table">
           <thead>
             <tr>
-              <th>Type</th>
+              <th className="hidden sm:table-cell">Type</th>
               <th>Buyer</th>
-              <th>Country → port</th>
-              <th>Lots</th>
-              <th>Volume</th>
+              <th className="hidden md:table-cell">Country → port</th>
+              <th className="hidden lg:table-cell">Lots</th>
+              <th className="hidden xl:table-cell">Volume</th>
               <th>Status</th>
-              <th className="text-end">Received</th>
+              <th className="hidden text-end sm:table-cell">Received</th>
             </tr>
           </thead>
           <tbody>
@@ -128,7 +128,7 @@ function Row({ i }: { i: Inquiry }) {
   const isNew = i.status === "new";
   return (
     <tr className="relative">
-      <td>
+      <td className="hidden sm:table-cell">
         <KindBadge kind={i.kind} />
       </td>
       <td className="max-w-64">
@@ -142,10 +142,13 @@ function Row({ i }: { i: Inquiry }) {
             <span className="truncate">{i.name}</span>
             {i.company && <span className="truncate font-normal text-muted-foreground">· {i.company}</span>}
           </span>
-          <span className="block truncate text-[11px] text-muted-foreground">{i.email}</span>
+          <span className="block truncate text-[11px] text-muted-foreground">
+            <span className="sm:hidden">{relTime(i.createdAt)} · </span>
+            {i.email}
+          </span>
         </Link>
       </td>
-      <td className="text-muted-foreground">
+      <td className="hidden text-muted-foreground md:table-cell">
         {i.country || i.destination ? (
           <span className="whitespace-nowrap">
             {i.country ?? "—"}
@@ -155,14 +158,14 @@ function Row({ i }: { i: Inquiry }) {
           "—"
         )}
       </td>
-      <td>
+      <td className="hidden lg:table-cell">
         <LotChips lots={i.lots} />
       </td>
-      <td className="whitespace-nowrap text-muted-foreground">{i.volume ?? "—"}</td>
+      <td className="hidden whitespace-nowrap text-muted-foreground xl:table-cell">{i.volume ?? "—"}</td>
       <td>
         <InquiryStatusBadge status={i.status} />
       </td>
-      <td className="text-end whitespace-nowrap text-muted-foreground" title={new Date(i.createdAt).toLocaleString("en-GB")}>
+      <td className="hidden text-end whitespace-nowrap text-muted-foreground sm:table-cell" title={new Date(i.createdAt).toLocaleString("en-GB")}>
         {relTime(i.createdAt)}
       </td>
     </tr>

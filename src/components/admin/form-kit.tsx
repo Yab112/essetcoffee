@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createContext, useActionState, useContext, useRef, useState, useTransition } from "react";
-import { ArrowDown, ArrowUp, Link2, Loader2, Trash2, X } from "lucide-react";
+import { createContext, useActionState, useCallback, useContext, useEffect, useRef, useState, useTransition } from "react";
+import { ArrowDown, ArrowUp, Link2, Loader2, Trash2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,11 +14,16 @@ import { cn } from "@/lib/utils";
 import { uploadPhoto } from "@/lib/upload-client";
 import type { ActionResult, SaveState } from "@/server/content-actions";
 import { Notice, relTime } from "./kit";
+import { useCan } from "./staff-context";
 
 // Building blocks for every content editor in the admin. Inputs are plain
 // named form fields, so a whole editor posts as one FormData to a server action.
 
 const IssuesContext = createContext<Record<string, string>>({});
+const DirtyContext = createContext<() => void>(() => {});
+
+/** For fields whose value lives in state (photos, switches): tell the form something changed. */
+export const useMarkDirty = () => useContext(DirtyContext);
 
 export type WaitingChange = { id: string; by: string; at: string; mine: boolean };
 
@@ -28,6 +34,7 @@ export function ContentForm({
   children,
   aside,
   waiting,
+  perm = "content.edit",
 }: {
   action: (s: SaveState, f: FormData) => Promise<SaveState>;
   id?: string;
@@ -37,48 +44,154 @@ export function ContentForm({
   aside?: React.ReactNode;
   /** A change to this item already waiting for approval. */
   waiting?: WaitingChange | null;
+  /** Permission needed to send changes; without it the form is read-only. */
+  perm?: string;
 }) {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const formRef = useRef<HTMLFormElement>(null);
+  const allowed = useCan(perm);
+  // A refused or failed save comes back as a message on the form instead of an error page.
+  const [state, formAction, pending] = useActionState(async (prev: SaveState, f: FormData): Promise<SaveState> => {
+    try {
+      return await action(prev, f);
+    } catch (err) {
+      if (typeof (err as { digest?: unknown })?.digest === "string" && (err as { digest: string }).digest.startsWith("NEXT_")) throw err;
+      return { error: "This wasn’t sent. You may not have permission to change this; your roles are on your account page." };
+    }
+  }, undefined);
+  const [dirty, setDirty] = useState(false);
+  useUnsavedGuard(dirty && !pending && allowed);
+
+  // Report each result once: a toast, and on problems jump to the first marked field.
+  const [seen, setSeen] = useState<SaveState>(undefined);
+  if (state !== seen) {
+    setSeen(state);
+    if (state?.ok) setDirty(false);
+  }
+  useEffect(() => {
+    if (!state) return;
+    if (state.ok) toast.success(state.pending ? "Sent for approval" : "Saved", { description: state.pending ? "It goes live once a second person approves it." : undefined });
+    else if (state.error) toast.error(state.error);
+    else if (state.issues) {
+      toast.error("Some fields need attention", { description: "They are marked in red." });
+      formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+    }
+  }, [state]);
+
+  const submitLabel = pending ? "Sending…" : "Send for approval";
+  const markDirty = useCallback(() => setDirty(true), []);
+  const leave = () => {
+    if (dirty && !window.confirm("You have unsaved changes. Leave this page without sending them?")) return;
+    setDirty(false);
+    router.push(listHref);
+  };
 
   return (
     <IssuesContext.Provider value={state?.issues ?? {}}>
-      {waiting && (
-        <Notice tone="warning" className="mb-6">
-          {waiting.mine ? "Your change" : `A change by ${waiting.by}`} to this is waiting for approval (asked {relTime(waiting.at)}).{" "}
-          {waiting.mine ? "Saving again replaces it with the new version." : "It needs a decision before anyone else can change this."}{" "}
-          <a href={`/admin/approvals?box=${waiting.mine ? "mine" : "waiting"}#${waiting.id}`} className="font-semibold underline">
-            See the request
-          </a>
-        </Notice>
-      )}
-      <form action={formAction} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        {id && <input type="hidden" name="id" value={id} />}
-        <div className="min-w-0 space-y-6">{children}</div>
-        <div className="space-y-6">
-          <div className="space-y-4 border bg-card p-4 lg:sticky lg:top-28">
-            {aside}
-            <div className="space-y-3 border-t pt-4">
-              {state?.ok && <Notice tone={state.pending ? "neutral" : "good"}>{state.message ?? "Saved."}</Notice>}
-              {state?.error && <Notice tone="critical">{state.error}</Notice>}
-              <div className="flex gap-2">
-                <Button type="submit" disabled={pending} className="flex-1">
-                  {pending && <Loader2 className="animate-spin" />}
-                  {pending ? "Sending…" : "Send for approval"}
-                </Button>
-                <Button type="button" variant="outline" onClick={() => router.push(listHref)}>
-                  {state?.ok ? "Back" : "Cancel"}
-                </Button>
+      <DirtyContext.Provider value={markDirty}>
+        {waiting && (
+          <Notice tone="warning" className="mb-6">
+            {waiting.mine ? "Your change" : `A change by ${waiting.by}`} to this is waiting for approval (asked {relTime(waiting.at)}).{" "}
+            {waiting.mine ? "Saving again replaces it with the new version." : "It needs a decision before anyone else can change this."}{" "}
+            <Link href={`/admin/approvals?box=${waiting.mine ? "mine" : "waiting"}#${waiting.id}`} className="font-semibold underline">
+              See the request
+            </Link>
+          </Notice>
+        )}
+        <form
+          ref={formRef}
+          action={formAction}
+          onInput={() => setDirty(true)}
+          onChange={() => setDirty(true)}
+          className="grid gap-6 pb-20 lg:grid-cols-[minmax(0,1fr)_20rem] lg:pb-0"
+        >
+          {id && <input type="hidden" name="id" value={id} />}
+          <div className="min-w-0 space-y-6">{children}</div>
+          <div className="space-y-6">
+            <div className="space-y-4 border bg-card p-4 lg:sticky lg:top-28">
+              {aside}
+              <div className={cn("space-y-3", aside ? "border-t pt-4" : undefined)}>
+                {state?.ok && state.pending && !dirty ? (
+                  <div role="status" className="border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-950 dark:text-amber-100">
+                    <p className="font-semibold">Waiting for a second person</p>
+                    <p className="mt-1 leading-relaxed">{state.message} You can follow it under Approvals → My requests.</p>
+                    <Link href="/admin/approvals?box=mine" className="mt-2 inline-block font-semibold underline">
+                      Open my requests ›
+                    </Link>
+                  </div>
+                ) : state?.ok && !dirty ? (
+                  <Notice tone="good">{state.message ?? "Saved."}</Notice>
+                ) : null}
+                {state?.error && <Notice tone="critical">{state.error}</Notice>}
+                {!allowed && <Notice tone="neutral">You can look at this but not change it. Ask an owner if you need to make changes.</Notice>}
+                {dirty && !pending && allowed && (
+                  <p className="flex items-center gap-1.5 text-[11px] font-medium text-amber-800 dark:text-amber-300">
+                    <span aria-hidden className="size-1.5 rounded-full bg-amber-500" /> Unsaved changes
+                  </p>
+                )}
+                <div className="hidden gap-2 lg:flex">
+                  <Button type="submit" disabled={pending || !allowed} className="flex-1">
+                    {pending && <Loader2 className="animate-spin" />}
+                    {submitLabel}
+                  </Button>
+                  <Button type="button" variant="outline" onClick={leave}>
+                    {state?.ok && !dirty ? "Back" : "Cancel"}
+                  </Button>
+                </div>
+                <p className="text-[11px] leading-relaxed text-muted-foreground">
+                  Changes to the website go live after a second person approves them in Approvals.
+                </p>
               </div>
-              <p className="text-[11px] leading-relaxed text-muted-foreground">
-                Changes to the website go live after a second person approves them in Approvals.
-              </p>
             </div>
           </div>
-        </div>
-      </form>
+          {/* Phones: the actions stay in reach at the bottom of the screen. */}
+          <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t bg-card px-4 py-2.5 lg:hidden">
+            <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
+              {!allowed ? "View only" : dirty ? "Unsaved changes" : state?.ok && state.pending ? "Waiting for approval" : "No changes yet"}
+            </span>
+            <Button type="button" variant="outline" size="sm" onClick={leave}>
+              {state?.ok && !dirty ? "Back" : "Cancel"}
+            </Button>
+            <Button type="submit" size="sm" disabled={pending || !allowed}>
+              {pending && <Loader2 className="animate-spin" />}
+              {submitLabel}
+            </Button>
+          </div>
+        </form>
+      </DirtyContext.Provider>
     </IssuesContext.Provider>
   );
+}
+
+/**
+ * Warns before leaving a form with unsaved changes: closing or reloading the
+ * tab (the browser's own prompt) and clicking any in-app link (a confirm).
+ */
+export function useUnsavedGuard(active: boolean) {
+  useEffect(() => {
+    if (!active) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || a.hasAttribute("download") || a.href.startsWith("mailto:")) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search)) return;
+      if (!window.confirm("You have unsaved changes. Leave this page without sending them?")) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [active]);
 }
 
 export function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
@@ -187,13 +300,21 @@ export function SelectField({
 
 export function SwitchField({ label, hint, name, defaultChecked }: { label: string; hint?: string; name: string; defaultChecked?: boolean }) {
   const [on, setOn] = useState(!!defaultChecked);
+  const markDirty = useMarkDirty();
   return (
     <div className="flex items-start justify-between gap-4">
       <div>
         <p className="text-[13px] font-medium">{label}</p>
         {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
       </div>
-      <Switch checked={on} onCheckedChange={setOn} aria-label={label} />
+      <Switch
+        checked={on}
+        onCheckedChange={(v) => {
+          setOn(v);
+          markDirty();
+        }}
+        aria-label={label}
+      />
       <input type="hidden" name={name} value={on ? "true" : "false"} />
     </div>
   );
@@ -287,7 +408,12 @@ export function ImagesField({
   max?: number;
   uploads: boolean;
 }) {
-  const [urls, setUrls] = useState<string[]>(value);
+  const [urls, setUrlsState] = useState<string[]>(value);
+  const markDirty = useMarkDirty();
+  const setUrls: typeof setUrlsState = (v) => {
+    setUrlsState(v);
+    markDirty();
+  };
   const [paste, setPaste] = useState("");
   const [showLink, setShowLink] = useState(!uploads);
   const [queue, setQueue] = useState<{ id: number; name: string; progress: number }[]>([]);
@@ -340,7 +466,7 @@ export function ImagesField({
               {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of arbitrary URLs */}
               <img src={u.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_480/")} alt="" className={cn("w-full object-cover", max === 1 ? "aspect-[16/9]" : "aspect-[4/3]")} />
               {i === 0 && max > 1 && <span className="absolute start-2 top-2 bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">Main</span>}
-              <div className="absolute end-1.5 top-1.5 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+              <div className="absolute end-1.5 top-1.5 flex gap-1">
                 {max > 1 && (
                   <>
                     <IconBtn label="Move earlier" onClick={() => move(i, -1)} disabled={i === 0}>
@@ -391,13 +517,20 @@ export function ImagesField({
             onFiles(e.dataTransfer.files);
           }}
           className={cn(
-            "flex cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed px-4 py-7 text-center transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            "flex cursor-pointer flex-col items-center justify-center gap-1.5 border-2 border-dashed px-4 py-8 text-center transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
             dragging ? "border-primary bg-primary/5" : "hover:border-foreground/30 hover:bg-muted/40",
           )}
         >
           <input ref={fileRef} type="file" accept="image/*" multiple={max > 1} hidden onChange={(e) => onFiles(e.target.files)} />
-                    <p className="text-sm">
-            <span className="font-medium text-primary">Choose {max > 1 ? "photos" : "a photo"}</span> or drag {max > 1 ? "them" : "it"} here
+          <Upload aria-hidden className="size-5 text-muted-foreground" />
+          <p className="text-sm">
+            {dragging ? (
+              <span className="font-medium text-primary">Drop to upload</span>
+            ) : (
+              <>
+                Drag {max > 1 ? "photos" : "a photo"} here, or <span className="font-medium text-primary underline underline-offset-2">choose from this computer</span>
+              </>
+            )}
           </p>
           <p className="text-xs text-muted-foreground">JPG, PNG or WebP · large photos are resized automatically</p>
         </div>
@@ -458,6 +591,8 @@ export function DeleteButton({ action, what }: { action: () => Promise<ActionRes
   const [confirm, setConfirm] = useState(false);
   const [result, setResult] = useState<ActionResult | null>(null);
   const [pending, start] = useTransition();
+  const allowed = useCan("content.edit");
+  if (!allowed) return null;
   if (result?.ok) return <Notice>{result.message}</Notice>;
   if (!confirm)
     return (
@@ -475,7 +610,15 @@ export function DeleteButton({ action, what }: { action: () => Promise<ActionRes
           size="sm"
           className="bg-destructive/10 text-destructive hover:bg-destructive/20"
           disabled={pending}
-          onClick={() => start(async () => setResult(await action()))}
+          onClick={() =>
+            start(async () => {
+              try {
+                setResult(await action());
+              } catch {
+                setResult({ ok: false, error: "Could not send the request. Please try again." });
+              }
+            })
+          }
         >
           {pending && <Loader2 className="animate-spin" />} Ask to delete
         </Button>

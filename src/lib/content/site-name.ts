@@ -1,19 +1,25 @@
 import "server-only";
-import en from "@/lib/i18n/dictionaries/en";
+import { BUSINESS_NAME } from "@/components/brand";
+import { getBaseDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
 import { getCopyOverrides } from "./copy";
 
-// The business name as the website shows it: "Site name" under Website → Page
-// text → Site name & search, falling back to the translation file. Used for
-// email sender names, subjects and footers so a rename in the admin reaches
-// every email without a deploy.
+// The business name as staff typed it in the admin (Brand, stored as the
+// "Site name" text under Page text → Site name & search). Used wherever the
+// admin names the business, and for email sender names, subjects and
+// footers, so a rename shows everywhere at once.
 
+/**
+ * The site name (English by default), falling back to the built-in text,
+ * then the env name. Never throws: email alerts must still go out if the
+ * database is briefly unreachable.
+ */
 export async function getSiteName(locale: Locale = "en"): Promise<string> {
   try {
-    const meta = (await getCopyOverrides()).meta?.siteName;
-    return meta?.[locale]?.trim() || meta?.en?.trim() || en.meta.siteName;
+    const [overrides, base] = await Promise.all([getCopyOverrides(), getBaseDictionary(locale)]);
+    const meta = overrides.meta?.siteName;
+    return meta?.[locale]?.trim() || meta?.en?.trim() || base.meta.siteName || BUSINESS_NAME;
   } catch {
-    // No database (e.g. a broken connection while sending an alert): keep going.
-    return en.meta.siteName;
+    return BUSINESS_NAME;
   }
 }

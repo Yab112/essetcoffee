@@ -2,9 +2,9 @@ import { Suspense } from "react";
 import { NoAccess } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { RoleEditor } from "@/components/admin/role-editor";
-import { Skeleton } from "@/components/ui/skeleton";
 import { can, requireStaff } from "@/lib/access/staff";
 import { getRole } from "@/lib/data/access";
+import { CardsSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "New role" };
 
@@ -12,7 +12,7 @@ export default function NewRolePage({ searchParams }: PageProps<"/admin/access/r
   return (
     <>
       <PageHeader title="New role" am="አዲስ ሚና" crumbs={[{ label: "Roles", href: "/admin/access/roles" }]} description="Creating a role needs no approval: it grants nothing until someone is given it." />
-      <Suspense fallback={<PageBody><Skeleton className="h-96" /></PageBody>}>
+      <Suspense fallback={<PageBody><CardsSkeleton count={4} /></PageBody>}>
         <NewRole searchParams={searchParams} />
       </Suspense>
     </>

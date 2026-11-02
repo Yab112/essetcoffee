@@ -5,7 +5,7 @@ import { InquiryStatusBadge, KIND_LABELS, STATUS_LABELS } from "@/components/adm
 import { Notice, Panel, relTime, Stat, StatStrip } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { StatStripSkeleton, TableSkeleton } from "@/components/admin/skeletons";
 import { adminOverview } from "@/lib/data/admin-content";
 import { cn } from "@/lib/utils";
 
@@ -80,9 +80,9 @@ async function Overview() {
                 <thead>
                   <tr>
                     <th>Buyer</th>
-                    <th>Asked for</th>
+                    <th className="hidden sm:table-cell">Asked for</th>
                     <th>Status</th>
-                    <th className="text-end">Received</th>
+                    <th className="hidden text-end sm:table-cell">Received</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -94,7 +94,7 @@ async function Overview() {
                         </Link>
                         {r.company && <span className="block truncate text-[11px] text-muted-foreground">{r.company}</span>}
                       </td>
-                      <td className="text-muted-foreground">
+                      <td className="hidden text-muted-foreground sm:table-cell">
                         {KIND_LABELS[r.kind] ?? r.kind}
                         {r.country ? ` · ${r.country}` : ""}
                         {r.lots.length > 0 && <span className="block truncate font-mono text-[11px]">{r.lots.join(", ")}</span>}
@@ -102,7 +102,7 @@ async function Overview() {
                       <td>
                         <InquiryStatusBadge status={r.status} />
                       </td>
-                      <td className="text-end whitespace-nowrap text-muted-foreground">{relTime(r.createdAt)}</td>
+                      <td className="hidden text-end whitespace-nowrap text-muted-foreground sm:table-cell">{relTime(r.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -224,10 +224,12 @@ function Empty() {
 function OverviewSkeleton() {
   return (
     <div className="space-y-8">
-      <Skeleton className="h-20" />
+      <StatStripSkeleton />
       <div className="grid gap-8 lg:grid-cols-3">
-        <Skeleton className="h-80 lg:col-span-2" />
-        <Skeleton className="h-80" />
+        <div className="lg:col-span-2">
+          <TableSkeleton rows={6} cols={4} />
+        </div>
+        <TableSkeleton rows={5} cols={2} />
       </div>
     </div>
   );

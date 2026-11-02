@@ -37,7 +37,7 @@ export const GROUPS: AdminNavGroup[] = [
       { title: "Team", am: "ቡድን", url: "/admin/team", perm: "content.view", hint: "People on the About page" },
       { title: "Page text", am: "ጽሑፍ", url: "/admin/pages", perm: "content.view", hint: "Every text on every page, in four languages" },
       { title: "Photos", am: "ፎቶዎች", url: "/admin/photos", perm: "content.view", hint: "Hero, section and banner photos" },
-      { title: "Brand", am: "መለያ", url: "/admin/brand", perm: "content.view", hint: "The logo" },
+      { title: "Brand", am: "መለያ", url: "/admin/brand", perm: "content.view", hint: "Business name and logo" },
       { title: "Settings", am: "ቅንብሮች", url: "/admin/settings", perm: "settings.view", hint: "Contact, offices, social links" },
     ],
   },

@@ -3,10 +3,10 @@ import { Suspense } from "react";
 import { amFor, EmptyCard, PublishedDot, TableCaption, Thumb, WaitingBadge, WaitingNewNotice } from "@/components/admin/content-bits";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { adminListOrigins } from "@/lib/data/admin-content";
 import { waitingForList } from "@/lib/data/waiting";
 import en from "@/lib/i18n/dictionaries/en";
+import { TableSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Origins" };
 
@@ -23,7 +23,7 @@ export default function OriginsAdminPage() {
         </Button>
       </PageHeader>
       <PageBody>
-        <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+        <Suspense fallback={<TableSkeleton rows={7} cols={6} thumb />}>
           <OriginTable />
         </Suspense>
       </PageBody>
