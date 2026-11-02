@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -30,15 +30,17 @@ export function InquiryManage({
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState(adminNote ?? "");
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const step = PIPELINE.indexOf(status);
+  // Status and star switch at once; the server confirms in the background.
+  const [view, setView] = useOptimistic({ status, starred }, (cur, patch: { status?: InquiryStatus; starred?: boolean }) => ({ ...cur, ...patch }));
+  const step = PIPELINE.indexOf(view.status);
 
   const save = (key: string, patch: Parameters<typeof updateInquiry>[1], message: string) => {
     setBusy(key);
     start(async () => {
+      setView({ ...(patch.status && { status: patch.status }), ...(patch.starred !== undefined && { starred: patch.starred }) });
       try {
         await updateInquiry(id, patch);
         toast.success(message);
-        router.refresh();
       } catch {
         toast.error("Could not save. Please try again.");
       } finally {
@@ -57,18 +59,18 @@ export function InquiryManage({
             variant="ghost"
             size="sm"
             disabled={pending}
-            onClick={() => save("star", { starred: !starred }, starred ? "Unstarred" : "Starred")}
-            className={cn(starred && "text-amber-600 hover:text-amber-600")}
+            onClick={() => save("star", { starred: !view.starred }, view.starred ? "Unstarred" : "Starred")}
+            className={cn(view.starred && "text-amber-600 hover:text-amber-600")}
           >
-            {busy === "star" ? <Loader2 className="animate-spin" /> : <span aria-hidden>{starred ? "★" : "☆"}</span>}
-            {starred ? "Starred" : "Star"}
+            {busy === "star" ? <Loader2 className="animate-spin" /> : <span aria-hidden>{view.starred ? "★" : "☆"}</span>}
+            {view.starred ? "Starred" : "Star"}
           </Button>
         }
       >
         <ol className="-mx-2 -mt-2">
           {PIPELINE.map((s, idx) => {
             const done = step >= 0 && idx < step;
-            const current = s === status;
+            const current = s === view.status;
             return (
               <li key={s}>
                 <button
@@ -100,20 +102,20 @@ export function InquiryManage({
         <div className="-mx-4 -mb-4 mt-2 flex gap-2 border-t px-4 py-3">
           <Button
             type="button"
-            variant={status === "lost" ? "secondary" : "outline"}
+            variant={view.status === "lost" ? "secondary" : "outline"}
             size="sm"
             className="flex-1"
-            disabled={pending || status === "lost"}
+            disabled={pending || view.status === "lost"}
             onClick={() => save("lost", { status: "lost" }, "Marked as lost")}
           >
             {busy === "lost" && <Loader2 className="animate-spin" />} Lost
           </Button>
           <Button
             type="button"
-            variant={status === "archived" ? "secondary" : "outline"}
+            variant={view.status === "archived" ? "secondary" : "outline"}
             size="sm"
             className="flex-1"
-            disabled={pending || status === "archived"}
+            disabled={pending || view.status === "archived"}
             onClick={() => save("archived", { status: "archived" }, "Archived")}
           >
             {busy === "archived" && <Loader2 className="animate-spin" />} Archive

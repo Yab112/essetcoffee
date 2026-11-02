@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { deleteFeedback, updateFeedback, type FeedbackPatch } from "@/server/admin-actions";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { FEEDBACK_STATUSES, STATUS_LABELS, type FeedbackStatus } from "@/lib/validation";
+import { FEEDBACK_STATUSES, STATUS_LABELS, type FeedbackStatus } from "@/lib/feedback-status";
 import { ConfirmDelete, type Cat } from "./feedback-actions";
 import { Panel } from "./kit";
 
@@ -19,13 +19,16 @@ type Props = {
   weakAreas: string[];
 };
 
-export function FeedbackManagePanel({ feedback, categories, weakAreas }: Props) {
+export function FeedbackManagePanel({ feedback: live, categories, weakAreas }: Props) {
   const [pending, start] = useTransition();
+  // Buttons switch at once; the server confirms in the background.
+  const [feedback, patchView] = useOptimistic(live, (cur, p: FeedbackPatch) => ({ ...cur, ...p }) as Props["feedback"]);
   const [note, setNote] = useState(feedback.adminNote ?? "");
   const noteDirty = note !== (feedback.adminNote ?? "");
 
   const save = (patch: FeedbackPatch, msg = "Saved") =>
     start(async () => {
+      patchView(patch);
       try {
         await updateFeedback(feedback.id, patch);
         toast.success(msg);

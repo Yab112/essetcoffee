@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { createContext, useContext, useTransition } from "react";
 import { Archive, Check, CircleDot, Eye, MoreHorizontal, Star, Tag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { deleteFeedback, updateFeedback, type FeedbackPatch } from "@/server/admin-actions";
@@ -28,7 +28,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { STATUS_LABELS, type FeedbackStatus } from "@/lib/validation";
+import { STATUS_LABELS, type FeedbackStatus } from "@/lib/feedback-status";
 
 export type Cat = { id: string; name: string; color: string };
 
@@ -39,10 +39,16 @@ const STATUS_ICONS: Record<FeedbackStatus, React.ComponentType<{ className?: str
   archived: Archive,
 };
 
+/** Lets a list show a change before the server confirms it (see FeedbackTable). */
+export const FeedbackOptimistic = createContext<(ids: string[], change: FeedbackPatch | "delete") => void>(() => {});
+
 export function useFeedbackMutation() {
   const [pending, start] = useTransition();
+  const apply = useContext(FeedbackOptimistic);
+  const list = (ids: string | string[]) => (Array.isArray(ids) ? ids : [ids]);
   const run = (ids: string | string[], patch: FeedbackPatch, message?: string) =>
     start(async () => {
+      apply(list(ids), patch);
       try {
         await updateFeedback(ids, patch);
         if (message) toast.success(message);
@@ -52,6 +58,7 @@ export function useFeedbackMutation() {
     });
   const remove = (ids: string | string[], onDone?: () => void) =>
     start(async () => {
+      apply(list(ids), "delete");
       try {
         await deleteFeedback(ids);
         toast.success("Deleted");

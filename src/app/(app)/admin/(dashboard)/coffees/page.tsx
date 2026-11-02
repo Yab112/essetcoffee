@@ -4,11 +4,12 @@ import { CoffeeRowActions } from "@/components/admin/coffee-row-actions";
 import { amFor, EmptyCard, TableCaption, Thumb, WaitingBadge, WaitingNewNotice } from "@/components/admin/content-bits";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { adminListCoffees } from "@/lib/data/admin-content";
 import { waitingForList } from "@/lib/data/waiting";
+import { COFFEE_STATUSES } from "@/lib/db/content-entities";
 import en from "@/lib/i18n/dictionaries/en";
 import { cn } from "@/lib/utils";
+import { TableSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Coffees" };
 
@@ -25,7 +26,7 @@ export default function CoffeesAdminPage() {
         </Button>
       </PageHeader>
       <PageBody>
-        <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+        <Suspense fallback={<TableSkeleton rows={9} cols={6} thumb />}>
           <CoffeeTable />
         </Suspense>
       </PageBody>
@@ -94,7 +95,7 @@ async function CoffeeTable() {
                     {c.featured && <span className="ms-2 border px-1 py-px text-[10px] font-semibold text-foreground">Featured</span>}
                   </td>
                   <td>
-                    <CoffeeRowActions id={c.id} status={c.status} published={c.published} part="status" />
+                    <CoffeeRowActions id={c.id} status={c.status} published={c.published} part="status" options={STATUS_OPTIONS} />
                   </td>
                   <td>
                     <span className="flex gap-1">
@@ -118,6 +119,8 @@ async function CoffeeTable() {
     </>
   );
 }
+
+const STATUS_OPTIONS = COFFEE_STATUSES.map((s) => ({ value: s, label: en.status[s] }));
 
 function LangTag({ on, children }: { on: boolean; children: React.ReactNode }) {
   return (
