@@ -56,6 +56,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
                 invalid: c.invalid,
                 privacy: c.privacy,
                 browse: c.browse,
+                newsletter: t.newsletter.inquiryOptIn,
               }}
             />
           </div>

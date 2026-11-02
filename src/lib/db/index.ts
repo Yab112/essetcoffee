@@ -15,6 +15,14 @@ import {
   type Setting,
   type TeamMember,
 } from "./content-entities";
+import {
+  CampaignEntity,
+  CampaignSendEntity,
+  SubscriberEntity,
+  type Campaign,
+  type CampaignSend,
+  type Subscriber,
+} from "./email-entities";
 import { CategoryEntity, FeedbackEntity, type Category, type Feedback } from "./entities";
 import {
   ApprovalRequestEntity,
@@ -71,6 +79,9 @@ function createDataSource() {
       StaffRoleEntity,
       ApprovalRequestEntity,
       AuditEntryEntity,
+      SubscriberEntity,
+      CampaignEntity,
+      CampaignSendEntity,
     ],
     synchronize: process.env.DB_SYNCHRONIZE !== "false",
     logging: false,
@@ -142,5 +153,9 @@ export const tokenRepo = () => repo<StaffToken>("StaffToken");
 export const roleRepo = () => repo<StaffRole>("StaffRole");
 export const approvalRepo = () => repo<ApprovalRequest>("ApprovalRequest");
 export const auditRepo = () => repo<AuditEntry>("AuditEntry");
+
+export const subscriberRepo = () => repo<Subscriber>("Subscriber");
+export const campaignRepo = () => repo<Campaign>("Campaign");
+export const campaignSendRepo = () => repo<CampaignSend>("CampaignSend");
 
 export type { Category, Coffee, Feedback, Inquiry, Origin, Post, Setting, TeamMember };
