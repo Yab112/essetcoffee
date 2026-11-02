@@ -519,38 +519,6 @@ details > summary::-webkit-details-marker {
   }
 }
 
-/* ---------- Region explorer (home): hovering a region swaps photo, facts and map dot ----------
-   Pure CSS. The per-index rules (which layer belongs to which row) are written
-   inline by the page, because the number of regions comes from the database. */
-.rx-layer {
-  grid-area: 1 / 1;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.45s var(--ease-out-soft),
-    visibility 0s linear 0.45s;
-}
-.rx-layer[data-layer="0"] {
-  opacity: 1;
-  visibility: visible;
-  transition-delay: 0s;
-}
-/* Photos are only ever transparent, never hidden, so lazy loading fetches
-   them before the section is reached and a hover swaps instantly. */
-.rx-photos .rx-layer {
-  visibility: visible;
-  transition: opacity 0.3s var(--ease-out-soft);
-}
-/* The default photo never fades: a region photo that is still loading
-   reveals it instead of a blank frame. */
-.rx-photos .rx-layer[data-layer="0"] {
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-.rx-photos .rx-layer img {
-  scale: 1.04;
-  transition: scale 1.2s var(--ease-out-soft);
-}
 /* Map dots */
 .map-dot-core {
   fill: var(--color-forest);
@@ -944,127 +912,154 @@ select {
   background: color-mix(in oklab, var(--color-forest) 5%, transparent);
 }
 
-/* ---------- Region explorer (home) ----------
-   Stacked by default; pinned when region-pin.tsx sets [data-pin]. */
-.rx-panel,
-.rx-marker,
-.rx-progress,
-.rx-count {
+
+/* ---------- Region track (home, region-explorer.tsx) ----------
+   Stacked by default. With [data-pin] (region-track.tsx) the frame is sticky
+   and the track slides sideways as the page scrolls. */
+.rx-frame {
+  padding: 3.5rem var(--gutter);
+}
+.rx-track {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
+}
+.rx-intro-panel {
+  max-width: 40rem;
+}
+.rx-hint,
+.rx-rail {
   display: none;
 }
+.rx-panel {
+  display: grid;
+  gap: 1.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-line);
+}
+.rx-photo {
+  aspect-ratio: 4 / 3;
+}
 .rx-name {
-  transition: color 0.3s;
+  font-size: clamp(2.6rem, 1.6rem + 3.4vw, 4.5rem);
+  line-height: 0.95;
 }
-.rx-name:hover {
-  color: var(--color-forest);
+.rx .map-dot[data-on] .map-dot-core {
+  fill: var(--color-sun);
 }
-.rx[data-pin] {
-  height: calc(100dvh - var(--header-h) + var(--n) * 55vh);
-  --row: clamp(2.6rem, 6.2dvh, 3.5rem);
+@media (min-width: 768px) {
+  .rx-frame {
+    padding-block: 5rem;
+  }
+  .rx-panel {
+    grid-template-columns: 5fr 6fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  .rx-panel[data-variant="1"] .rx-photo {
+    order: 2;
+  }
 }
+
 .rx[data-pin] .rx-frame {
   position: sticky;
   top: var(--header-h);
   height: calc(100dvh - var(--header-h));
   display: flex;
-  align-items: center;
-  padding-block: clamp(1rem, 3dvh, 2.5rem);
+  flex-direction: column;
+  padding: clamp(1rem, 3dvh, 2.25rem) 0 clamp(0.75rem, 2dvh, 1.5rem);
 }
-.rx[data-pin] .rx-extra,
-.rx[data-pin] .rx-index {
-  display: none;
-}
-.rx[data-pin] .rx-panel,
-.rx[data-pin] .rx-count,
-.rx[data-pin] .rx-progress,
-.rx[data-pin] .rx-marker {
-  display: block;
-}
-.rx[data-pin] .rx-title {
-  margin-top: clamp(1rem, 3dvh, 2rem);
+.rx[data-pin] .rx-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
 }
 .rx[data-pin] .rx-track {
-  margin-top: clamp(1rem, 3dvh, 2.5rem);
-  padding-inline-start: 1.5rem;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 4vw;
+  width: max-content;
+  height: 100%;
+  padding-inline: var(--gutter);
+  will-change: transform;
+}
+.rx[data-pin] .rx-intro-panel {
+  flex: 0 0 min(30rem, 32vw);
+  align-self: center;
+}
+.rx[data-pin] .rx-hint {
+  display: flex;
+}
+.rx[data-pin] .rx-panel {
+  flex: 0 0 72vw;
+  height: 100%;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 3vw;
+  padding: 0 0 0 4vw;
+  border-top: 0;
+  border-inline-start: 1px solid var(--color-line);
+  padding-inline: 4vw 0;
+}
+.rx[data-pin] .rx-panel[data-variant="1"] {
+  grid-template-columns: 1fr 1.1fr;
+}
+.rx[data-pin] .rx-panel[data-variant="2"] {
+  grid-template-columns: 0.85fr 1fr;
+}
+.rx[data-pin] .rx-photo {
+  aspect-ratio: auto;
+  height: 100%;
+}
+.rx[data-pin] .rx-panel[data-variant="2"] .rx-photo {
+  height: 80%;
+  align-self: end;
+}
+.rx[data-pin] .rx-photo-img {
+  will-change: transform;
+}
+.rx[data-pin] .rx-text {
+  align-self: center;
+  min-width: 0;
 }
 .rx[data-pin] .rx-name {
-  height: var(--row);
-  padding-block: 0;
-  align-items: center;
+  font-size: clamp(3rem, 1rem + 6dvh, 6.5rem);
 }
-.rx[data-pin] .rx-name > :nth-child(2) {
-  font-size: calc(var(--row) * 0.56);
+.rx[data-pin] .rx-rail {
+  display: block;
+  position: relative;
+  padding-top: clamp(0.5rem, 1.5dvh, 1rem);
 }
-.rx[data-pin] .rx-list li[data-on] .rx-name {
+.rx-tick {
+  min-height: 2rem;
+  color: var(--color-ink-mute);
+  transition: color 0.3s;
+}
+.rx-tick:hover,
+.rx-tick[data-on] {
   color: var(--color-forest);
 }
-.rx[data-pin] .rx-list li[data-on] .rx-num {
-  color: var(--color-sun-ink);
-  font-weight: 700;
+.rx-tick[data-on] {
+  font-weight: 600;
 }
-/* Progress: a hairline down the list that fills with scroll, and a sun
-   marker that moves to the active row. */
-.rx-progress {
+.rx-bar {
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 1px;
-  background: var(--color-line);
+  top: clamp(0.5rem, 1.5dvh, 1rem);
+  inset-inline: var(--gutter);
+  height: 2px;
+  margin-top: -1px;
 }
-.rx-progress i {
+.rx-bar i {
   display: block;
   height: 100%;
-  background: var(--color-forest);
-  transform-origin: top;
-  scale: 1 var(--p, 0);
-}
-.rx-marker {
-  position: absolute;
-  top: 1px;
-  inset-inline-start: -2px;
-  width: 5px;
-  height: var(--row);
   background: var(--color-sun);
-  translate: 0 calc((var(--i, 1) - 1) * (var(--row) + 1px));
-  transition: translate 0.45s var(--ease-out-soft);
+  transform-origin: left;
+  scale: var(--p, 0) 1;
 }
-.rx[data-pin] .rx-photos {
-  height: min(42dvh, 28rem);
-}
-.rx-layer[data-on] {
-  opacity: 1;
-  visibility: visible;
-  transition-delay: 0s;
-}
-.rx .map-dot[data-on] .map-dot-core {
-  fill: var(--color-sun);
-  scale: 1.6;
-}
-@media (max-height: 820px) {
-  .rx[data-pin] .rx-intro {
-    display: none;
-  }
+[dir="rtl"] .rx-bar i {
+  transform-origin: right;
 }
 @media (max-height: 760px) {
-  .rx[data-pin] .rx-title {
-    font-size: var(--text-display-sm);
-  }
-}
-/* Stacked layout on wide screens (reduced motion, short windows): full width, two columns. */
-@media (min-width: 768px) {
-  .rx:not([data-pin]) .rx-left {
-    grid-column: 1 / -1;
-  }
-  .rx:not([data-pin]) .rx-intro,
-  .rx:not([data-pin]) .rx-title {
-    max-width: 40rem;
-  }
-  .rx:not([data-pin]) .rx-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 3rem;
-  }
-  .rx:not([data-pin]) .rx-list li:nth-last-child(2):nth-child(odd) {
-    border-bottom: 1px solid var(--color-line);
+  .rx[data-pin] .rx-text .eyebrow + p {
+    font-size: 1.1rem;
   }
 }
