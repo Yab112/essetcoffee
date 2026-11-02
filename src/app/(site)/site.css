@@ -19,12 +19,15 @@
   --color-mist: #ece5d7;
   --color-ink: #15201b;
   --color-ink-soft: #46504a;
-  --color-ink-mute: #7a7d72;
+  /* Darkened from #7a7d72 so small grey text passes 4.5:1 on paper and mist. */
+  --color-ink-mute: #63665c;
   --color-line: #d9d0bf;
   --color-cherry: #a33a2a;
   --color-cream: #ebe1cd;
   /* The sunburst in the logo: used for small highlights only. */
   --color-sun: #b5843a;
+  /* The sun, deep enough for small marks and text on parchment (4.7:1). */
+  --color-sun-ink: #8a6326;
 
   --font-display: var(--font-serif-display), var(--font-script-display), "Iowan Old Style", Georgia, serif;
   --font-sans: var(--font-sans-body), var(--font-script-body), ui-sans-serif, system-ui, sans-serif;
@@ -379,11 +382,6 @@ details > summary::-webkit-details-marker {
 /* ---------- Reveal on scroll (CSS only, runs once per element) ---------- */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 55%;
-    }
     .reveal-img img {
       animation: reveal-img linear both;
       animation-timeline: view();
@@ -405,15 +403,42 @@ details > summary::-webkit-details-marker {
   .hero-photo img {
     animation: hero-photo 2.4s var(--ease-out-soft) both;
   }
+  /* Home hero: the photo keeps settling for a long, slow moment after load. */
+  .hero-zoom img {
+    animation:
+      hero-fade 1.6s var(--ease-out-soft) both,
+      hero-zoom 16s cubic-bezier(0.25, 0.6, 0.3, 1) both;
+  }
 }
-@keyframes reveal {
+@keyframes hero-fade {
   from {
-    opacity: 0;
-    translate: 0 28px;
+    opacity: 0.6;
+  }
+}
+@keyframes hero-zoom {
+  from {
+    scale: 1.12;
   }
   to {
-    opacity: 1;
-    translate: 0 0;
+    scale: 1;
+  }
+}
+/* Scroll reveal (reveal.tsx). Only elements still waiting are hidden, so
+   without JavaScript or with reduced motion everything is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal,
+  [data-stagger] > * {
+    transition:
+      opacity 0.6s var(--ease-out-soft) var(--rv-d, 0ms),
+      translate 0.7s var(--ease-out-soft) var(--rv-d, 0ms),
+      background-color 0.2s;
+  }
+  [data-rv-wait] {
+    opacity: 0;
+    translate: 0 24px;
+  }
+  tr[data-rv-wait] {
+    translate: 0 12px;
   }
 }
 @keyframes reveal-img {
@@ -477,18 +502,6 @@ details > summary::-webkit-details-marker {
   scale: 1.04;
   transition: scale 1.2s var(--ease-out-soft);
 }
-.rx-list li a {
-  transition:
-    color 0.3s,
-    padding 0.4s var(--ease-out-soft);
-}
-/* Only the row under the pointer changes; the rest stay as they are. */
-.rx-list li:hover a,
-.rx-list li:focus-within a {
-  color: var(--color-forest);
-  padding-inline-start: 0.75rem;
-}
-
 /* Map dots */
 .map-dot-core {
   fill: var(--color-forest);
@@ -646,26 +659,363 @@ details > summary::-webkit-details-marker {
   padding-inline-end: 0;
 }
 
-/* Harvest calendar bars */
-.cal td {
-  padding-block: 1.25rem;
+/* ---------- Interaction ---------- */
+a[href],
+button:not(:disabled),
+summary,
+label[for],
+select {
+  cursor: pointer;
 }
-.cal-bar {
-  height: 0.625rem;
-  margin-inline: 0.25rem;
-  border-radius: 999px;
-  background: var(--color-mist);
+:focus-visible {
+  border-radius: 1px;
 }
-.cal-bar[data-on] {
-  background: var(--tone);
+/* On dark bands the focus ring is the sun, so it stays visible. */
+.bg-forest :focus-visible,
+.bg-forest-950 :focus-visible,
+.bg-forest-900 :focus-visible,
+[data-hero] :focus-visible,
+.mm :focus-visible {
+  outline-color: var(--color-sun);
 }
-.cal-bar[data-on][data-join~="prev"] {
-  margin-inline-start: 0;
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
+.btn {
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.25s var(--ease-out-soft),
+    scale 0.15s;
 }
-.cal-bar[data-on][data-join~="next"] {
-  margin-inline-end: 0;
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
+.btn:active {
+  scale: 0.98;
+}
+/* Primary: a thin sun rule rises inside the button on hover. */
+.btn-primary {
+  box-shadow: inset 0 0 0 0 var(--color-sun);
+}
+.btn-primary:hover {
+  box-shadow: inset 0 -3px 0 0 var(--color-sun);
+}
+/* Static underlines (TextLink) retract and draw again on hover. */
+@media (prefers-reduced-motion: no-preference) {
+  a:hover > .link-static,
+  .group:hover .link-static {
+    animation: underline-redraw 0.6s var(--ease-out-soft);
+  }
+}
+@keyframes underline-redraw {
+  0% {
+    background-size: 100% 1px;
+    background-position: 100% 100%;
+  }
+  45% {
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+  }
+  46% {
+    background-position: 0 100%;
+  }
+  100% {
+    background-size: 100% 1px;
+    background-position: 0 100%;
+  }
+}
+[dir="rtl"] a:hover > .link-static,
+[dir="rtl"] .group:hover .link-static {
+  animation-direction: normal;
+}
+/* Header: the current page gets a short sun rule, not just an underline. */
+.nav-link {
+  position: relative;
+}
+.nav-link[aria-current="page"] {
+  background-size: 0 1px;
+}
+.nav-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -0.55rem;
+  height: 2px;
+  background: var(--color-sun);
+}
+
+/* ---------- Phone menu sheet (nav-client.tsx) ---------- */
+.mm[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mm {
+    transition:
+      opacity 0.25s var(--ease-out-soft),
+      translate 0.35s var(--ease-out-soft);
+    @starting-style {
+      opacity: 0;
+      translate: 0 -12px;
+    }
+  }
+  .mm .mm-item {
+    transition:
+      opacity 0.4s var(--ease-out-soft),
+      translate 0.5s var(--ease-out-soft);
+    @starting-style {
+      opacity: 0;
+      translate: 0 14px;
+    }
+  }
+  .mm .mm-item:nth-child(2) { transition-delay: 30ms; }
+  .mm .mm-item:nth-child(3) { transition-delay: 60ms; }
+  .mm .mm-item:nth-child(4) { transition-delay: 90ms; }
+  .mm .mm-item:nth-child(5) { transition-delay: 120ms; }
+  .mm .mm-item:nth-child(6) { transition-delay: 150ms; }
+  .mm .mm-item:nth-child(7) { transition-delay: 180ms; }
+  .mm .mm-item:nth-child(8) { transition-delay: 210ms; }
+  .mm .mm-item:nth-child(n + 9) { transition-delay: 240ms; }
+}
+
+/* ---------- Lot table rows ---------- */
+.lot-row:hover,
+.lot-row:focus-within {
+  background: color-mix(in oklab, var(--color-forest) 7%, transparent);
+}
+.lot-row > td:not(.hidden):first-of-type,
+.lot-row > td:nth-child(2) {
+  transition: box-shadow 0.25s var(--ease-out-soft);
+}
+@media (min-width: 768px) {
+  .lot-row:hover > td:first-child {
+    box-shadow: inset 3px 0 0 var(--color-forest);
+  }
+  [dir="rtl"] .lot-row:hover > td:first-child {
+    box-shadow: inset -3px 0 0 var(--color-forest);
+  }
+  .lot-row > td:first-child {
+    padding-inline-start: 0.75rem;
+  }
+}
+.lot-row:hover .lot-name {
+  color: var(--color-forest);
+}
+
+/* ---------- Journey: each step's stretch of the route fills as it arrives ---------- */
+.journey-seg {
+  position: relative;
+  overflow: hidden;
+}
+.journey-seg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-sun);
+  transform-origin: left;
+  transition: scale 0.9s var(--ease-out-soft) calc(var(--rv-d, 0ms) + 0.2s);
+}
+[dir="rtl"] .journey-seg::after {
+  transform-origin: right;
+}
+.journey-step[data-rv-wait] .journey-seg::after {
+  scale: 0 1;
+}
+.journey-num {
+  transition:
+    background-color 0.5s,
+    color 0.5s;
+}
+.journey-step:not([data-rv-wait]) .journey-num {
+  background: var(--color-sun);
+  color: var(--color-forest-950);
+}
+
+/* ---------- Harvest calendar: an almanac, one mark per month ---------- */
+.cal-month {
+  padding-bottom: 0.9rem;
+  border-inline-start: 1px solid var(--color-line);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--color-ink-soft);
+}
+:lang(ar) .cal-month,
+:lang(zh-Hans) .cal-month,
+:lang(am) .cal-month {
+  font-style: normal;
+  font-size: 0.85rem;
+}
+.cal-row {
+  padding-block: 1.1rem;
+  padding-inline-end: 1.5rem;
+  border-top: 1px solid var(--color-line);
+  text-align: start;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.cal-cell {
+  border-top: 1px solid var(--color-line);
+  border-inline-start: 1px solid var(--color-line);
+  text-align: center;
+  vertical-align: middle;
+  height: 4rem;
+}
+.cal tbody tr:last-child > * {
+  border-bottom: 1px solid var(--color-ink);
+}
+.cal thead tr {
+  border-bottom: 1px solid var(--color-ink);
+}
+.cal-mark {
+  display: inline-block;
+  width: 1.4rem;
+  height: 1.4rem;
+  vertical-align: middle;
+}
+.cal-cell .cal-mark {
+  width: 2rem;
+  height: 2rem;
+}
+.cal-dot {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-line);
+}
+.cal tbody tr:hover > * {
+  background: color-mix(in oklab, var(--color-forest) 4%, transparent);
+}
+
+/* ---------- Export grade ladder (quality page) ---------- */
+.ladder-row {
+  transition: background-color 0.2s;
+}
+.ladder-row:hover {
+  background: color-mix(in oklab, var(--color-forest) 5%, transparent);
+}
+
+/* ---------- Region explorer (home) ----------
+   Stacked by default; pinned when region-pin.tsx sets [data-pin]. */
+.rx-panel,
+.rx-marker,
+.rx-progress,
+.rx-count {
+  display: none;
+}
+.rx-name {
+  transition: color 0.3s;
+}
+.rx-name:hover {
+  color: var(--color-forest);
+}
+.rx[data-pin] {
+  height: calc(100dvh - var(--header-h) + var(--n) * 55vh);
+  --row: clamp(2.6rem, 6.2dvh, 3.5rem);
+}
+.rx[data-pin] .rx-frame {
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100dvh - var(--header-h));
+  display: flex;
+  align-items: center;
+  padding-block: clamp(1rem, 3dvh, 2.5rem);
+}
+.rx[data-pin] .rx-extra,
+.rx[data-pin] .rx-index {
+  display: none;
+}
+.rx[data-pin] .rx-panel,
+.rx[data-pin] .rx-count,
+.rx[data-pin] .rx-progress,
+.rx[data-pin] .rx-marker {
+  display: block;
+}
+.rx[data-pin] .rx-title {
+  margin-top: clamp(1rem, 3dvh, 2rem);
+}
+.rx[data-pin] .rx-track {
+  margin-top: clamp(1rem, 3dvh, 2.5rem);
+  padding-inline-start: 1.5rem;
+}
+.rx[data-pin] .rx-name {
+  height: var(--row);
+  padding-block: 0;
+  align-items: center;
+}
+.rx[data-pin] .rx-name > :nth-child(2) {
+  font-size: calc(var(--row) * 0.56);
+}
+.rx[data-pin] .rx-list li[data-on] .rx-name {
+  color: var(--color-forest);
+}
+.rx[data-pin] .rx-list li[data-on] .rx-num {
+  color: var(--color-sun-ink);
+  font-weight: 700;
+}
+/* Progress: a hairline down the list that fills with scroll, and a sun
+   marker that moves to the active row. */
+.rx-progress {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 1px;
+  background: var(--color-line);
+}
+.rx-progress i {
+  display: block;
+  height: 100%;
+  background: var(--color-forest);
+  transform-origin: top;
+  scale: 1 var(--p, 0);
+}
+.rx-marker {
+  position: absolute;
+  top: 1px;
+  inset-inline-start: -2px;
+  width: 5px;
+  height: var(--row);
+  background: var(--color-sun);
+  translate: 0 calc((var(--i, 1) - 1) * (var(--row) + 1px));
+  transition: translate 0.45s var(--ease-out-soft);
+}
+.rx[data-pin] .rx-photos {
+  height: min(42dvh, 28rem);
+}
+.rx-layer[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.rx .map-dot[data-on] .map-dot-core {
+  fill: var(--color-sun);
+  scale: 1.6;
+}
+@media (max-height: 820px) {
+  .rx[data-pin] .rx-intro {
+    display: none;
+  }
+}
+@media (max-height: 760px) {
+  .rx[data-pin] .rx-title {
+    font-size: var(--text-display-sm);
+  }
+}
+/* Stacked layout on wide screens (reduced motion, short windows): full width, two columns. */
+@media (min-width: 768px) {
+  .rx:not([data-pin]) .rx-left {
+    grid-column: 1 / -1;
+  }
+  .rx:not([data-pin]) .rx-intro,
+  .rx:not([data-pin]) .rx-title {
+    max-width: 40rem;
+  }
+  .rx:not([data-pin]) .rx-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
+  }
+  .rx:not([data-pin]) .rx-list li:nth-last-child(2):nth-child(odd) {
+    border-bottom: 1px solid var(--color-line);
+  }
 }

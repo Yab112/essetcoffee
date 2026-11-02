@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import type { Dictionary } from "@/lib/i18n";
-import { LOCALE_META, type Locale } from "@/lib/i18n/config";
+import type { Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/i18n/paths";
 import { Arrow, Chevron, Close, Globe, MenuIcon } from "./icons";
 import { Logo, type LogoBrand } from "./logo";
-import { CloseOnNavigate, HeroWatcher, LanguageLinks, MenuClose, NavLink } from "./nav-client";
+import { HeroWatcher, LanguageLinks, MobileMenu, NavLink } from "./nav-client";
 
 export function SiteHeader({ locale, t, brand }: { locale: Locale; t: Dictionary; brand: LogoBrand }) {
   const items = [
@@ -26,7 +26,7 @@ export function SiteHeader({ locale, t, brand }: { locale: Locale; t: Dictionary
         {t.nav.skip}
       </a>
       <div className="wrap flex h-[var(--header-h)] items-center gap-8">
-        <Link href={href(locale)} className="-my-2 shrink-0 py-2" aria-label={t.meta.siteName}>
+        <Link href={href(locale)} className="-my-2 shrink-0 py-2 transition-opacity hover:opacity-80" aria-label={t.meta.siteName}>
           <Logo className="h-11 md:h-12" label={t.meta.siteName} brand={brand} />
         </Link>
 
@@ -43,7 +43,7 @@ export function SiteHeader({ locale, t, brand }: { locale: Locale; t: Dictionary
         <div className="ms-auto flex items-center gap-2 lg:ms-0">
           <details className="relative">
             <summary
-              className="flex h-10 cursor-pointer items-center gap-1.5 rounded-sm px-2.5 text-sm font-medium"
+              className="flex h-11 cursor-pointer items-center gap-1.5 rounded-sm px-2.5 text-sm font-medium"
               aria-label={t.nav.language}
             >
               <Globe />
@@ -55,45 +55,43 @@ export function SiteHeader({ locale, t, brand }: { locale: Locale; t: Dictionary
             </div>
           </details>
 
-          <Link href={href(locale, "/contact?type=sample")} className="btn btn-primary hidden h-10 px-4 text-[0.85rem] sm:inline-flex">
+          <NavLink href={href(locale, "/meeting")} className="hidden px-2 text-[0.85rem] font-semibold xl:inline-block">
+            {t.nav.meeting}
+          </NavLink>
+          <Link href={href(locale, "/contact?type=sample")} className="btn btn-primary hidden h-11 px-4 text-[0.85rem] sm:inline-flex">
             {t.nav.requestSamples}
           </Link>
 
-          <details className="lg:hidden">
-            <summary className="flex size-10 cursor-pointer items-center justify-center" aria-label={t.nav.menu}>
-              <MenuIcon />
-            </summary>
-            <div className="menu-panel fixed inset-0 z-50 flex-col bg-forest-950 text-paper">
-              <div className="wrap flex h-[var(--header-h)] items-center justify-between">
-                <Logo className="h-9" label={t.meta.siteName} brand={brand} />
-                <MenuClose label={t.nav.close}>
-                  <Close />
-                </MenuClose>
+          <MobileMenu
+            label={t.nav.menu}
+            closeLabel={t.nav.close}
+            icon={<MenuIcon />}
+            closeIcon={<Close />}
+            logo={<Logo className="h-9" label={t.meta.siteName} brand={brand} />}
+          >
+            <nav aria-label="Main" className="wrap flex flex-1 flex-col justify-center-safe gap-0.5 pt-4 pb-10">
+              {[...items, { href: href(locale, "/meeting"), label: t.nav.meeting }, { href: href(locale, "/contact"), label: t.nav.contact }].map((i, n) => (
+                <NavLink
+                  key={i.href}
+                  href={i.href}
+                  plain
+                  className="mm-item flex min-h-14 items-baseline gap-4 border-b border-white/10 py-3 font-display text-[clamp(1.9rem,8vw,2.6rem)] leading-tight aria-[current=page]:text-sun"
+                >
+                  <span className="num w-6 shrink-0 font-sans text-xs text-forest-300">{String(n + 1).padStart(2, "0")}</span>
+                  {i.label}
+                </NavLink>
+              ))}
+              <div className="mm-item mt-8 flex flex-wrap gap-3">
+                <Link href={href(locale, "/contact?type=sample")} className="btn btn-light">
+                  {t.nav.requestSamples} <Arrow />
+                </Link>
               </div>
-              <CloseOnNavigate>
-                <nav className="wrap flex flex-1 flex-col justify-center gap-1 pb-16">
-                  {items.map((i, n) => (
-                    <Link
-                      key={i.href}
-                      href={i.href}
-                      className="flex items-baseline gap-4 border-b border-white/10 py-4 font-display text-4xl"
-                    >
-                      <span className="num w-6 font-sans text-xs text-forest-300">0{n + 1}</span>
-                      {i.label}
-                    </Link>
-                  ))}
-                  <Link href={href(locale, "/contact")} className="flex items-baseline gap-4 py-4 font-display text-4xl">
-                    <span className="num w-6 font-sans text-xs text-forest-300">0{items.length + 1}</span>
-                    {t.nav.contact}
-                  </Link>
-                  <Link href={href(locale, "/contact?type=sample")} className="btn btn-light mt-8 self-start">
-                    {t.nav.requestSamples} <Arrow />
-                  </Link>
-                  <p className="mt-10 text-sm text-forest-300">{LOCALE_META[locale].native}</p>
-                </nav>
-              </CloseOnNavigate>
-            </div>
-          </details>
+              <div className="mm-item mt-8">
+                <p className="eyebrow text-forest-300!">{t.nav.language}</p>
+                <LanguageLinks current={locale} dark className="mt-2 grid grid-cols-2 gap-x-6 text-paper" />
+              </div>
+            </nav>
+          </MobileMenu>
         </div>
       </div>
     </header>
