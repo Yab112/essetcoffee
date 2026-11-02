@@ -22,6 +22,7 @@ const en = {
     close: "Close",
     language: "Language",
     skip: "Skip to content",
+    meeting: "Book a meeting",
   },
   common: {
     viewAll: "View all",
@@ -60,13 +61,20 @@ const en = {
   tier: { specialty: "Specialty", premium: "Premium", commercial: "Commercial" },
   months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   home: {
-    heroEyebrow: "Ethiopian green coffee · Since 2004",
+    heroEyebrow: "Ethiopian green coffee · Bensa, Sidama",
     heroTitle: "Coffee from the highlands *where it began.*",
     heroBody:
       "We export specialty and commercial Arabica from Ethiopia’s great growing regions — traceable to our own farm and partner washing stations, shipped to roasters across the Middle East, Asia, Europe and North America.",
     heroPrimary: "View current offer",
     heroSecondary: "Request samples",
     heroCaption: "Sunrise over the coffee forest, Ethiopia",
+    heroLine: "Family-grown on {ha} ha in Bensa. Exported from Addis Ababa and Dubai.",
+    railSince: "Since {year}",
+    railFarm: "{ha} ha own farm",
+    railPlace: "Bensa, Sidama",
+    scrollCue: "Scroll",
+    videoPause: "Pause the video",
+    videoPlay: "Play the video",
     factsTrading: "Trading from Ethiopia",
     factsCoffee: "Exporting coffee",
     factsFarm: "hectares, our farm in Bensa",
@@ -84,6 +92,7 @@ const en = {
     offerBody: "Specs, cup notes and availability for the coffees we are offering now. Add lots to your sample tray and we’ll send them by courier.",
     offerNow: "lots on offer now",
     offerAll: "See the full offer list",
+    offerMeta: "{n} lots · {r} regions · updated {date}",
     originsLabel: "Origins",
     originsTitle: "Seven regions, *each with its own cup.*",
     originsBody: "Altitude, soil and process shape Ethiopian coffee more than almost anywhere. These are the regions we buy from.",
@@ -101,6 +110,9 @@ const en = {
     calendarTitle: "When Ethiopian coffee *moves.*",
     calendarBody: "A typical year. Exact timing shifts with altitude and rains — ask us for this season’s positions.",
     calendarRows: { harvest: "Harvest", drying: "Processing & drying", shipping: "Export shipments" },
+    calendarPeak: "Peak months",
+    calendarShoulder: "Shoulder months",
+    calendarLegend: "How to read it",
     mapOrigin: "Ethiopia",
     introPoints: [{"title": "Family owned", "body": "Founded and led by Esete Barega; trading from Ethiopia since 2004."}, {"title": "Our own farm", "body": "150 hectares in Bensa, Sidama, alongside partner washing stations."}, {"title": "Every grade", "body": "From specialty micro lots to commercial grades, each with a fair market."}],
     introGloss: "noun, Amharic · value, worth",
@@ -196,11 +208,11 @@ const en = {
     gradingTitle: "Ethiopian export grades",
     gradingBody: "Ethiopian green coffee is graded by defect count in a 300 g sample and by cup quality. Grades 1 and 2 are specialty; grades 3 to 5 are typically used for commercial programs and blends.",
     grades: [
-      { grade: "G1", body: "0–3 defects. Specialty — exceptional cup clarity." },
-      { grade: "G2", body: "4–12 defects. Specialty — clean and expressive." },
-      { grade: "G3", body: "13–25 defects. High-quality commercial." },
-      { grade: "G4", body: "26–45 defects. Commercial, ideal for blends." },
-      { grade: "G5", body: "46–100 defects. Commercial base coffee." },
+      { grade: "G1", body: "0–3 defects. Specialty — exceptional cup clarity.", cup: "86+", use: "Single-origin espresso and filter, competition lots" },
+      { grade: "G2", body: "4–12 defects. Specialty — clean and expressive.", cup: "84–86", use: "Specialty menus and premium single origins" },
+      { grade: "G3", body: "13–25 defects. High-quality commercial.", cup: "82–84", use: "Premium blends and house espresso" },
+      { grade: "G4", body: "26–45 defects. Commercial, ideal for blends.", cup: "80–82", use: "Blends and large roasting programs" },
+      { grade: "G5", body: "46–100 defects. Commercial base coffee.", cup: "Below 80", use: "Commercial base blends" },
     ],
     traceTitle: "Traceability you can show your customers",
     traceBody: "For every lot we share the region, locality or washing station, altitude, process and crop year. For coffee from our Bensa farm we can go further, down to the plot. Ask us what documentation your market requires — including support for EU deforestation-regulation (EUDR) due diligence.",
@@ -209,6 +221,12 @@ const en = {
     scaleLabel: "Defects per 300 g sample",
     specialty: "Specialty",
     commercial: "Commercial",
+    colUse: "Typical use",
+    colOffer: "From Eset",
+    offerLots: "{n} on offer",
+    offerRequest: "On request",
+    gradeGroup: "{a} grades",
+    scaleNote: "Each mark is 2 defects, on a 0–100 scale",
     passportTitle: "A lot, *traced*",
     passportBody: "This is the record that travels with every lot, from the washing station to your roastery.",
     passportStation: "Washing station / farm",
@@ -412,6 +430,7 @@ const en = {
     invalid: "Please check the required fields — name and a valid email.",
     browse: "Browse the offer list",
     direct: "Or reach us directly",
+    meetingPrompt: "Prefer to talk? Pick a time for a video call.",
     email_label: "Email",
     phone_label: "Phone",
     whatsapp_label: "WhatsApp",
@@ -477,6 +496,39 @@ const en = {
       unsubscribe: "Unsubscribe",
       visit: "Visit our website",
     },
+  },
+  meeting: {
+    title: "Book a meeting",
+    heading: "Talk to the people who *ship your coffee.*",
+    intro: "A 30-minute video call with our export team. We’ll walk you through this season’s lots, prices and shipment windows, and agree on samples for your lab.",
+    expectTitle: "What to expect",
+    expect: [
+      {
+        title: "Who you’ll meet",
+        body: "Our export team in Addis Ababa, often with our founder. Gulf buyers can meet our Dubai office."
+      },
+      {
+        title: "What we’ll cover",
+        body: "Your cup profile and volumes, current lots and grades, FOB pricing, shipment period and documents."
+      },
+      {
+        title: "Languages",
+        body: "English, Amharic and Arabic. Mandarin by arrangement — tell us when you book."
+      },
+      {
+        title: "Time zones",
+        body: "The calendar shows times in your own time zone. We are on East Africa Time (UTC+3) and Gulf Time (UTC+4)."
+      }
+    ],
+    calendarTitle: "Pick a time",
+    calendarBody: "Choose a slot that suits you. You’ll get a confirmation email with the video link.",
+    show: "Show available times",
+    loading: "Loading the calendar…",
+    open: "Open the calendar in a new tab",
+    noCalendarTitle: "Ask for a meeting",
+    noCalendarBody: "Tell us when suits you and which time zone you are in, and we’ll send an invitation within one business day.",
+    offices: "Our offices",
+    direct: "Rather write?"
   },
   notFound: { title: "Page not found", body: "The page you’re looking for has moved or no longer exists.", home: "Back to home" },
 };

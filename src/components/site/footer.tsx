@@ -25,6 +25,7 @@ export function SiteFooter({
   const company = [
     ["/about", t.nav.about],
     ["/journal", t.nav.journal],
+    ["/meeting", t.nav.meeting],
     ["/contact", t.nav.contact],
   ] as const;
   const socials = Object.entries(social).filter(([, url]) => !!url) as [string, string][];

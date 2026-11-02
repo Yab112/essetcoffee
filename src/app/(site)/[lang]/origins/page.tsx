@@ -33,7 +33,7 @@ export default async function OriginsPage({ params }: PageProps<"/[lang]/origins
       <section className="wrap pb-16 md:pb-24">
         <div className="grid gap-12 md:grid-cols-12 md:gap-8">
           {/* Centred against the table, with a line of context underneath. */}
-          <div className="reveal md:col-span-4 md:self-center">
+          <div className="reveal min-w-0 md:col-span-4 md:self-center">
             <EthiopiaMap
               regions={origins.map((o) => ({ name: tr(o.name, locale), lat: o.lat, lng: o.lng }))}
               labels="numbers"
@@ -46,7 +46,7 @@ export default async function OriginsPage({ params }: PageProps<"/[lang]/origins
               })}
             </p>
           </div>
-          <div className="reveal md:col-span-8">
+          <div className="reveal min-w-0 md:col-span-8">
             <div className="section-rule">
               <p className="eyebrow">{t.origins.region}</p>
             </div>
