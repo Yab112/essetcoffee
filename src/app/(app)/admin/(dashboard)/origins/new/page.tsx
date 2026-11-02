@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { OriginEditor } from "@/components/admin/origin-editor";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { uploadsEnabled } from "@/server/content-actions";
+import { FormSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "New origin" };
 
@@ -11,7 +11,7 @@ export default function NewPage() {
     <>
       <PageHeader title="New origin" crumbs={[{ label: "Origins", href: "/admin/origins" }]} />
       <PageBody>
-        <Suspense fallback={<Skeleton className="h-[36rem] w-full" />}>
+        <Suspense fallback={<FormSkeleton sections={3} />}>
           <Editor />
         </Suspense>
       </PageBody>

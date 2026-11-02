@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useOptimistic, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Feedback } from "@/lib/db/entities";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { CategoryBadge, formatDate, ScorePill, SentimentDot, StatusBadge } from "./badges";
-import { BulkBar, RowMenu, StarButton, type Cat } from "./feedback-actions";
+import { BulkBar, FeedbackOptimistic, RowMenu, StarButton, type Cat } from "./feedback-actions";
+import type { FeedbackPatch } from "@/server/admin-actions";
 import { EmptyState } from "./kit";
 
 function Excerpt({ f }: { f: Feedback }) {
@@ -16,8 +17,16 @@ function Excerpt({ f }: { f: Feedback }) {
   return <span className="line-clamp-2">{text}</span>;
 }
 
-export function FeedbackTable({ rows, categories }: { rows: Feedback[]; categories: Cat[] }) {
+export function FeedbackTable({ rows: serverRows, categories }: { rows: Feedback[]; categories: Cat[] }) {
   const router = useRouter();
+  // Star, status, category and delete show at once; the server refresh then confirms.
+  const [rows, applyOptimistic] = useOptimistic(serverRows, (cur, a: { ids: string[]; change: FeedbackPatch | "delete" }) => {
+    if (a.change === "delete") return cur.filter((r) => !a.ids.includes(r.id));
+    const { categoryId, ...rest } = a.change;
+    const extra = categoryId !== undefined ? { categoryId, category: categories.find((c) => c.id === categoryId) ?? null } : {};
+    return cur.map((r) => (a.ids.includes(r.id) ? ({ ...r, ...rest, ...extra } as Feedback) : r));
+  });
+  const apply = useCallback((ids: string[], change: FeedbackPatch | "delete") => applyOptimistic({ ids, change }), [applyOptimistic]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const visibleSelected = rows.filter((r) => selected.has(r.id)).map((r) => r.id);
   const allOn = rows.length > 0 && visibleSelected.length === rows.length;
@@ -35,7 +44,7 @@ export function FeedbackTable({ rows, categories }: { rows: Feedback[]; categori
   }
 
   return (
-    <>
+    <FeedbackOptimistic.Provider value={apply}>
       {/* Desktop */}
       <div className="hidden md:block">
         <table className="admin-table">
@@ -131,6 +140,6 @@ export function FeedbackTable({ rows, categories }: { rows: Feedback[]; categori
       </ul>
 
       <BulkBar ids={visibleSelected} categories={categories} onClear={() => setSelected(new Set())} />
-    </>
+    </FeedbackOptimistic.Provider>
   );
 }

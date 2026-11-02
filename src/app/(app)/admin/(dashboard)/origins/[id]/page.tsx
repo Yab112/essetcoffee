@@ -3,10 +3,10 @@ import { Suspense } from "react";
 import { OriginEditor } from "@/components/admin/origin-editor";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { adminGetOrigin } from "@/lib/data/admin-content";
 import { waitingChange } from "@/lib/data/waiting";
 import { uploadsEnabled } from "@/server/content-actions";
+import { FormSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Edit origin" };
 
@@ -17,7 +17,7 @@ export default function EditPage({ params }: PageProps<"/admin/origins/[id]">) {
         <>
           <PageHeader title="Origins" crumbs={[{ label: "Origins", href: "/admin/origins" }]} />
           <PageBody>
-            <Skeleton className="h-[36rem] w-full" />
+            <FormSkeleton sections={4} />
           </PageBody>
         </>
       }

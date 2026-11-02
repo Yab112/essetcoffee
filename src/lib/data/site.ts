@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { In } from "typeorm";
 import { coffeeRepo, originRepo, postRepo, settingRepo, teamRepo } from "@/lib/db";
 import type { Coffee, Origin, Post, TeamMember } from "@/lib/db/content-entities";
 
@@ -111,7 +112,9 @@ export async function getSettings(): Promise<SiteSettings> {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.settings);
-  const rows = await (await settingRepo()).find();
+  // Only the settings keys: page text (copy.*), photos and the logo live in
+  // the same table but have their own cached readers.
+  const rows = await (await settingRepo()).find({ where: { key: In(Object.keys(DEFAULT_SETTINGS)) } });
   const out: Record<string, unknown> = { ...DEFAULT_SETTINGS };
   for (const r of rows) {
     const base = (DEFAULT_SETTINGS as Record<string, unknown>)[r.key];

@@ -5,6 +5,7 @@ import { LOCALE_META, LOCALES, type Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/i18n/paths";
 import { ArrowUpRight } from "./icons";
 import { Logo, type LogoBrand } from "./logo";
+import { NewsletterSignup } from "./newsletter-signup";
 
 export function SiteFooter({
   locale,
@@ -12,7 +13,8 @@ export function SiteFooter({
   settings,
   year,
   brand,
-}: { locale: Locale; t: Dictionary; settings: SiteSettings; year: number; brand: LogoBrand }) {
+  siteName,
+}: { locale: Locale; t: Dictionary; settings: SiteSettings; year: number; brand: LogoBrand; siteName: string }) {
   const { contact, social } = settings;
   const explore = [
     ["/coffees", t.nav.coffees],
@@ -32,7 +34,7 @@ export function SiteFooter({
       <div className="wrap pt-20 pb-10 md:pt-20">
         <div className="grid gap-14 md:grid-cols-12">
           <div className="md:col-span-5">
-            <Logo className="h-14 text-paper md:h-16" label={t.meta.siteName} brand={brand} />
+            <Logo className="h-14 text-paper md:h-16" label={siteName} brand={brand} />
             <p className="mt-8 max-w-sm text-[0.95rem] leading-relaxed text-forest-300">{t.footer.blurb}</p>
             <div className="mt-8 space-y-1.5 text-sm">
               {contact.email && (
@@ -45,6 +47,9 @@ export function SiteFooter({
                   {contact.phone}
                 </a>
               )}
+            </div>
+            <div className="mt-10">
+              <NewsletterSignup locale={locale} t={t.newsletter} />
             </div>
           </div>
 
@@ -105,7 +110,7 @@ export function SiteFooter({
 
         <div className="mt-16 flex flex-col gap-6 border-t border-white/10 pt-8 text-xs text-forest-300 md:flex-row md:items-center md:justify-between">
           <p>
-            © {year} {t.meta.siteName}. {t.footer.rights}
+            © {year} {siteName}. {t.footer.rights}
           </p>
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             {LOCALES.map((l) => (
@@ -125,7 +130,7 @@ export function SiteFooter({
         </div>
       </div>
       <p aria-hidden className="wordmark wrap -mb-[0.12em] font-display whitespace-nowrap text-forest-900 select-none">
-        <Wordmark name={t.meta.siteName} />
+        <Wordmark name={siteName} />
       </p>
     </footer>
   );

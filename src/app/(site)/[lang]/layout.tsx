@@ -4,6 +4,7 @@ import { fontVariables } from "@/components/site/fonts";
 import { SiteHeader } from "@/components/site/header";
 import { getBrand } from "@/lib/content/brand";
 import { getMedia } from "@/lib/content/media";
+import { getSiteName } from "@/lib/content/site-name";
 import { getSettings, getYear } from "@/lib/data/site";
 import { getDictionary, LOCALE_META, LOCALES, resolveLocale } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/i18n/paths";
@@ -46,7 +47,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 
 export default async function SiteLayout({ children, params }: LayoutProps<"/[lang]">) {
   const locale = await resolveLocale(params);
-  const [t, settings, year, brand] = await Promise.all([getDictionary(locale), getSettings(), getYear(), getBrand()]);
+  const [t, settings, year, brand, siteName] = await Promise.all([getDictionary(locale), getSettings(), getYear(), getBrand(), getSiteName(locale)]);
   const meta = LOCALE_META[locale];
 
   return (
@@ -54,7 +55,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
       <body className="min-h-dvh">
         <SiteHeader locale={locale} t={t} brand={brand} />
         <main id="main">{children}</main>
-        <SiteFooter locale={locale} t={t} settings={settings} year={year} brand={brand} />
+        <SiteFooter locale={locale} t={t} settings={settings} year={year} brand={brand} siteName={siteName} />
       </body>
     </html>
   );

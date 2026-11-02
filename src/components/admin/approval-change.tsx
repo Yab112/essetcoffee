@@ -188,6 +188,23 @@ export function ApprovalChange({ action, payload, before }: { action: string; pa
       </div>
     );
   }
+  if (action === "email.send")
+    return (
+      <dl className="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-[8rem_1fr]">
+        <dt className="text-muted-foreground">Subject</dt>
+        <dd className="font-medium">{String(payload.subject ?? "")}</dd>
+        <dt className="text-muted-foreground">Recipients</dt>
+        <dd>{String(payload.recipients ?? "?")} subscribers (counted when asked)</dd>
+        <dt className="text-muted-foreground">When</dt>
+        <dd>{payload.scheduledAt ? new Date(String(payload.scheduledAt)).toLocaleString("en-GB", { timeZone: "UTC" }) + " UTC" : "Right after approval"}</dd>
+        <dt className="text-muted-foreground">Email</dt>
+        <dd>
+          <a href={`/admin/email/campaigns/${String(payload.campaignId)}`} className="font-semibold text-primary underline">
+            Open the campaign and its preview
+          </a>
+        </dd>
+      </dl>
+    );
   if (action === "staff.invite")
     return (
       <dl className="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-[8rem_1fr]">

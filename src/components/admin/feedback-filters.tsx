@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { FEEDBACK_STATUSES, STATUS_LABELS } from "@/lib/validation";
+import { FEEDBACK_STATUSES, STATUS_LABELS } from "@/lib/feedback-status";
 import type { FeedbackFilters } from "@/lib/data/feedback";
 
 type Cat = { id: string; name: string; color: string };

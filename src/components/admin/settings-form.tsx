@@ -18,6 +18,7 @@ export function SettingsForm({ values, waiting }: { values: SettingsValues; wait
 
   return (
     <ContentForm
+      perm="settings.edit"
       action={saveSettings}
       listHref="/admin"
       waiting={waiting}

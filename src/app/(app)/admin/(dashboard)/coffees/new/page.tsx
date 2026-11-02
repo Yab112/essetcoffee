@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import { CoffeeEditor } from "@/components/admin/coffee-editor";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { adminListOrigins } from "@/lib/data/admin-content";
 import { uploadsEnabled } from "@/server/content-actions";
+import { FormSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "New coffee" };
 
@@ -12,7 +12,7 @@ export default function NewCoffeePage() {
     <>
       <PageHeader title="New coffee" crumbs={[{ label: "Coffees", href: "/admin/coffees" }]} />
       <PageBody>
-        <Suspense fallback={<Skeleton className="h-[40rem] w-full" />}>
+        <Suspense fallback={<FormSkeleton sections={4} />}>
           <Editor />
         </Suspense>
       </PageBody>

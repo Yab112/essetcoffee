@@ -1,10 +1,10 @@
 import "server-only";
 import { connection } from "next/server";
 import { LessThan } from "typeorm";
-import { approvalRepo, getDb, staffRepo } from "@/lib/db";
+import { approvalRepo, getDb, roleRepo, staffRepo } from "@/lib/db";
 import type { ApprovalRequest } from "@/lib/db/staff-entities";
 import { permissionDef } from "./permissions";
-import { AccessError, audit, can, permissionsFor, type Staff } from "./staff";
+import { AccessError, audit, can, rolePermissions, type Staff } from "./staff";
 
 // Second-person approval ("maker-checker"). A change to the public website, to
 // settings, or to who has access is stored as a request with everything needed
@@ -32,6 +32,9 @@ export const APPROVAL_RULES: Record<string, ApprovalRule> = {
   "staff.enable": { approver: "staff.manage", ttl: 3 * DAY },
   "role.update": { approver: "roles.manage", ttl: 3 * DAY },
   "role.delete": { approver: "roles.manage", ttl: 3 * DAY },
+  // Sending a campaign to the list. Waivable so a one-person team can still
+  // send; the waiver is recorded in the audit log.
+  "email.send": { approver: "email.send", ttl: 3 * DAY, waivable: true },
 };
 
 export type ChangeRequest = {
@@ -58,14 +61,14 @@ export async function expireStale() {
 
 /** Staff (other than `exclude`) who could decide a request needing `approver`. */
 async function eligibleApprovers(approver: string, exclude: string[]) {
-  const users = await (await staffRepo()).findBy({ status: "active" });
-  const out = [];
-  for (const u of users) {
-    if (exclude.includes(u.id)) continue;
-    const { permissions } = await permissionsFor(u);
-    if (permissions.includes("approvals.decide") && permissions.includes(approver)) out.push(u);
-  }
-  return out;
+  // Two queries in total (people, roles), not one roles query per person.
+  const [users, roles] = await Promise.all([(await staffRepo()).findBy({ status: "active" }), (await roleRepo()).find()]);
+  const perms = new Map(roles.map((r) => [r.id, rolePermissions(r)]));
+  return users.filter((u) => {
+    if (exclude.includes(u.id)) return false;
+    const held = new Set(u.roleIds.flatMap((id) => perms.get(id) ?? []));
+    return held.has("approvals.decide") && held.has(approver);
+  });
 }
 
 /**
@@ -189,4 +192,9 @@ export async function waitingForMe(staff: Staff) {
   await expireStale();
   const rows = await (await approvalRepo()).findBy({ status: "pending" });
   return rows.filter((a) => !cannotDecide(staff, a)).length;
+}
+
+/** How many of this person's own requests still wait for someone else to decide. */
+export async function myPendingCount(staff: Staff) {
+  return (await approvalRepo()).countBy({ status: "pending", requestedById: staff.id });
 }

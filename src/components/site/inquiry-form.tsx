@@ -30,6 +30,8 @@ export type InquiryLabels = {
   invalid: string;
   privacy: string;
   browse: string;
+  /** Newsletter opt-in checkbox label; no checkbox when absent. */
+  newsletter?: string;
 };
 
 export function InquiryForm({ locale, labels, offerHref }: { locale: Locale; labels: InquiryLabels; offerHref: string }) {
@@ -139,6 +141,13 @@ export function InquiryForm({ locale, labels, offerHref }: { locale: Locale; lab
             </ul>
           )}
         </div>
+      )}
+
+      {labels.newsletter && (
+        <label className="flex items-start gap-3 text-sm text-ink-soft">
+          <input type="checkbox" name="newsletter" className="mt-1 size-4 shrink-0 accent-forest" />
+          <span>{labels.newsletter}</span>
+        </label>
       )}
 
       {state?.error && (

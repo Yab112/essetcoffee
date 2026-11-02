@@ -3,16 +3,16 @@ import { Suspense } from "react";
 import { NoAccess, StatusBadge } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { PERMISSION_KEYS } from "@/lib/access/permissions";
 import { can, requireStaff } from "@/lib/access/staff";
 import { listRoles } from "@/lib/data/access";
+import { HeaderSkeleton, TableSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Roles" };
 
 export default function RolesPage() {
   return (
-    <Suspense fallback={<PageBody><Skeleton className="h-64" /></PageBody>}>
+    <Suspense fallback={<><HeaderSkeleton action /><PageBody><TableSkeleton rows={6} cols={4} caption={false} /></PageBody></>}>
       <Roles />
     </Suspense>
   );

@@ -4,9 +4,9 @@ import { amFor, EmptyCard, PublishedDot, TableCaption, Thumb, WaitingBadge, Wait
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { POST_KIND_LABELS } from "@/components/admin/post-editor";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { adminListPosts } from "@/lib/data/admin-content";
 import { waitingForList } from "@/lib/data/waiting";
+import { TableSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Journal" };
 
@@ -19,7 +19,7 @@ export default function JournalAdminPage() {
         </Button>
       </PageHeader>
       <PageBody>
-        <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+        <Suspense fallback={<TableSkeleton rows={4} cols={5} thumb />}>
           <PostTable />
         </Suspense>
       </PageBody>

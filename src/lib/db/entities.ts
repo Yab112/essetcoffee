@@ -97,5 +97,6 @@ export const FeedbackEntity = new EntitySchema<Feedback>({
   indices: [
     { name: "idx_feedback_created", columns: ["createdAt"] },
     { name: "idx_feedback_status", columns: ["status"] },
+    { name: "idx_feedback_category", columns: ["categoryId"] },
   ],
 });

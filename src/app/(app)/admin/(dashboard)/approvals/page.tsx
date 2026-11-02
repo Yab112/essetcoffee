@@ -4,11 +4,11 @@ import { ApprovalChange } from "@/components/admin/approval-change";
 import { ApprovalDecide } from "@/components/admin/approval-decide";
 import { EmptyState, inFuture, relTime, StatusBadge, type Tone } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { permissionDef } from "@/lib/access/permissions";
 import { listApprovals, type ApprovalBox } from "@/lib/data/access";
 import { APPROVAL_STATUSES, type ApprovalStatus } from "@/lib/db/staff-entities";
 import { cn } from "@/lib/utils";
+import { CardsSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Approvals" };
 
@@ -36,7 +36,7 @@ export default function ApprovalsPage({ searchParams }: PageProps<"/admin/approv
         am="ማጽደቂያ"
         description="Changes to the website, settings and staff access wait here until a second person approves them. Nobody can approve their own request."
       />
-      <Suspense fallback={<PageBody><Skeleton className="h-64" /></PageBody>}>
+      <Suspense fallback={<PageBody><CardsSkeleton /></PageBody>}>
         <Approvals searchParams={searchParams} />
       </Suspense>
     </>

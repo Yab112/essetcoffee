@@ -1,91 +1,68 @@
-"use client";
+import { cn } from "@/lib/utils";
 
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, XAxis, YAxis } from "recharts";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+// Insights charts, drawn on the server as plain HTML and SVG: no chart
+// library in the browser, and nothing to wait for after the page arrives.
 
-const trendConfig = {
-  count: { label: "Responses", color: "var(--chart-1)" },
-} satisfies ChartConfig;
+const day = (v: string) => new Date(`${v}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
+/** Responses per day: one bar per day, with the busiest day as the scale. Hover a bar for its count. */
 export function TrendChart({ data }: { data: { day: string; count: number }[] }) {
+  const max = Math.max(1, ...data.map((d) => d.count));
+  const total = data.reduce((a, d) => a + d.count, 0);
+  if (data.length === 0) return <p className="py-10 text-center text-xs text-muted-foreground">No responses in this period.</p>;
+  const w = 100 / data.length;
   return (
-    <ChartContainer config={trendConfig} className="aspect-auto h-56 w-full">
-      <AreaChart data={data} margin={{ left: -24, right: 8, top: 8 }}>
-        <defs>
-          <linearGradient id="fillCount" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="var(--color-count)" stopOpacity={0.35} />
-            <stop offset="95%" stopColor="var(--color-count)" stopOpacity={0.02} />
-          </linearGradient>
-        </defs>
-        <CartesianGrid vertical={false} strokeDasharray="3 3" />
-        <XAxis
-          dataKey="day"
-          tickLine={false}
-          axisLine={false}
-          tickMargin={8}
-          minTickGap={28}
-          tickFormatter={(v: string) =>
-            new Date(`${v}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
-          }
-        />
-        <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={48} />
-        <ChartTooltip
-          cursor={false}
-          content={
-            <ChartTooltipContent
-              labelFormatter={(v) =>
-                new Date(`${v}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })
-              }
-              indicator="dot"
-            />
-          }
-        />
-        <Area dataKey="count" type="monotone" fill="url(#fillCount)" stroke="var(--color-count)" strokeWidth={2} />
-      </AreaChart>
-    </ChartContainer>
+    <figure className="w-full">
+      <div className="flex h-48 gap-2">
+        <div className="flex flex-col justify-between text-end text-[10px] text-muted-foreground tabular-nums" aria-hidden>
+          <span>{max}</span>
+          <span>{Math.round(max / 2)}</span>
+          <span>0</span>
+        </div>
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="h-full flex-1 border-b border-s"
+          role="img"
+          aria-label={`${total} responses over ${data.length} days, at most ${max} on one day`}
+        >
+          {[25, 50, 75].map((y) => (
+            <line key={y} x1="0" x2="100" y1={y} y2={y} stroke="var(--border)" strokeWidth="0.3" vectorEffect="non-scaling-stroke" />
+          ))}
+          {data.map((d, i) => {
+            const h = (d.count / max) * 100;
+            return (
+              <rect key={d.day} x={i * w + w * 0.15} width={w * 0.7} y={100 - h} height={h} fill="var(--chart-1)">
+                <title>{`${day(d.day)}: ${d.count} ${d.count === 1 ? "response" : "responses"}`}</title>
+              </rect>
+            );
+          })}
+        </svg>
+      </div>
+      <figcaption className="mt-1.5 flex justify-between ps-6 text-[10px] text-muted-foreground">
+        <span>{day(data[0].day)}</span>
+        <span>{day(data[data.length - 1].day)}</span>
+      </figcaption>
+    </figure>
   );
 }
 
-const questionConfig = {
-  avg: { label: "Average", color: "var(--chart-1)" },
-} satisfies ChartConfig;
-
-function barColor(v: number) {
-  if (v >= 4) return "var(--positive)";
-  if (v >= 3) return "var(--neutral)";
-  return "var(--negative)";
-}
-
+/** Average score per question, 0 to 5, as labelled bars. Weak scores (below 3.5) are marked. */
 export function QuestionChart({ data }: { data: { short: string; label: string; avg: number }[] }) {
   return (
-    <ChartContainer config={questionConfig} className="aspect-auto h-80 w-full">
-      <BarChart data={data} layout="vertical" margin={{ left: 0, right: 36 }}>
-        <CartesianGrid horizontal={false} strokeDasharray="3 3" />
-        <XAxis type="number" domain={[0, 5]} ticks={[0, 1, 2, 3, 4, 5]} tickLine={false} axisLine={false} />
-        <YAxis dataKey="short" type="category" tickLine={false} axisLine={false} width={84} tickMargin={4} />
-        <ChartTooltip
-          cursor={{ fill: "var(--muted)", opacity: 0.5 }}
-          content={
-            <ChartTooltipContent
-              hideIndicator
-              labelFormatter={(_, p) => p?.[0]?.payload?.label}
-              formatter={(v) => <span className="font-mono font-medium">{Number(v).toFixed(2)} / 5</span>}
+    <ul className="space-y-2">
+      {data.map((q) => (
+        <li key={q.short} className="grid grid-cols-[6rem_minmax(0,1fr)_2.5rem] items-center gap-3 text-xs" title={q.label}>
+          <span className="truncate text-muted-foreground">{q.short}</span>
+          <span className="block h-2.5 bg-muted">
+            <span
+              className={cn("block h-full", q.avg < 3.5 ? "bg-[var(--negative)]" : q.avg < 4 ? "bg-[var(--neutral)]" : "bg-[var(--chart-1)]")}
+              style={{ width: `${(q.avg / 5) * 100}%` }}
             />
-          }
-        />
-        <Bar dataKey="avg" radius={6} barSize={18}>
-          {data.map((d) => (
-            <Cell key={d.short} fill={barColor(d.avg)} />
-          ))}
-          <LabelList
-            dataKey="avg"
-            position="right"
-            className="fill-foreground"
-            fontSize={12}
-            formatter={(v) => Number(v).toFixed(1)}
-          />
-        </Bar>
-      </BarChart>
-    </ChartContainer>
+          </span>
+          <span className="text-end font-semibold tabular-nums">{q.avg.toFixed(1)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

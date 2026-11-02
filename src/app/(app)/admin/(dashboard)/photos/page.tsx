@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import { ContentForm, ImagesField, Section } from "@/components/admin/form-kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { pendingByTarget } from "@/lib/access/approvals";
 import { requireStaff } from "@/lib/access/staff";
 import { getMedia, MEDIA_SLOTS } from "@/lib/content/media";
 import { uploadsEnabled } from "@/server/content-actions";
 import { saveMedia } from "@/server/site-content-actions";
+import { FormSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Photos" };
 
@@ -18,7 +18,7 @@ export default function PhotosPage() {
         am="ፎቶዎች"
         description="Every fixed photo on the website, by page. Replace one by uploading; remove it to go back to the original. Coffee, region, journal and team photos are edited on those items."
       />
-      <Suspense fallback={<PageBody><Skeleton className="h-96" /></PageBody>}>
+      <Suspense fallback={<PageBody><FormSkeleton sections={2} fields={2} /></PageBody>}>
         <Photos />
       </Suspense>
     </>
