@@ -403,6 +403,7 @@ const zh: Dictionary = {
     meetCta: "预约会面",
     read: "阅读全文",
     latest: "最新",
+    more: "更多动态",
   },
   contact: {
     title: "联系我们",

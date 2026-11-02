@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Img } from "@/components/site/img";
 import Link from "next/link";
-import { PageIntro } from "@/components/site/parts";
+import { Arrow } from "@/components/site/icons";
+import { JournalRow, postEyebrow } from "@/components/site/journal-row";
+import { PageIntro, Rich } from "@/components/site/parts";
 import { getPosts } from "@/lib/data/site";
-import type { Post } from "@/lib/db/content-entities";
-import { getDictionary, LOCALE_META, LOCALES, resolveLocale, tr, type Dictionary } from "@/lib/i18n";
+import { getDictionary, LOCALE_META, LOCALES, resolveLocale, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/journal">): Promise<Metadata> {
@@ -18,10 +19,6 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/journal">)
       languages: Object.fromEntries(LOCALES.map((l) => [LOCALE_META[l].htmlLang, href(l, "/journal")])),
     },
   };
-}
-
-function postEyebrow(p: Post, t: Dictionary) {
-  return [t.journal.kinds[p.kind], p.location, p.eventDate?.slice(0, 4)].filter(Boolean).join(" · ");
 }
 
 export default async function JournalPage({ params }: PageProps<"/[lang]/journal">) {
@@ -59,27 +56,29 @@ export default async function JournalPage({ params }: PageProps<"/[lang]/journal
             </article>
 
             {rest.length > 0 && (
-              <ul className="mt-14 grid gap-x-8 gap-y-12 border-t border-line pt-10 sm:grid-cols-2 lg:grid-cols-3 md:mt-16">
+              <ol className="mt-14 border-t border-line md:mt-20" data-stagger>
                 {rest.map((p) => (
-                  <li key={p.id} className="reveal group relative">
-                    <div className="photo photo-zoom aspect-[4/3]">
-                      {p.cover && (
-                        <Img src={p.cover} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover" />
-                      )}
-                    </div>
-                    <p className="eyebrow mt-6">{postEyebrow(p, t)}</p>
-                    <h3 className="mt-3 font-display text-[1.9rem] leading-tight">
-                      <Link href={href(locale, `/journal/${p.slug}`)} className="after:absolute after:inset-0">
-                        {tr(p.title, locale)}
-                      </Link>
-                    </h3>
-                    <p className="mt-3 leading-relaxed text-ink-soft">{tr(p.excerpt, locale)}</p>
-                  </li>
+                  <JournalRow key={p.id} post={p} locale={locale} t={t} />
                 ))}
-              </ul>
+              </ol>
             )}
           </>
         )}
+      </section>
+
+      {/* Meet us: the reason most posts exist, and a natural close to the page */}
+      <section className="bg-forest text-paper">
+        <div className="wrap grid gap-8 py-14 md:grid-cols-12 md:items-end md:gap-8 md:py-20">
+          <h2 className="reveal font-display text-display-md text-balance md:col-span-6">
+            <Rich text={t.journal.meetTitle} />
+          </h2>
+          <div className="reveal md:col-span-5 md:col-start-8">
+            <p className="text-lead text-paper/80">{t.journal.meetBody}</p>
+            <Link href={href(locale, "/meeting")} className="btn btn-light mt-8">
+              {t.journal.meetCta} <Arrow />
+            </Link>
+          </div>
+        </div>
       </section>
     </>
   );

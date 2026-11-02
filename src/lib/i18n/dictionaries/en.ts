@@ -403,6 +403,7 @@ const en = {
     meetCta: "Book a meeting",
     read: "Read the story",
     latest: "Latest",
+    more: "More from the journal",
   },
   contact: {
     title: "Contact",

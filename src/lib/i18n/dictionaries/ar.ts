@@ -403,6 +403,7 @@ const ar: Dictionary = {
     meetCta: "احجز موعدًا",
     read: "اقرأ القصة",
     latest: "الأحدث",
+    more: "المزيد من الأخبار",
   },
   contact: {
     title: "تواصل معنا",

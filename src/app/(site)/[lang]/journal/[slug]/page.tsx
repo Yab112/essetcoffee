@@ -2,16 +2,13 @@ import type { Metadata } from "next";
 import { Img } from "@/components/site/img";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Arrow } from "@/components/site/icons";
+import { JournalRow, postEyebrow } from "@/components/site/journal-row";
 import { TextLink } from "@/components/site/parts";
 import { getPost, getPosts } from "@/lib/data/site";
-import { getDictionary, LOCALE_META, LOCALES, resolveLocale, tr, type Dictionary } from "@/lib/i18n";
+import { getDictionary, LOCALE_META, LOCALES, resolveLocale, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
-import type { Post } from "@/lib/db/content-entities";
 
-
-function postEyebrow(p: Post, t: Dictionary) {
-  return [t.journal.kinds[p.kind], p.location, p.eventDate?.slice(0, 4)].filter(Boolean).join(" · ");
-}
 
 export async function generateStaticParams() {
   const posts = await getPosts();
@@ -37,8 +34,9 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/journal/[s
 export default async function PostPage({ params }: PageProps<"/[lang]/journal/[slug]">) {
   const locale = await resolveLocale(params);
   const { slug } = await params;
-  const [t, post] = await Promise.all([getDictionary(locale), getPost(slug)]);
+  const [t, post, posts] = await Promise.all([getDictionary(locale), getPost(slug), getPosts()]);
   if (!post) notFound();
+  const others = posts.filter((p) => p.id !== post.id).slice(0, 3);
 
   const body = tr(post.body, locale)
     .split(/\n\s*\n/)
@@ -60,8 +58,8 @@ export default async function PostPage({ params }: PageProps<"/[lang]/journal/[s
 
       {post.cover && (
         <div className="wrap mt-10 md:mt-14">
-          <div className="reveal-img photo mx-auto aspect-[4/3] max-w-6xl md:aspect-[16/9]">
-            <Img src={post.cover} fill priority sizes="(min-width: 1200px) 72rem, 100vw" className="object-cover object-[50%_30%]" />
+          <div className="reveal-img photo mx-auto aspect-[4/3] max-w-5xl md:aspect-[3/2]">
+            <Img src={post.cover} fill priority sizes="(min-width: 1100px) 64rem, 100vw" className="object-cover object-[50%_35%]" />
           </div>
         </div>
       )}
@@ -89,11 +87,27 @@ export default async function PostPage({ params }: PageProps<"/[lang]/journal/[s
       )}
 
       <div className="wrap mt-14 md:mt-20">
-        <div className="mx-auto flex max-w-2xl justify-between gap-6 border-t border-line pt-8">
-          <TextLink to={href(locale, "/journal")}>{t.common.viewAll}</TextLink>
-          <TextLink to={href(locale, "/contact")}>{t.nav.contact}</TextLink>
+        <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-6 border-t border-line pt-8">
+          <Link href={href(locale, "/journal")} className="group inline-flex items-center gap-2 text-[0.95rem] font-semibold">
+            <Arrow className="size-4 -scale-x-100" />
+            <span className="link-static">{t.journal.title}</span>
+          </Link>
+          <TextLink to={href(locale, "/meeting")}>{t.journal.meetCta}</TextLink>
         </div>
       </div>
+
+      {others.length > 0 && (
+        <section className="wrap mt-20 md:mt-28">
+          <div className="section-rule">
+            <p className="eyebrow">{t.journal.more}</p>
+          </div>
+          <ol className="mt-2" data-stagger>
+            {others.map((p) => (
+              <JournalRow key={p.id} post={p} locale={locale} t={t} />
+            ))}
+          </ol>
+        </section>
+      )}
     </article>
   );
 }

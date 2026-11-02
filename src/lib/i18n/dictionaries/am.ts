@@ -403,6 +403,7 @@ const am: Dictionary = {
     meetCta: "ቀጠሮ ይያዙ",
     read: "ታሪኩን ያንብቡ",
     latest: "የቅርብ ጊዜ",
+    more: "ተጨማሪ ዜናዎች",
   },
   // DRAFT: the request-form and confirmation-email texts below need review by a native Amharic speaker.
   contact: {
