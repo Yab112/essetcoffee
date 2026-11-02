@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { uploadPhoto } from "@/lib/upload-client";
 import type { ActionResult, SaveState } from "@/server/content-actions";
 import { Notice, relTime } from "./kit";
+import { useCan } from "./staff-context";
 
 // Building blocks for every content editor in the admin. Inputs are plain
 // named form fields, so a whole editor posts as one FormData to a server action.
@@ -33,6 +34,7 @@ export function ContentForm({
   children,
   aside,
   waiting,
+  perm = "content.edit",
 }: {
   action: (s: SaveState, f: FormData) => Promise<SaveState>;
   id?: string;
@@ -42,12 +44,23 @@ export function ContentForm({
   aside?: React.ReactNode;
   /** A change to this item already waiting for approval. */
   waiting?: WaitingChange | null;
+  /** Permission needed to send changes; without it the form is read-only. */
+  perm?: string;
 }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const allowed = useCan(perm);
+  // A refused or failed save comes back as a message on the form instead of an error page.
+  const [state, formAction, pending] = useActionState(async (prev: SaveState, f: FormData): Promise<SaveState> => {
+    try {
+      return await action(prev, f);
+    } catch (err) {
+      if (typeof (err as { digest?: unknown })?.digest === "string" && (err as { digest: string }).digest.startsWith("NEXT_")) throw err;
+      return { error: "This wasn’t sent. You may not have permission to change this; your roles are on your account page." };
+    }
+  }, undefined);
   const [dirty, setDirty] = useState(false);
-  useUnsavedGuard(dirty && !pending);
+  useUnsavedGuard(dirty && !pending && allowed);
 
   // Report each result once: a toast, and on problems jump to the first marked field.
   const [seen, setSeen] = useState<SaveState>(undefined);
@@ -110,13 +123,14 @@ export function ContentForm({
                   <Notice tone="good">{state.message ?? "Saved."}</Notice>
                 ) : null}
                 {state?.error && <Notice tone="critical">{state.error}</Notice>}
-                {dirty && !pending && (
+                {!allowed && <Notice tone="neutral">You can look at this but not change it. Ask an owner if you need to make changes.</Notice>}
+                {dirty && !pending && allowed && (
                   <p className="flex items-center gap-1.5 text-[11px] font-medium text-amber-800 dark:text-amber-300">
                     <span aria-hidden className="size-1.5 rounded-full bg-amber-500" /> Unsaved changes
                   </p>
                 )}
                 <div className="hidden gap-2 lg:flex">
-                  <Button type="submit" disabled={pending} className="flex-1">
+                  <Button type="submit" disabled={pending || !allowed} className="flex-1">
                     {pending && <Loader2 className="animate-spin" />}
                     {submitLabel}
                   </Button>
@@ -133,12 +147,12 @@ export function ContentForm({
           {/* Phones: the actions stay in reach at the bottom of the screen. */}
           <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t bg-card px-4 py-2.5 lg:hidden">
             <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
-              {dirty ? "Unsaved changes" : state?.ok && state.pending ? "Waiting for approval" : "No changes yet"}
+              {!allowed ? "View only" : dirty ? "Unsaved changes" : state?.ok && state.pending ? "Waiting for approval" : "No changes yet"}
             </span>
             <Button type="button" variant="outline" size="sm" onClick={leave}>
               {state?.ok && !dirty ? "Back" : "Cancel"}
             </Button>
-            <Button type="submit" size="sm" disabled={pending}>
+            <Button type="submit" size="sm" disabled={pending || !allowed}>
               {pending && <Loader2 className="animate-spin" />}
               {submitLabel}
             </Button>
@@ -577,6 +591,8 @@ export function DeleteButton({ action, what }: { action: () => Promise<ActionRes
   const [confirm, setConfirm] = useState(false);
   const [result, setResult] = useState<ActionResult | null>(null);
   const [pending, start] = useTransition();
+  const allowed = useCan("content.edit");
+  if (!allowed) return null;
   if (result?.ok) return <Notice>{result.message}</Notice>;
   if (!confirm)
     return (
@@ -594,7 +610,15 @@ export function DeleteButton({ action, what }: { action: () => Promise<ActionRes
           size="sm"
           className="bg-destructive/10 text-destructive hover:bg-destructive/20"
           disabled={pending}
-          onClick={() => start(async () => setResult(await action()))}
+          onClick={() =>
+            start(async () => {
+              try {
+                setResult(await action());
+              } catch {
+                setResult({ ok: false, error: "Could not send the request. Please try again." });
+              }
+            })
+          }
         >
           {pending && <Loader2 className="animate-spin" />} Ask to delete
         </Button>
