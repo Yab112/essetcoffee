@@ -55,7 +55,7 @@ export function SiteHeader({ locale, t, brand }: { locale: Locale; t: Dictionary
             </div>
           </details>
 
-          <NavLink href={href(locale, "/meeting")} className="hidden px-2 text-[0.85rem] font-semibold xl:inline-block">
+          <NavLink href={href(locale, "/meeting")} prefetch={false} className="hidden px-2 text-[0.85rem] font-semibold xl:inline-block">
             {t.nav.meeting}
           </NavLink>
           <Link href={href(locale, "/contact?type=sample")} className="btn btn-primary hidden h-11 px-4 text-[0.85rem] sm:inline-flex">

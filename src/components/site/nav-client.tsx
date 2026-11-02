@@ -13,8 +13,11 @@ export function NavLink({
   children,
   className = "",
   plain,
+  prefetch,
 }: {
   href: string;
+  /** false: don't fetch the page ahead (secondary links in the header). */
+  prefetch?: false;
   children: React.ReactNode;
   className?: string;
   /** No underline-draw styling (the mobile menu sets its own). */
@@ -23,7 +26,7 @@ export function NavLink({
   const path = usePathname();
   const active = path === href || path.startsWith(`${href}/`);
   return (
-    <Link href={href} aria-current={active ? "page" : undefined} className={`${plain ? "" : "link nav-link"} ${className}`}>
+    <Link href={href} prefetch={prefetch} aria-current={active ? "page" : undefined} className={`${plain ? "" : "link nav-link"} ${className}`}>
       {children}
     </Link>
   );
