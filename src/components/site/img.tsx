@@ -1,4 +1,4 @@
-import { preload } from "react-dom";
+import NextImage from "next/image";
 import imageLoader from "@/lib/image-loader";
 import { cn } from "@/lib/utils";
 
@@ -7,8 +7,11 @@ import { cn } from "@/lib/utils";
 // no client component, no hydration, no JavaScript per photo.
 //
 // - `fill` covers the nearest positioned parent (like next/image's fill).
-// - `priority` is for the one LCP photo per page: fetched eagerly at high
-//   priority and preloaded from the document head.
+// - `priority` is for the one LCP photo per page. That one photo goes through
+//   next/image, which preloads it from the document head. A plain eager <img>
+//   (or ReactDOM.preload) is downloaded again whenever Next renders a
+//   prefetched page ahead of navigation, so every desktop page would pull
+//   every other page's hero photo (~1 MB, measured); a lazy hero loads late.
 // - `quality` lowers the Cloudinary quality for photos shown dimmed behind text.
 
 const WIDTHS = [128, 256, 384, 480, 640, 828, 1080, 1280, 1600, 1920, 2400];
@@ -19,7 +22,7 @@ type Props = {
   sizes: string;
   fill?: boolean;
   priority?: boolean;
-  /** "eager" for photos that must be ready before they are shown (hover swaps). */
+  /** "eager" only when a photo must be ready before it is shown; costs bytes on every prefetch. */
   loading?: "lazy" | "eager";
   quality?: number;
   className?: string;
@@ -27,10 +30,13 @@ type Props = {
 };
 
 export function Img({ src, alt = "", sizes, fill, priority, loading, quality, className, style }: Props) {
+  if (priority)
+    return (
+      <NextImage src={src} alt={alt} sizes={sizes} fill={fill} priority quality={quality} className={className} style={style} {...(fill ? {} : { width: 1600, height: 1000 })} />
+    );
   const local = src.startsWith("/") && !src.startsWith("//");
   const srcSet = local ? undefined : WIDTHS.map((w) => `${imageLoader({ src, width: w, quality })} ${w}w`).join(", ");
   const fallback = local ? src : imageLoader({ src, width: 1280, quality });
-  if (priority) preload(fallback, { as: "image", imageSrcSet: srcSet, imageSizes: sizes, fetchPriority: "high" });
   return (
     // eslint-disable-next-line @next/next/no-img-element -- server-rendered responsive image, see above
     <img
@@ -38,8 +44,7 @@ export function Img({ src, alt = "", sizes, fill, priority, loading, quality, cl
       srcSet={srcSet}
       sizes={srcSet ? sizes : undefined}
       alt={alt}
-      loading={priority ? "eager" : (loading ?? "lazy")}
-      fetchPriority={priority ? "high" : undefined}
+      loading={loading ?? "lazy"}
       decoding="async"
       className={cn(fill && "absolute inset-0 size-full", className)}
       style={style}
