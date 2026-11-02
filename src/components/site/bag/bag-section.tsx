@@ -11,6 +11,12 @@ import { BagStage } from "./bag-stage";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** Keep short ranges such as "(G1–G5)" or "20'" units on one line. */
+function NoBreak({ text }: { text: string }) {
+  const parts = text.split(/(\([^()\s]*[–-][^()\s]*\)|\S+–\S+)/);
+  return parts.map((p, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{p}</span> : p));
+}
+
 /** Which 3D anchor each callout hangs from, per step (see bag-scene.ts). */
 const ANCHORS = {
   green: [["bag", "trace"], ["liner"], ["process", "grade"], ["ship"]],
@@ -93,7 +99,7 @@ export function BagSection({
                     <ul className="bx-facts">
                       {st.facts.map((f, j) => (
                         <li key={f} data-anchor={ANCHORS[kind][i]?.[j]} data-order={j}>
-                          {f}
+                          <NoBreak text={f} />
                         </li>
                       ))}
                     </ul>

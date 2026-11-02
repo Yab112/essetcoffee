@@ -31,7 +31,8 @@ export type BagSceneOptions = {
 
 export type BagScene = {
   setKind(kind: BagKind): void;
-  resize(w: number, h: number, dpr: number): void;
+  /** `compact`: phone layout (callouts listed under the stage), so the object may fill the width. */
+  resize(w: number, h: number, dpr: number, compact?: boolean): void;
   /** Advance to state `s` (0..3) at time `t` (seconds) and draw. */
   render(s: number, t: number): void;
   /** Screen positions (CSS px) of the callout anchors for the visible product. */
@@ -41,6 +42,7 @@ export type BagScene = {
   /** Transparent PNG of a step, for the static fallback stills. */
   still(kind: BagKind, s: number, w: number, h: number): string;
   dispose(): void;
+  debug?(): unknown;
 };
 
 const SS = THREE.MathUtils.smoothstep;
@@ -466,8 +468,8 @@ function pouchHalf(front: boolean, lite: boolean) {
     for (let i = 0; i < N; i++) {
       const a = j * (N + 1) + i;
       const b = a + N + 1;
-      if (front) idx.push(a, b, a + 1, b, b + 1, a + 1);
-      else idx.push(a, a + 1, b, b, a + 1, b + 1);
+      // the back half is the front turned 180° about y: same winding
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
     }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -809,6 +811,7 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
   let W = 1;
   let H = 1;
   let lastS = 0;
+  let compact = false;
 
   function placeBeans(b: Beans, spill: number, t: number, lift: THREE.Vector3, out: number, inScale: number, outScale: number, orbit: number) {
     const m = b.mesh;
@@ -857,7 +860,7 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
     const c = ease(s - 2); // 2→3: back together
     const open = a * (1 - c);
     const spill = b * (1 - c);
-    const narrow = W / H < 0.9;
+    const narrow = compact || W / H < 0.9;
 
     // the hero turn: idle drift plus a turn tied to scroll
     const turn = -0.55 + Math.sin(t * 0.25) * 0.18 + s * 0.42 - c * 0.9;
@@ -930,8 +933,8 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
     const c = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const fillH = stillMode ? 0.84 : narrow ? 0.8 : 0.74; // share of the stage height the object may use
-    const fillW = stillMode ? 0.84 : narrow ? 0.86 : 0.46; // …and of its width (wide: callout columns either side)
+    const fillH = stillMode ? 0.84 : narrow ? 0.9 : 0.74; // share of the stage height the object may use
+    const fillW = stillMode ? 0.84 : narrow ? 0.96 : 0.42; // …and of its width (wide: callout columns either side)
     const d = Math.max(size.y / 2 / (tan * fillH), size.x / 2 / (tan * camera.aspect * fillW)) + size.z / 2;
     const k = lastT < 0 || t - lastT > 0.5 || t < lastT ? 1 : 1 - Math.exp(-(t - lastT) * 5);
     lastT = t;
@@ -971,7 +974,8 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
       green.visible = k === "green";
       roasted.visible = k === "roasted";
     },
-    resize(w, h, dpr) {
+    resize(w, h, dpr, c) {
+      if (c !== undefined) compact = c;
       W = Math.max(1, w);
       H = Math.max(1, h);
       renderer.setPixelRatio(dpr);
@@ -984,6 +988,7 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
       draw();
     },
     bounds: () => screenBounds(),
+    debug: () => ({ W, H, aspect: camera.aspect, box: worldBounds().clone(), camDist }),
     anchors() {
       const set = kind === "green" ? greenAnchors : pouchAnchors;
       const out: Anchor[] = [];

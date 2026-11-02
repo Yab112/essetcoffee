@@ -46,6 +46,8 @@ export function BagStage({
     const tabs = [...el.querySelectorAll<HTMLButtonElement>("[role=tab]")];
     const panels = [...el.querySelectorAll<HTMLElement>("[role=tabpanel]")];
     const ticks = [...el.querySelectorAll<HTMLButtonElement>("[data-tick]")];
+    const head = el.querySelector<HTMLElement>(".bx-head");
+    const rail = el.querySelector<HTMLElement>(".bx-rail");
     const count = el.querySelector<HTMLElement>("[data-bx-count]");
     const rtl = getComputedStyle(el).direction === "rtl";
 
@@ -110,7 +112,7 @@ export function BagStage({
       panel?.querySelectorAll<HTMLElement>("[data-anchor]").forEach((li, i) => {
         const box = document.createElement("div");
         box.className = "bx-co";
-        box.textContent = li.textContent;
+        box.innerHTML = li.innerHTML; // keeps the no-break spans (e.g. "(G1–G5)")
         box.style.setProperty("--i", String(li.dataset.order ?? i));
         const path = document.createElementNS(SVG, "path");
         path.setAttribute("pathLength", "1");
@@ -137,7 +139,9 @@ export function BagStage({
     setKind("green");
     const lite = matchMedia("(max-width: 899px)").matches;
     const pinMq = matchMedia("(min-height: 560px)");
+    const compactMq = matchMedia("(max-width: 899px)"); // callouts as a list under the stage
     let travel = 0;
+    let headH = 0; // the heading above the frame (phones), scrolled past before the frame sticks
     let target = 0; // state the scroll asks for
     let manual = 0; // state chosen with the step buttons when not pinned
     let s = 0;
@@ -148,13 +152,14 @@ export function BagStage({
         el.style.height = "";
         return;
       }
+      headH = head?.offsetHeight ?? 0;
       travel = Math.round(frame.offsetHeight * (lite ? 2.6 : 3.2));
-      el.style.height = `${travel + frame.offsetHeight}px`;
+      el.style.height = `${headH + travel + frame.offsetHeight}px`;
     };
     const progress = () => {
       if (!el.hasAttribute("data-pin")) return manual / (STEPS - 1);
       const top = parseFloat(getComputedStyle(frame).top) || 0;
-      return clamp((top - el.getBoundingClientRect().top) / (travel || 1), 0, 1);
+      return clamp((top - el.getBoundingClientRect().top - headH) / (travel || 1), 0, 1);
     };
     // Each step owns a quarter of the scroll: it holds for the first half, then moves to the next.
     const stateFor = (p: number) => {
@@ -171,9 +176,17 @@ export function BagStage({
         return;
       }
       const top = el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(frame).top) || 0);
-      scrollTo({ top: top + (travel * (k + 0.1)) / STEPS + 1, behavior: "smooth" });
+      scrollTo({ top: top + headH + (travel * (k + 0.1)) / STEPS + 1, behavior: "smooth" });
     };
     const onTick = (e: Event) => goStep(Number((e.currentTarget as HTMLElement).dataset.tick) - 1);
+    // Keyboard: tabbing into a step (e.g. its call to action) brings that step on screen.
+    const onFocus = (e: FocusEvent) => {
+      const li = (e.target as HTMLElement).closest<HTMLElement>(".bx-step");
+      if (!li) return;
+      const k = [...(li.parentElement?.children ?? [])].indexOf(li);
+      if (k >= 0 && k !== active) goStep(k);
+    };
+    el.addEventListener("focusin", onFocus);
     ticks.forEach((t) => t.addEventListener("click", onTick));
 
     // Swipe on the stage: next / previous step.
@@ -206,14 +219,23 @@ export function BagStage({
       if (!scene || !svg) return;
       const w = stage.clientWidth;
       const h = stage.clientHeight;
-      if (w < 560) return; // phones: callouts are the list under the stage
+      if (compactMq.matches) return; // phones: callouts are the list under the stage
       svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
       const anchors = scene.anchors();
       const bb = scene.bounds();
-      const gutter = 16;
-      const gap = 28;
+      // labels stay inside the site's content column (its gutter, as on the rail)
+      let gutter = 16;
+      if (rail) {
+        const rr = rail.getBoundingClientRect();
+        const sr = stage.getBoundingClientRect();
+        const cs = getComputedStyle(rail);
+        const pad = parseFloat(rtl ? cs.paddingLeft : cs.paddingRight) || 0;
+        // distance from the stage's outer edge to the content column's edge
+        gutter = Math.max(16, rtl ? rr.left + pad - sr.left : sr.right - (rr.right - pad));
+      }
+      const gap = 22;
       const room = { l: bb.x0 - gap - gutter, r: w - gutter - (bb.x1 + gap) };
-      const colW = { l: Math.min(240, room.l), r: Math.min(240, room.r) };
+      const colW = { l: Math.min(250, room.l), r: Math.min(250, room.r) };
       const mid = (bb.x0 + bb.x1) / 2;
       const items = overlayItems
         .map((it) => ({ it, a: anchors.find((x) => x.id === it.id) }))
@@ -284,7 +306,7 @@ export function BagStage({
 
     const resize = () => {
       measure();
-      if (scene) scene.resize(stage.clientWidth, stage.clientHeight, Math.min(devicePixelRatio || 1, lite ? 1.5 : 1.75));
+      if (scene) scene.resize(stage.clientWidth, stage.clientHeight, Math.min(devicePixelRatio || 1, lite ? 1.5 : 1.75), compactMq.matches);
       kick();
     };
     const ro = new ResizeObserver(resize);
@@ -332,7 +354,7 @@ export function BagStage({
           scene.setKind(kind);
           el.toggleAttribute("data-ready", true);
           if (process.env.NODE_ENV !== "production")
-            (window as unknown as { __bagStill?: BagScene["still"] }).__bagStill = (k, st, w, h) => sc.still(k, st, w, h);
+            Object.assign(window, { __bagStill: sc.still, __bagScene: sc });
           resize();
         } catch (err) {
           console.error("bag scene failed", err);
@@ -357,6 +379,7 @@ export function BagStage({
       stage.removeEventListener("pointerdown", onDown);
       stage.removeEventListener("pointerup", onUp);
       ticks.forEach((t) => t.removeEventListener("click", onTick));
+      el.removeEventListener("focusin", onFocus);
       tabs.forEach((t) => {
         t.removeEventListener("click", onTabClick);
         t.removeEventListener("keydown", onTabKey);
