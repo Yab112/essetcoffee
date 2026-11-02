@@ -32,7 +32,7 @@ export type BagSceneOptions = {
 export type BagScene = {
   setKind(kind: BagKind): void;
   /** `compact`: phone layout (callouts listed under the stage), so the object may fill the width. */
-  resize(w: number, h: number, dpr: number, compact?: boolean): void;
+  resize(w: number, h: number, dpr: number, layout?: { compact: boolean; fillW: number }): void;
   /** Advance to state `s` (0..3) at time `t` (seconds) and draw. */
   render(s: number, t: number): void;
   /** Screen positions (CSS px) of the callout anchors for the visible product. */
@@ -42,7 +42,6 @@ export type BagScene = {
   /** Transparent PNG of a step, for the static fallback stills. */
   still(kind: BagKind, s: number, w: number, h: number): string;
   dispose(): void;
-  debug?(): unknown;
 };
 
 const SS = THREE.MathUtils.smoothstep;
@@ -812,6 +811,7 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
   let H = 1;
   let lastS = 0;
   let compact = false;
+  let wideFill = 0.42; // share of the stage width the object may use beside the callout columns
 
   function placeBeans(b: Beans, spill: number, t: number, lift: THREE.Vector3, out: number, inScale: number, outScale: number, orbit: number) {
     const m = b.mesh;
@@ -934,7 +934,7 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
     const size = box.getSize(new THREE.Vector3());
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const fillH = stillMode ? 0.84 : narrow ? 0.9 : 0.74; // share of the stage height the object may use
-    const fillW = stillMode ? 0.84 : narrow ? 0.96 : 0.42; // …and of its width (wide: callout columns either side)
+    const fillW = stillMode ? 0.84 : narrow ? 0.96 : wideFill; // …and of its width (wide: callout columns either side)
     const d = Math.max(size.y / 2 / (tan * fillH), size.x / 2 / (tan * camera.aspect * fillW)) + size.z / 2;
     const k = lastT < 0 || t - lastT > 0.5 || t < lastT ? 1 : 1 - Math.exp(-(t - lastT) * 5);
     lastT = t;
@@ -945,24 +945,37 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
     camera.updateMatrixWorld();
   }
 
-  /** Screen rectangle (CSS px) around the visible object. */
+  /** Screen rectangle (CSS px) around the visible object: each part's box and the beans, projected. */
   function screenBounds() {
-    const box = worldBounds();
-    let x0 = Infinity;
-    let x1 = -Infinity;
-    let y0 = Infinity;
-    let y1 = -Infinity;
-    for (let i = 0; i < 8; i++) {
-      v3.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(camera);
-      const x = (v3.x * 0.5 + 0.5) * W;
-      const y = (-v3.y * 0.5 + 0.5) * H;
-      x0 = Math.min(x0, x);
-      x1 = Math.max(x1, x);
-      y0 = Math.min(y0, y);
-      y1 = Math.max(y1, y);
+    const r = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+    const add = (v: THREE.Vector3) => {
+      v.project(camera);
+      const x = (v.x * 0.5 + 0.5) * W;
+      const y = (-v.y * 0.5 + 0.5) * H;
+      r.x0 = Math.min(r.x0, x);
+      r.x1 = Math.max(r.x1, x);
+      r.y0 = Math.min(r.y0, y);
+      r.y1 = Math.max(r.y1, y);
+    };
+    const root = kind === "green" ? green : roasted;
+    root.updateMatrixWorld(true);
+    for (const part of parts()) {
+      if (!part) continue;
+      part.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh || !m.visible) return;
+        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+        const bb = m.geometry.boundingBox!;
+        for (let i = 0; i < 8; i++)
+          add(v3.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).applyMatrix4(m.matrixWorld));
+      });
     }
-    return { x0, x1, y0, y1 };
+    const b = kind === "green" ? gBeans : rBeans;
+    if (b.mesh.visible)
+      for (let i = 0; i < b.count; i += 2) add(v3.set(b.cur[i * 3], b.cur[i * 3 + 1], b.cur[i * 3 + 2]).applyMatrix4(root.matrixWorld));
+    return r;
   }
+
 
   function draw() {
     renderer.render(scene, camera);
@@ -974,8 +987,11 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
       green.visible = k === "green";
       roasted.visible = k === "roasted";
     },
-    resize(w, h, dpr, c) {
-      if (c !== undefined) compact = c;
+    resize(w, h, dpr, layout) {
+      if (layout) {
+        compact = layout.compact;
+        wideFill = layout.fillW;
+      }
       W = Math.max(1, w);
       H = Math.max(1, h);
       renderer.setPixelRatio(dpr);
@@ -988,7 +1004,6 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
       draw();
     },
     bounds: () => screenBounds(),
-    debug: () => ({ W, H, aspect: camera.aspect, box: worldBounds().clone(), camDist }),
     anchors() {
       const set = kind === "green" ? greenAnchors : pouchAnchors;
       const out: Anchor[] = [];

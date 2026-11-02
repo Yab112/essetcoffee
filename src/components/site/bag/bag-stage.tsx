@@ -213,6 +213,16 @@ export function BagStage({
       el.toggleAttribute("data-step-gt0", k > 0);
     };
 
+    /** Distance from the stage's outer edge to the site's content column (as on the rail). */
+    const contentGutter = () => {
+      if (!rail) return 16;
+      const rr = rail.getBoundingClientRect();
+      const sr = stage.getBoundingClientRect();
+      const cs = getComputedStyle(rail);
+      const pad = parseFloat(rtl ? cs.paddingLeft : cs.paddingRight) || 0;
+      return Math.max(16, rtl ? rr.left + pad - sr.left : sr.right - (rr.right - pad));
+    };
+
     // Labels sit in two reserved columns outside the object's screen bounds, so
     // they never cover geometry; each goes to the side its anchor is on.
     const placeOverlay = () => {
@@ -224,17 +234,11 @@ export function BagStage({
       const anchors = scene.anchors();
       const bb = scene.bounds();
       // labels stay inside the site's content column (its gutter, as on the rail)
-      let gutter = 16;
-      if (rail) {
-        const rr = rail.getBoundingClientRect();
-        const sr = stage.getBoundingClientRect();
-        const cs = getComputedStyle(rail);
-        const pad = parseFloat(rtl ? cs.paddingLeft : cs.paddingRight) || 0;
-        // distance from the stage's outer edge to the content column's edge
-        gutter = Math.max(16, rtl ? rr.left + pad - sr.left : sr.right - (rr.right - pad));
-      }
+      // outer edge: the content gutter; inner edge (towards the text column): a small margin
+      const outer = contentGutter();
+      const g = { l: rtl ? outer : 16, r: rtl ? 16 : outer };
       const gap = 22;
-      const room = { l: bb.x0 - gap - gutter, r: w - gutter - (bb.x1 + gap) };
+      const room = { l: bb.x0 - gap - g.l, r: w - g.r - (bb.x1 + gap) };
       const colW = { l: Math.min(250, room.l), r: Math.min(250, room.r) };
       const mid = (bb.x0 + bb.x1) / 2;
       const items = overlayItems
@@ -260,7 +264,7 @@ export function BagStage({
           }
           // the column's inner edge, next to the object
           const inner = side === "l" ? bb.x0 - gap : bb.x1 + gap;
-          const x = side === "l" ? Math.max(gutter, inner - cw) : Math.min(inner, w - gutter - cw);
+          const x = side === "l" ? Math.max(g.l, inner - cw) : Math.min(inner, w - g.r - cw);
           const edge = side === "l" ? x + cw : x;
           it.box.dataset.side = side;
           it.box.style.width = `${cw}px`;
@@ -306,7 +310,12 @@ export function BagStage({
 
     const resize = () => {
       measure();
-      if (scene) scene.resize(stage.clientWidth, stage.clientHeight, Math.min(devicePixelRatio || 1, lite ? 1.5 : 1.75), compactMq.matches);
+      if (scene) {
+        // Wide layout: leave ~230 px callout columns either side inside the content column.
+        const sw = stage.clientWidth || 1;
+        const fillW = clamp((sw - contentGutter() - 16 - 2 * (230 + 22)) / sw, 0.26, 0.46);
+        scene.resize(sw, stage.clientHeight, Math.min(devicePixelRatio || 1, lite ? 1.5 : 1.75), { compact: compactMq.matches, fillW });
+      }
       kick();
     };
     const ro = new ResizeObserver(resize);
@@ -354,7 +363,7 @@ export function BagStage({
           scene.setKind(kind);
           el.toggleAttribute("data-ready", true);
           if (process.env.NODE_ENV !== "production")
-            Object.assign(window, { __bagStill: sc.still, __bagScene: sc });
+            Object.assign(window, { __bagStill: sc.still }); // renders the fallback stills (dev only)
           resize();
         } catch (err) {
           console.error("bag scene failed", err);
