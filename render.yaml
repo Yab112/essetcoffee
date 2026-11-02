@@ -3,7 +3,8 @@
 #
 # Free plan for now. Free instances sleep after 15 minutes without traffic
 # (see .github/workflows/keep-warm.yml) and block outbound SMTP, so email goes
-# through Resend's HTTP API. After upgrading to Starter, set SMTP_* to use SMTP.
+# through the Gmail API over HTTPS (docs/email-gmail.md). After upgrading to
+# Starter, SMTP_* with a Gmail App Password works too.
 services:
   - type: web
     name: eset-coffee
@@ -51,8 +52,16 @@ services:
         sync: false
 
       # ---------- Email ----------
-      - key: RESEND_API_KEY
+      # Gmail API (works on the free plan). See docs/email-gmail.md.
+      - key: GMAIL_CLIENT_ID
         sync: false
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false
+      - key: GMAIL_USER
+        sync: false
+      # Leave empty to send as GMAIL_USER; only a verified "Send mail as" alias works.
       - key: MAIL_FROM
         sync: false
       - key: MARKETING_FROM
@@ -65,11 +74,15 @@ services:
         sync: false
       - key: MAIL_RATE_PER_SECOND
         value: "2"
+      # Empty: 450/day for a @gmail.com account, 1800 for Google Workspace.
+      - key: MAIL_DAILY_LIMIT
+        sync: false
       # Protects /api/cron/email (the campaign queue runner).
       - key: CRON_SECRET
         generateValue: true
       # SMTP (paid plans only; free instances block ports 25/465/587).
-      # When SMTP_HOST is set, every email goes through SMTP instead of Resend.
+      # Used when the GMAIL_* values are not set: smtp.gmail.com, 465, true,
+      # the Gmail address and an App Password.
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT

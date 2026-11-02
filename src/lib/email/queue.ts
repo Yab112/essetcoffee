@@ -5,6 +5,7 @@ import { EMPTY_STATS, type Campaign, type CampaignStats } from "@/lib/db/email-e
 import { defaultFrom, deliverMany, mailTransport, type MailMessage } from "@/lib/mail";
 import { parseBlocks, type Block } from "./blocks";
 import { baseContext, listHeaders, recipientLinks } from "./context";
+import { dailyQuota } from "./quota";
 import { mergeTags, renderEmail } from "./render";
 
 // The campaign send queue. Rows in email_campaign_sends are the queue:
@@ -16,6 +17,9 @@ import { mergeTags, renderEmail } from "./render";
 //             outcome per row. A row whose worker died is taken over after
 //             LOCK_TIMEOUT, so a restart or redeploy simply resumes.
 //   finish  → no queued rows left: the campaign is "sent".
+//   limit   → Gmail's daily limit (see ./quota.ts): a run only claims what
+//             today's campaign share allows and stops when it is used up. The
+//             rest stays queued; later cron runs carry on, nothing is dropped.
 //
 // Runs right after a send is approved (in the background of that request)
 // and from POST /api/cron/email, which the keep-warm job calls every 10 min.
@@ -79,7 +83,7 @@ export async function refreshStats(campaignId: string): Promise<CampaignStats & 
 
 type Claimed = { id: string; subscriber_id: string; email: string; attempts: number; name: string | null; company: string | null; locale: string; sub_status: string };
 
-async function claim(campaignId: string): Promise<Claimed[]> {
+async function claim(campaignId: string, limit = BATCH): Promise<Claimed[]> {
   const db = await getDb();
   const [rows] = (await db.query(
     `WITH picked AS (
@@ -90,7 +94,7 @@ async function claim(campaignId: string): Promise<Claimed[]> {
      UPDATE email_campaign_sends cs SET locked_at = now(), attempts = cs.attempts + 1
        FROM picked WHERE cs.id = picked.id
      RETURNING cs.id, cs.subscriber_id, cs.email, cs.attempts`,
-    [campaignId, BATCH],
+    [campaignId, Math.min(limit, BATCH)],
   )) as [{ id: string; subscriber_id: string; email: string; attempts: number }[], number];
   if (!rows.length) return [];
   const subs: { id: string; name: string | null; company: string | null; locale: string; status: string }[] = await db.query(
@@ -110,13 +114,14 @@ export function campaignBlocks(c: Pick<Campaign, "blocks">): Block[] {
   return parseBlocks(c.blocks);
 }
 
-async function processBatch(campaign: Campaign, rows: Claimed[]) {
+/** Sends one claimed batch. Returns the reason when the account is on hold (daily limit, sign-in). */
+async function processBatch(campaign: Campaign, rows: Claimed[]): Promise<string | null> {
   const db = await getDb();
   const live = rows.filter((r) => r.sub_status === "active");
   const skipped = rows.filter((r) => r.sub_status !== "active");
   if (skipped.length)
     await db.query(`UPDATE email_campaign_sends SET status = 'skipped', locked_at = NULL, error = 'No longer subscribed' WHERE id = ANY($1::uuid[])`, [skipped.map((r) => r.id)]);
-  if (!live.length) return;
+  if (!live.length) return null;
 
   const [ctx, from] = await Promise.all([baseContext(campaign.locale), defaultFrom("marketing")]);
   const blocks = campaignBlocks(campaign);
@@ -132,16 +137,18 @@ async function processBatch(campaign: Campaign, rows: Claimed[]) {
   });
 
   const key = createHash("sha256").update(`${campaign.id}:${live.map((r) => r.id).join(",")}`).digest("hex");
-  const results = await deliverMany(msgs, { idempotencyKey: key });
+  const results = await deliverMany(msgs, { idempotencyKey: key, kind: "campaign" });
 
   const sent: [string, string][] = [];
   const logged: string[] = [];
   const retry: [string, string][] = [];
   const failed: [string, string][] = [];
+  const held: [string, string][] = [];
   results.forEach((res, i) => {
     const r = live[i];
     if (res.status === "sent") sent.push([r.id, res.id ?? ""]);
     else if (res.status === "logged") logged.push(r.id);
+    else if (res.hold) held.push([r.id, res.error.slice(0, 500)]);
     else if (res.retryable && r.attempts < MAX_ATTEMPTS) retry.push([r.id, res.error.slice(0, 500)]);
     else failed.push([r.id, res.error.slice(0, 500)]);
   });
@@ -168,13 +175,30 @@ async function processBatch(campaign: Campaign, rows: Claimed[]) {
            FROM unnest($1::uuid[], $2::text[]) AS v(id, err) WHERE cs.id = v.id`,
         [list.map((x) => x[0]), list.map((x) => x[1])],
       );
+  // Not this message's fault: back in the queue without using up an attempt.
+  if (held.length)
+    await db.query(
+      `UPDATE email_campaign_sends cs SET status = 'queued', locked_at = NULL, attempts = GREATEST(cs.attempts - 1, 0), error = v.err
+         FROM unnest($1::uuid[], $2::text[]) AS v(id, err) WHERE cs.id = v.id`,
+      [held.map((x) => x[0]), held.map((x) => x[1])],
+    );
+  if (held.length) return held[0][1];
   // A provider outage: back off for this run instead of burning attempts.
   if (retry.length === live.length) throw new Error(`Sending failed for the whole batch: ${retry[0][1]}`);
+  return null;
 }
 
 const worker = globalThis as unknown as { __emailWorker?: Promise<QueueRun> };
 
-export type QueueRun = { promoted: number; batches: number; finished: string[]; error?: string; skipped?: string };
+export type QueueRun = {
+  promoted: number;
+  batches: number;
+  finished: string[];
+  error?: string;
+  skipped?: string;
+  /** Why sending stopped early with mail still queued (daily limit, Gmail sign-in). */
+  paused?: string;
+};
 
 /**
  * Works through the queue for up to `budgetMs`. One run per process at a
@@ -209,22 +233,50 @@ async function run(budgetMs: number): Promise<QueueRun> {
 
     const sending = await repo.find({ where: { status: "sending" }, order: { startedAt: "ASC" } });
     for (const c of sending) {
-      while (Date.now() < until) {
-        const rows = await claim(c.id);
+      while (Date.now() < until && !out.paused) {
+        const quota = await dailyQuota();
+        if (quota && quota.campaignRemaining <= 0) {
+          out.paused = `Daily sending limit reached for campaigns: ${quota.campaign24h + quota.transactional24h} of ${quota.limit} sent in the last 24 hours (${quota.reserve} kept for transactional mail).`;
+          break;
+        }
+        const rows = await claim(c.id, quota?.campaignRemaining ?? BATCH);
         if (!rows.length) break;
-        await processBatch(c, rows);
+        const held = await processBatch(c, rows);
         out.batches++;
+        if (held) out.paused = held;
       }
       const stats = await refreshStats(c.id);
       if (stats.queued === 0) {
         const [, changed] = (await db.query(`UPDATE email_campaigns SET status = 'sent', finished_at = now() WHERE id = $1 AND status = 'sending'`, [c.id])) as [unknown, number];
         if (changed) out.finished.push(c.id);
       }
-      if (Date.now() >= until) break;
+      if (Date.now() >= until || out.paused) break;
     }
+    if (out.paused) console.info("[email] queue paused:", out.paused);
   } catch (err) {
     out.error = err instanceof Error ? err.message : String(err);
     console.error("[email] queue run stopped:", out.error);
   }
   return out;
+}
+
+/**
+ * A plain-words progress line for a campaign that is still sending, e.g.
+ * "Sent 450 of 1,200 · the rest continue tomorrow (Gmail daily limit)".
+ */
+export async function sendingProgress(campaignId: string): Promise<string> {
+  const [[r], quota] = await Promise.all([
+    (await getDb()).query(
+      `SELECT count(*)::int AS total,
+              count(*) FILTER (WHERE status IN ('sent', 'logged'))::int AS done,
+              count(*) FILTER (WHERE status = 'queued')::int AS queued
+         FROM email_campaign_sends WHERE campaign_id = $1`,
+      [campaignId],
+    ),
+    dailyQuota(),
+  ]);
+  const n = (x: number) => x.toLocaleString("en-US");
+  const head = `Sent ${n(r?.done ?? 0)} of ${n(r?.total ?? 0)}`;
+  if (quota && r?.queued > 0 && quota.campaignRemaining <= 0) return `${head} · the rest continue tomorrow (Gmail daily limit)`;
+  return `${head} · sending in batches; refresh to update. A restart picks up where it stopped.`;
 }

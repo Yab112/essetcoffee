@@ -28,6 +28,7 @@ import {
   type Subscriber,
 } from "./email-entities";
 import { CategoryEntity, FeedbackEntity, type Category, type Feedback } from "./entities";
+import { MailLogEntity } from "./mail-entities";
 import {
   ApprovalRequestEntity,
   AuditEntryEntity,
@@ -88,6 +89,7 @@ function createDataSource() {
       CampaignSendEntity,
       EmailTemplateEntity,
       EmailGroupEntity,
+      MailLogEntity,
     ],
     // Schema sync runs in init() under an advisory lock instead (see below).
     synchronize: false,
