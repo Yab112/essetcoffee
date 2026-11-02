@@ -53,8 +53,20 @@ export async function saveCopy(section: string, _: SaveState, f: FormData): Prom
 
 export async function saveMedia(_: SaveState, f: FormData): Promise<SaveState> {
   const staff = await requireStaff("content.edit");
-  const value: Record<string, string> = {};
+  const value: Record<string, string | string[]> = {};
+  const isUrl = (u: unknown): u is string => typeof u === "string" && /^https?:\/\/|^\//.test(u) && u.length < 600;
   for (const slot of MEDIA_SLOTS) {
+    if (slot.kind === "list") {
+      let urls: string[] = [];
+      try {
+        urls = (JSON.parse(String(f.get(slot.key) ?? "[]")) as unknown[]).filter(isUrl).slice(0, slot.max);
+      } catch {
+        continue;
+      }
+      // Stored only when it differs from the original list (an empty list means "no slideshow").
+      if (JSON.stringify(urls) !== JSON.stringify(slot.fallback)) value[slot.key] = urls;
+      continue;
+    }
     if (slot.kind === "video") {
       const v = String(f.get(slot.key) ?? "").trim();
       if (/^https:\/\/\S+$/.test(v) && v.length < 600) value[slot.key] = v;
@@ -66,7 +78,7 @@ export async function saveMedia(_: SaveState, f: FormData): Promise<SaveState> {
     } catch {
       url = undefined;
     }
-    if (url && /^https?:\/\/|^\//.test(url) && url.length < 600 && url !== slot.fallback) value[slot.key] = url;
+    if (isUrl(url) && url !== slot.fallback) value[slot.key] = url;
   }
   return asked(() => proposeSiteContent(staff, "media", value));
 }

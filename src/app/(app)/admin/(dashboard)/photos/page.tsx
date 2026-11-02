@@ -3,7 +3,7 @@ import { ContentForm, ImagesField, Section, TextField } from "@/components/admin
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { pendingByTarget } from "@/lib/access/approvals";
 import { requireStaff } from "@/lib/access/staff";
-import { getMedia, MEDIA_SLOTS } from "@/lib/content/media";
+import { getMedia, getMediaLists, MEDIA_SLOTS } from "@/lib/content/media";
 import { uploadsEnabled } from "@/server/content-actions";
 import { saveMedia } from "@/server/site-content-actions";
 import { FormSkeleton } from "@/components/admin/skeletons";
@@ -27,7 +27,7 @@ export default function PhotosPage() {
 
 async function Photos() {
   const staff = await requireStaff("content.view");
-  const [media, uploads, waiting] = await Promise.all([getMedia(), uploadsEnabled(), pendingByTarget("site:media")]);
+  const [media, lists, uploads, waiting] = await Promise.all([getMedia(), getMediaLists(), uploadsEnabled(), pendingByTarget("site:media")]);
   const pages = [...new Set(MEDIA_SLOTS.map((s) => s.page))];
   const w = waiting.get("site:media");
   return (
@@ -42,7 +42,11 @@ async function Photos() {
           <Section key={page} title={page}>
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {MEDIA_SLOTS.filter((s) => s.page === page).map((s) =>
-                s.kind === "video" ? (
+                s.kind === "list" ? (
+                  <div key={s.key} className="sm:col-span-2 xl:col-span-3">
+                    <ImagesField name={s.key} label={s.label} hint={s.hint} value={lists[s.key] ?? []} max={s.max} uploads={uploads} />
+                  </div>
+                ) : s.kind === "video" ? (
                   // Video is a pasted link: the uploader only handles photos.
                   <TextField
                     key={s.key}
