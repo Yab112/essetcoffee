@@ -42,21 +42,32 @@ export default async function CoffeePage({ params }: PageProps<"/[lang]/coffees/
   const origin = coffee.origin;
   const originName = origin ? tr(origin.name, locale) : null;
   const related = all.filter((c) => c.id !== coffee.id && c.originId && c.originId === coffee.originId).slice(0, 3);
-  const [hero, ...rest] = coffee.images;
+  const [first, ...rest] = coffee.images;
+  // A lot without photos borrows its region's photo; with neither, the details take the full width.
+  const hero = first ?? origin?.image ?? null;
 
-  const specs: [string, React.ReactNode][] = [
-    [t.common.origin, originName ?? "—"],
-    [t.common.locality, coffee.locality ?? "—"],
-    [t.common.process, t.process[coffee.process]],
-    [t.common.grade, `${coffee.grade} · ${t.tier[coffee.tier]}`],
-    [t.common.altitude, <Altitude key="a" min={coffee.altitudeMin} max={coffee.altitudeMax} unit={t.common.masl} />],
-    [t.common.varieties, coffee.varieties ?? "—"],
-    [t.common.cropYear, coffee.cropYear ?? "—"],
-    [t.common.bagSize, coffee.bagSize ?? "—"],
-    [t.common.bags, coffee.bagsAvailable != null ? coffee.bagsAvailable.toLocaleString("en-US") : t.common.onRequest],
-    [t.common.cupScore, coffee.cupScore != null ? coffee.cupScore.toFixed(2) : t.common.onRequest],
-  ];
-  if (coffee.certifications.length) specs.push([t.common.certifications, coffee.certifications.join(", ")]);
+  // Rows without a value are left out rather than shown as "—".
+  const hasAltitude = !!(coffee.altitudeMin || coffee.altitudeMax);
+  const specs = (
+    [
+      [t.common.origin, originName],
+      [t.common.locality, coffee.locality],
+      [t.common.process, t.process[coffee.process]],
+      [t.common.grade, `${coffee.grade} · ${t.tier[coffee.tier]}`],
+      [t.common.altitude, hasAltitude ? <Altitude key="a" min={coffee.altitudeMin} max={coffee.altitudeMax} unit={t.common.masl} /> : null],
+      [t.common.varieties, coffee.varieties],
+      [t.common.cropYear, coffee.cropYear],
+      [t.common.bagSize, coffee.bagSize],
+      [t.common.bags, coffee.bagsAvailable != null ? coffee.bagsAvailable.toLocaleString("en-US") : t.common.onRequest],
+      [t.common.cupScore, coffee.cupScore != null ? coffee.cupScore.toFixed(2) : t.common.onRequest],
+      [t.common.certifications, coffee.certifications.length ? coffee.certifications.join(", ") : null],
+    ] as [string, React.ReactNode][]
+  ).filter(([, v]) => v != null && !(typeof v === "string" && !v.trim()));
+
+  // Extra photos fill the width under the main one: one wide, two or three side by side.
+  const extra = rest.slice(0, 3);
+  const extraGrid = ["", "grid-cols-1", "grid-cols-2", "grid-cols-3"][extra.length];
+  const extraAspect = ["", "aspect-[2/1]", "aspect-[4/3]", "aspect-square"][extra.length];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -90,22 +101,24 @@ export default async function CoffeePage({ params }: PageProps<"/[lang]/coffees/
 
         <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-8">
           {/* The gallery is the shorter column, so it is the one that stays in view. */}
-          <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:col-span-7">
-            <div className="photo aspect-[4/3] lg:aspect-[5/4]">
-              {hero && <Img src={hero} alt={name} fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />}
-            </div>
-            {rest.length > 0 && (
-              <div className="mt-4 grid grid-cols-3 gap-4">
-                {rest.slice(0, 3).map((src) => (
-                  <div key={src} className="photo aspect-square">
-                    <Img src={src} fill sizes="20vw" className="object-cover" />
-                  </div>
-                ))}
+          {hero && (
+            <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:col-span-7">
+              <div className="photo aspect-[4/3] lg:aspect-[5/4]">
+                <Img src={hero} alt={name} fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />
               </div>
-            )}
-          </div>
+              {extra.length > 0 && (
+                <div className={`mt-3 grid gap-3 ${extraGrid}`}>
+                  {extra.map((src) => (
+                    <div key={src} className={`photo ${extraAspect}`}>
+                      <Img src={src} alt={name} fill sizes={extra.length === 1 ? "(min-width: 1024px) 58vw, 100vw" : "(min-width: 1024px) 20vw, 33vw"} className="object-cover" />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
-          <div className="lg:col-span-4 lg:col-start-9">
+          <div className={hero ? "lg:col-span-4 lg:col-start-9" : "lg:col-span-6"}>
             <div className="hero-in">
               <p className="num text-xs font-semibold tracking-[0.16em] text-ink-mute uppercase">{coffee.lotCode}</p>
               <h1 className="mt-3 font-display text-display-md text-balance">{name}</h1>
