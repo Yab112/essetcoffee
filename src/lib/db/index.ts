@@ -40,6 +40,11 @@ const DEFAULT_CATEGORIES: Pick<Category, "name" | "color" | "description">[] = [
   { name: "Compliment", color: "#15803d", description: "Praise worth sharing with the team" },
 ];
 
+const intEnv = (name: string, fallback: number) => {
+  const n = Number(process.env[name]);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
+};
+
 function createDataSource() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local.");
@@ -69,7 +74,21 @@ function createDataSource() {
     ],
     synchronize: process.env.DB_SYNCHRONIZE !== "false",
     logging: false,
-    extra: { max: 5 },
+    // One long-running Node server (Render), not serverless: keep a small,
+    // steady pool. Supabase's session pooler (port 5432) gives each client a
+    // real connection, so stay well under the project's pool size.
+    poolSize: intEnv("DB_POOL_MAX", 5),
+    connectTimeoutMS: intEnv("DB_CONNECT_TIMEOUT_MS", 10_000),
+    applicationName: "eset-web",
+    extra: {
+      // Close idle connections before the pooler / NAT drops them silently.
+      idleTimeoutMillis: intEnv("DB_IDLE_TIMEOUT_MS", 30_000),
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 10_000,
+      // A stuck query should fail, not hold a connection forever.
+      statement_timeout: intEnv("DB_STATEMENT_TIMEOUT_MS", 30_000),
+      query_timeout: intEnv("DB_STATEMENT_TIMEOUT_MS", 30_000) + 5_000,
+    },
   });
 }
 
