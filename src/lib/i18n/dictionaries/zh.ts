@@ -340,6 +340,19 @@ const zh: Dictionary = {
     follow: "关注我们",
     rights: "版权所有。",
   },
+  /** Automatic email to a buyer right after they send the request form. {name} and {site} are filled in. */
+  inquiryReply: {
+    subject: "我们已收到您的询问 · {site}",
+    preheader: "{name}，感谢您的联系。我们的出口团队将在一个工作日内与您联系。",
+    heading: "{name}，感谢您！",
+    body: "我们已收到您的询问，并已转交给出口团队。团队成员将在一个工作日内（通常更快）与您联系，确认细节和后续步骤。",
+    lotsTitle: "您询问的批次",
+    summaryTitle: "您的询问",
+    labels: { volume: "数量", destination: "目的地", phone: "电话" },
+    button: "查看当前报价",
+    reply: "还有补充？直接回复此邮件即可，会送达同一团队。",
+    signoff: "{site} 出口团队",
+  },
   newsletter: {
     title: "供货清单与产季资讯",
     body: "新批次、产季动态和展会日期，每年几次。",

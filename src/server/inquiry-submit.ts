@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { getSiteName } from "@/lib/content/site-name";
 import { inquiryRepo } from "@/lib/db";
+import { sendInquiryReply } from "@/lib/email/inquiry-reply";
 import { signup } from "@/lib/email/subscribers";
 import { defaultFrom, deliver } from "@/lib/mail";
 import { INQUIRY_KINDS } from "@/lib/db/content-entities";
@@ -62,6 +63,8 @@ export async function submitInquiry(_: InquiryState, form: FormData): Promise<In
     const saved = await repo.save(repo.create({ ...data, status: "new" }));
     // Emails go out after the response, so the buyer never waits on them.
     after(async () => {
+      // The buyer's "we received your request" email first, then the team alert.
+      await sendInquiryReply(saved).catch((e) => console.error("[inquiry] confirmation email failed", e));
       await notifyTeam(saved.id, parsed.data).catch((e) => console.error("[inquiry] email failed", e));
       if (newsletter)
         await signup({
