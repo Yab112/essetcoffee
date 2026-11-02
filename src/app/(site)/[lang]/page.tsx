@@ -476,17 +476,17 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             {
               label: h.calendarRows.harvest,
               months: [10, 11, 12, 1],
-              tone: "bg-cherry",
+              tone: "var(--color-cherry)",
             },
             {
               label: h.calendarRows.drying,
               months: [11, 12, 1, 2],
-              tone: "bg-sun",
+              tone: "var(--color-sun)",
             },
             {
               label: h.calendarRows.shipping,
               months: [2, 3, 4, 5, 6, 7, 8],
-              tone: "bg-forest",
+              tone: "var(--color-forest)",
             },
           ]}
         />
@@ -712,9 +712,11 @@ function HarvestCalendar({
   months: string[];
   rows: { label: string; months: number[]; tone: string }[];
 }) {
+  // Bars are styled by `.cal-bar` in site.css; each cell only says whether it
+  // is on and whether it joins its neighbours, to keep the markup small.
   return (
     <div className="reveal mt-10 overflow-x-auto md:mt-12">
-      <table className="w-full min-w-[44rem] table-fixed border-collapse text-sm">
+      <table className="cal w-full min-w-[44rem] table-fixed border-collapse text-sm">
         <thead>
           <tr>
             <th className="w-44 md:w-52" />
@@ -731,18 +733,28 @@ function HarvestCalendar({
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.label} className="border-t border-line">
-              <th scope="row" className="py-5 pe-6 text-start font-medium">
+            <tr
+              key={r.label}
+              className="border-t border-line"
+              style={{ "--tone": r.tone } as React.CSSProperties}
+            >
+              <th scope="row" className="pe-6 text-start font-medium">
                 {r.label}
               </th>
               {months.map((m, i) => {
                 const on = r.months.includes(i + 1);
-                const prev = r.months.includes(i === 0 ? 12 : i);
-                const next = r.months.includes(i === 11 ? 1 : i + 2);
+                const join = [
+                  r.months.includes(i === 0 ? 12 : i) && "prev",
+                  r.months.includes(i === 11 ? 1 : i + 2) && "next",
+                ]
+                  .filter(Boolean)
+                  .join(" ");
                 return (
-                  <td key={m} className="px-0 py-5">
+                  <td key={m}>
                     <div
-                      className={`h-2.5 ${on ? r.tone : "bg-mist"} ${on && !prev ? "ms-1 rounded-s-full" : ""} ${on && !next ? "me-1 rounded-e-full" : ""} ${!on ? "mx-1 rounded-full" : ""}`}
+                      className="cal-bar"
+                      data-on={on || undefined}
+                      data-join={(on && join) || undefined}
                     />
                   </td>
                 );
