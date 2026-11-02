@@ -1,6 +1,7 @@
 import { Img } from "@/components/site/img";
 import { Rich } from "@/components/site/parts";
 import { RouteMap } from "./route-map";
+import { RouteMotion } from "./route-motion";
 
 export type Station = { name: string; place: string; process: string };
 
@@ -36,23 +37,14 @@ export function FarmToPort({
           <p className="reveal leading-relaxed text-ink-soft md:col-span-4 md:col-start-9">{body}</p>
         </div>
 
-        <div className="mt-12 grid gap-12 md:mt-16 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-7">
-            <div className="reveal">
-              <RouteMap {...map} />
-            </div>
-            <div className="mt-10 grid grid-cols-5 gap-4 md:gap-6">
-              <div className="reveal-img photo col-span-3 aspect-[4/3]">
-                <Img src={photos[0]} fill sizes="(min-width: 1024px) 34vw, 60vw" className="object-cover" />
-              </div>
-              <div className="reveal-img photo col-span-2 mt-8 aspect-[3/4]">
-                <Img src={photos[1]} fill sizes="(min-width: 1024px) 22vw, 40vw" className="object-cover" />
-              </div>
-            </div>
+        {/* Phones: map, then the numbered steps it lights up, then the photos. */}
+        <div className="mt-12 grid gap-12 md:mt-16 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-10">
+          <div className="reveal lg:col-span-7 lg:row-start-1">
+            <RouteMap {...map} />
           </div>
-          <ol className="lg:col-span-5">
+          <ol className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start">
             {steps.map((s, i) => (
-              <li key={s.title} className="reveal grid grid-cols-[2.5rem_1fr] gap-x-4 border-t border-line py-5 last:border-b">
+              <li key={s.title} className="rm-step reveal grid grid-cols-[2.5rem_1fr] gap-x-4 border-t border-line py-5 last:border-b" data-step>
                 <span className="num font-display text-xl text-ink-mute italic">{String(i + 1).padStart(2, "0")}</span>
                 <div>
                   <h3 className="font-display text-[1.45rem] leading-tight">{s.title}</h3>
@@ -61,6 +53,15 @@ export function FarmToPort({
               </li>
             ))}
           </ol>
+          <div className="grid grid-cols-5 gap-4 md:gap-6 lg:col-span-7 lg:row-start-2">
+            <div className="reveal-img photo col-span-3 aspect-[4/3]">
+              <Img src={photos[0]} fill sizes="(min-width: 1024px) 34vw, 60vw" className="object-cover" />
+            </div>
+            <div className="reveal-img photo col-span-2 mt-8 aspect-[3/4]">
+              <Img src={photos[1]} fill sizes="(min-width: 1024px) 22vw, 40vw" className="object-cover" />
+            </div>
+          </div>
+          <RouteMotion />
         </div>
 
         {stations.length > 0 && (
