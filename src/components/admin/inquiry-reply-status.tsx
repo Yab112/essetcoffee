@@ -19,7 +19,7 @@ export function InquiryReplyStatus({ id, email, status, at }: { id: string; emai
     start(async () => {
       const r = await resendInquiryReply(id).catch(() => null);
       if (r?.status === "sent") toast.success(`Confirmation sent to ${email}`);
-      else if (r?.status === "logged") toast.warning("Email isn’t set up yet, so nothing was sent. Add the email key in the server settings.");
+      else if (r?.status === "logged") toast.warning("Email isn’t set up yet, so nothing was sent. Connect the Gmail account in the server settings.");
       else toast.error("Couldn’t send the email. Please try again later.");
     });
   return (

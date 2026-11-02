@@ -30,7 +30,7 @@ export function sendProblem(c: Campaign) {
   if (c.status !== "draft") return "Only a draft can be sent. This campaign is already " + c.status + ".";
   if (!c.subject.trim()) return "Add a subject line first.";
   if (!campaignBlocks(c).length) return "The email is empty. Add some content first.";
-  if (mailTransport() === "none" && process.env.NODE_ENV === "production") return "Email isn’t set up on the server (RESEND_API_KEY or SMTP_HOST).";
+  if (mailTransport() === "none" && process.env.NODE_ENV === "production") return "Email isn’t set up on the server (connect Gmail: GMAIL_* settings, or SMTP_HOST).";
   return null;
 }
 
