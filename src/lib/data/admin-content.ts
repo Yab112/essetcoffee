@@ -12,7 +12,16 @@ export const isUuid = (s: string) => UUID.test(s);
 
 export async function adminListCoffees() {
   await requireStaff("content.view");
-  return plain(await (await coffeeRepo()).find({ relations: { origin: true }, order: { sortOrder: "ASC", createdAt: "DESC" } }));
+  // Join only the region's id and name, not its long story and profile texts.
+  return plain(
+    await (await coffeeRepo())
+      .createQueryBuilder("c")
+      .leftJoin("c.origin", "o")
+      .addSelect(["o.id", "o.name"])
+      .orderBy("c.sortOrder", "ASC")
+      .addOrderBy("c.createdAt", "DESC")
+      .getMany(),
+  );
 }
 export async function adminGetCoffee(id: string) {
   await requireStaff("content.view");

@@ -16,7 +16,7 @@ const signupSchema = z.object({
   email: z.email().max(200),
   locale: z.enum(LOCALES).default("en"),
   // Honeypot: hidden from people, bots fill it in.
-  website: z.string().max(0).optional(),
+  website: z.string().max(500).optional(),
 });
 
 async function clientIp() {

@@ -273,7 +273,7 @@ export function renderEmail(input: RenderInput, ctx: RenderContext): { html: str
   const body = parts.map((p) => p.html).join("\n");
   const subject = mergeTags(input.subject, ctx.recipient);
   const preheader = mergeTags(input.preheader, ctx.recipient);
-  const siteHost = ctx.siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const siteHost = ctx.siteUrl.replace(/^https?:\/\//, "").split("/")[0].replace(/^www\./, "");
   const reason = ctx.footer.reason.replace("{site}", siteHost);
   const align = ctx.dir === "rtl" ? "right" : "left";
 

@@ -146,6 +146,8 @@ export const StaffTokenEntity = new EntitySchema<StaffToken>({
     usedAt: { type: "timestamptz", nullable: true, name: "used_at" },
     createdAt: created,
   },
+  // issueToken() retires a person's older links of the same kind.
+  indices: [{ name: "idx_staff_tokens_user_kind", columns: ["userId", "kind"] }],
 });
 
 export const StaffRoleEntity = new EntitySchema<StaffRole>({
@@ -204,5 +206,11 @@ export const AuditEntryEntity = new EntitySchema<AuditEntry>({
     userAgent: { type: "varchar", length: 400, nullable: true, name: "user_agent" },
     createdAt: created,
   },
-  indices: [{ columns: ["createdAt"] }, { columns: ["action"] }],
+  indices: [
+    { columns: ["createdAt"] },
+    { columns: ["action"] },
+    // Sign-in throttling: failed attempts for one email (or address) in the last 15 minutes.
+    { name: "idx_audit_action_target_time", columns: ["action", "target", "createdAt"] },
+    { name: "idx_audit_action_ip_time", columns: ["action", "ip", "createdAt"] },
+  ],
 });
