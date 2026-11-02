@@ -35,7 +35,6 @@ export const MEDIA_SLOTS: MediaSlot[] = [
   },
   { key: "home.intro", page: "Home page", label: "Family business: main photo", fallback: PHOTOS.founderBeds },
   { key: "home.introInset", page: "Home page", label: "Family business: small corner photo", fallback: PHOTOS.handCherries },
-  { key: "home.regions", page: "Home page", label: "Regions: default photo", fallback: PHOTOS.aerialValley },
   { key: "home.journey1", page: "Home page", label: "Journey step 1 (Picking)", fallback: PHOTOS.handCherries },
   { key: "home.journey2", page: "Home page", label: "Journey step 2 (Processing)", fallback: PHOTOS.dryingBedsBlue },
   { key: "home.journey3", page: "Home page", label: "Journey step 3 (Drying)", fallback: PHOTOS.dryingBedsClose },

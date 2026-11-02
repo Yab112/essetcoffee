@@ -180,7 +180,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* ---------- Origins: pinned region explorer ---------- */}
-      <RegionExplorer origins={origins} lotsByOrigin={lotsByOrigin} locale={locale} t={t} overview={m["home.regions"]} />
+      <RegionExplorer origins={origins} lotsByOrigin={lotsByOrigin} locale={locale} t={t} />
 
       {/* ---------- Journey: six stops along one line, cherry to container ---------- */}
       <section className="bg-forest text-paper">
