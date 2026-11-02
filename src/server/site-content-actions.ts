@@ -67,6 +67,11 @@ export async function saveMedia(_: SaveState, f: FormData): Promise<SaveState> {
       if (JSON.stringify(urls) !== JSON.stringify(slot.fallback)) value[slot.key] = urls;
       continue;
     }
+    if (slot.kind === "toggle") {
+      const v = f.get(slot.key) === "true" ? "on" : "off";
+      if (v !== slot.fallback) value[slot.key] = v;
+      continue;
+    }
     if (slot.kind === "video") {
       const v = String(f.get(slot.key) ?? "").trim();
       if (/^https:\/\/\S+$/.test(v) && v.length < 600) value[slot.key] = v;

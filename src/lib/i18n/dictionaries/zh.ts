@@ -78,7 +78,6 @@ const zh: Dictionary = {
     slidesPause: "暂停幻灯片",
     slidesPlay: "播放幻灯片",
     skipIntro: "跳过片头",
-    introSpace: "东非",
     introCountry: "埃塞俄比亚",
     introRegion: "西达摩",
     introFarm: "本萨农场 · 海拔 1,500–1,700 米",

@@ -16,6 +16,7 @@ import { getCoffees, getOrigins, getPosts, getSettings } from "@/lib/data/site";
 import { fmt, getDictionary, LOCALE_META, resolveLocale, tr } from "@/lib/i18n";
 import { href } from "@/lib/i18n/paths";
 import { getMedia, getMediaLists } from "@/lib/content/media";
+import { HERO_INTRO, HERO_INTRO_AT } from "@/lib/hero-intro";
 
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const locale = await resolveLocale(params);
@@ -72,6 +73,19 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <HomeHero
         image={m["home.hero"]}
         slides={lists["home.heroSlides"]}
+        intro={
+          m["home.heroIntro"] === "off"
+            ? undefined
+            : {
+                ...HERO_INTRO,
+                places: [
+                  { at: HERO_INTRO_AT.country, text: h.introCountry },
+                  { at: HERO_INTRO_AT.region, text: h.introRegion },
+                  { at: HERO_INTRO_AT.farm, text: h.introFarm },
+                ],
+                skipLabel: h.skipIntro,
+              }
+        }
         video={m["home.heroVideo"] || undefined}
         videoPortrait={m["home.heroVideoPortrait"] || undefined}
         eyebrow={h.heroEyebrow}

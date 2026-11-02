@@ -14,15 +14,29 @@ import imageLoader from "@/lib/image-loader";
 //   never a blank frame. Each slide has its own slow camera move (transform
 //   only) and they cross-fade. The segmented indicator is the pause button
 //   (WCAG 2.2.2).
+// - Intro (slideshow mode, optional): once per browser session, a 12 s
+//   satellite zoom from the whole Earth to the farm plays over the first
+//   photo, ends on the farm's aerial photo and hands over to the slideshow.
 // Nothing moves with reduced motion; no extra bytes with Save-Data or 2G/3G.
 
 type Conn = { saveData?: boolean; effectiveType?: string };
 export type HeroSlide = { src: string; pos: string };
+export type HeroIntro = {
+  landscape: { webm: string; mp4: string };
+  portrait: { webm: string; mp4: string };
+  /** Place names, each shown from `at` seconds into the video. */
+  places: { at: number; text: string }[];
+  skipLabel: string;
+  credit: string;
+  /** The slide the video ends on (framed at scale(1.15), centred), if it is in the slideshow. */
+  endsOn?: string;
+};
 
 const HOLD = 7000; // ms each slide leads
 const FADE = 1200; // ms cross-fade
 const MOVE = HOLD + FADE + 400; // the camera keeps moving through the fade out
 const WIDTHS = [640, 960, 1280, 1920, 2560];
+const SEEN = "eset.introSeen";
 
 // Camera moves, transform only. Slide 0 starts with the CSS "hero-kb" move
 // (same as MOTIONS[0]) before this script runs.
@@ -33,12 +47,28 @@ const MOTIONS: Keyframe[][] = [
   [{ transform: "scale(1.04) translateY(1.5%)" }, { transform: "scale(1.12) translateY(-1.5%)" }],
   [{ transform: "scale(1.1) translateX(-2.5%)" }, { transform: "scale(1.1) translateX(2.5%)" }],
 ];
+// After the intro: carry on from the video's last frame.
+const HANDOFF: Keyframe[] = [{ transform: "scale(1.15)" }, { transform: "scale(1.24)" }];
 
 const lowData = () => {
   const conn = (navigator as Navigator & { connection?: Conn }).connection;
   return !!conn?.saveData || /(^|-)(2g|3g)$/.test(conn?.effectiveType ?? "");
 };
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const session = {
+  get: () => {
+    try {
+      return sessionStorage.getItem(SEEN) === "1";
+    } catch {
+      return false;
+    }
+  },
+  set: () => {
+    try {
+      sessionStorage.setItem(SEEN, "1");
+    } catch {}
+  },
+};
 
 /** Run after the load event, when the browser is idle. Returns a cancel function. */
 function whenIdle(cb: () => void, timeout = 2500) {
@@ -64,6 +94,7 @@ export function HeroStage({
   slides,
   video,
   videoPortrait,
+  intro,
   mediaId,
   firstId,
   pauseLabel,
@@ -73,6 +104,7 @@ export function HeroStage({
   slides: HeroSlide[];
   video?: string;
   videoPortrait?: string;
+  intro?: HeroIntro;
   /** id of the hero's background layer, where the media is placed. */
   mediaId: string;
   /** id of the wrapper around the server-rendered first photo. */
@@ -80,16 +112,21 @@ export function HeroStage({
   pauseLabel: string;
   playLabel: string;
 }) {
-  const mode = video ? "video" : slides.length > 1 ? "slides" : null;
+  const mode = video ? "video" : slides.length > 1 || intro ? "slides" : null;
   const [layer, setLayer] = useState<HTMLElement | null>(null);
   const [loadSlides, setLoadSlides] = useState(false);
+  const [started, setStarted] = useState(false); // slideshow running
   const [videoUrl, setVideoUrl] = useState("");
   const [videoShown, setVideoShown] = useState(false);
+  const [introFile, setIntroFile] = useState<{ webm: string; mp4: string } | null>(null);
+  const [introState, setIntroState] = useState<"off" | "loading" | "playing" | "leaving">("off");
+  const [place, setPlace] = useState("");
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [off, setOff] = useState(false); // nothing will move: hide the control
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  const introRef = useRef<HTMLVideoElement>(null);
   const slideEls = useRef<(HTMLElement | null)[]>([]);
   const ready = useRef<boolean[]>(slides.map((_, i) => i === 0));
   const bars = useRef<(HTMLElement | null)[]>([]);
@@ -101,25 +138,31 @@ export function HeroStage({
   useEffect(() => {
     if (!mode || reducedMotion()) return; // CSS hides the control with reduced motion
     return whenIdle(() => {
-      if (mode === "video" && lowData()) return setOff(true);
+      if (lowData()) return setOff(mode === "video" || slides.length < 2);
       setLayer(document.getElementById(mediaId));
       if (mode === "video") {
         const portrait = videoPortrait && matchMedia("(max-width: 767px) and (orientation: portrait)").matches;
         setVideoUrl((portrait ? videoPortrait : video) ?? "");
-      } else if (!lowData()) setLoadSlides(true);
+        return;
+      }
+      setLoadSlides(true);
+      if (intro && !session.get()) {
+        setIntroFile(matchMedia("(orientation: portrait)").matches ? intro.portrait : intro.landscape);
+        setIntroState("loading");
+      } else setStarted(slides.length > 1);
     });
-  }, [mode, mediaId, video, videoPortrait]);
+  }, [mode, mediaId, video, videoPortrait, intro, slides.length]);
 
   // ---------- Slideshow ----------
   const allPaused = () => userPaused.current || hiddenPaused.current;
 
-  const startMove = (i: number) => {
+  const startMove = (i: number, frames = MOTIONS[i % MOTIONS.length]) => {
     const el = slideEls.current[i];
     const img = el?.querySelector("img");
     if (!img) return;
     if (i === 0) el!.dataset.js = ""; // hand the first photo's CSS move over to script
     run.current.moves.get(i)?.cancel();
-    const a = img.animate(MOTIONS[i % MOTIONS.length], { duration: MOVE, easing: "linear", fill: "both" });
+    const a = img.animate(frames, { duration: MOVE, easing: "linear", fill: "both" });
     if (allPaused()) a.pause();
     run.current.moves.set(i, a);
   };
@@ -128,26 +171,28 @@ export function HeroStage({
     run.current.progress?.cancel();
     bars.current.forEach((b, j) => b && (b.style.transform = `scaleX(${j < i ? 1 : 0})`));
     const bar = bars.current[i];
-    if (!bar) return;
+    if (!bar || slides.length < 2) return;
     const a = bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: HOLD, easing: "linear", fill: "forwards" });
     if (allPaused()) a.pause();
     a.onfinish = () => advance();
     run.current.progress = a;
   };
 
-  const show = (next: number) => {
+  /** Bring slide `next` in; `cut` swaps without a fade (it is hidden under the intro). */
+  const show = (next: number, cut = false, frames?: Keyframe[]) => {
     const r = run.current;
     const prev = r.current;
     const els = slideEls.current;
     if (next === prev) return;
     r.current = next;
     setActive(next);
-    startMove(next);
+    startMove(next, frames);
+    const fade = cut ? "none" : `opacity ${FADE}ms ease-in-out`;
     if (next === 0) {
       // The first photo is always underneath: fade the one on top away.
       const top = els[prev];
       if (top) {
-        top.style.transition = `opacity ${FADE}ms ease-in-out`;
+        top.style.transition = fade;
         top.style.opacity = "0";
       }
     } else {
@@ -156,18 +201,22 @@ export function HeroStage({
       el.style.opacity = "0";
       el.style.zIndex = String(++r.z);
       void el.offsetWidth;
-      el.style.transition = `opacity ${FADE}ms ease-in-out`;
+      el.style.transition = fade;
       el.style.opacity = "1";
-      window.setTimeout(() => {
-        if (r.current !== next) return;
-        els.forEach((o, j) => {
-          if (o && j !== 0 && j !== next) {
-            o.style.transition = "none";
-            o.style.opacity = "0";
-          }
-        });
-        if (prev !== next) r.moves.get(prev)?.cancel();
-      }, FADE + 50);
+      window.setTimeout(
+        () => {
+          if (r.current !== next) return;
+          els.forEach((o, j) => {
+            if (o && j !== 0 && j !== next) {
+              o.style.transition = "none";
+              o.style.opacity = "0";
+            }
+          });
+          r.moves.get(prev)?.cancel();
+          r.moves.delete(prev);
+        },
+        cut ? 0 : FADE + 50,
+      );
     }
     startProgress(next);
   };
@@ -191,14 +240,17 @@ export function HeroStage({
     const anims = [r.progress, ...r.moves.values()].filter(Boolean) as Animation[];
     anims.forEach((a) => (stop ? a.pause() : a.playState === "paused" && a.play()));
     if (slideEls.current[0] && r.current === 0 && !r.moves.has(0)) slideEls.current[0].style.setProperty("--kb-state", stop ? "paused" : "running");
+    const iv = introRef.current;
+    if (iv) {
+      if (stop) iv.pause();
+      else if (iv.dataset.go) iv.play().catch(() => {});
+    }
   };
 
-  // Start once mounted (slides are loading in the background).
+  // Pause everything while the hero is off screen or the tab is hidden.
   useEffect(() => {
     if (!loadSlides) return;
     slideEls.current[0] = document.getElementById(firstId);
-    const r = run.current;
-    startProgress(0);
     let onScreen = true;
     const sync = () => {
       hiddenPaused.current = !onScreen || document.hidden;
@@ -213,12 +265,73 @@ export function HeroStage({
     return () => {
       io.disconnect();
       document.removeEventListener("visibilitychange", sync);
+    };
+  }, [loadSlides, firstId]);
+
+  useEffect(() => {
+    if (!started) return;
+    const r = run.current;
+    startProgress(r.current);
+    return () => {
       window.clearTimeout(r.wait);
       r.progress?.cancel();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once when the slideshow starts
-  }, [loadSlides, firstId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- starts once
+  }, [started]);
 
+  // ---------- Intro ----------
+  /** End the intro: put the matching slide under it, fade the video away, start the slideshow. */
+  const finishIntro = (skipped: boolean) => {
+    if (introState === "off" || introState === "leaving") return;
+    session.set();
+    const v = introRef.current;
+    if (v) delete v.dataset.go;
+    if (!skipped && intro?.endsOn) {
+      const k = slides.findIndex((s) => s.src === intro.endsOn);
+      if (k > 0 && ready.current[k]) show(k, true, HANDOFF);
+    }
+    setIntroState("leaving");
+    setPlace("");
+    window.setTimeout(() => {
+      setIntroState("off");
+      setIntroFile(null);
+      setStarted(slides.length > 1);
+    }, FADE);
+  };
+
+  useEffect(() => {
+    const v = introRef.current;
+    if (!introFile || !v) return;
+    // Give up quietly if it cannot start soon: the slideshow goes on.
+    const giveUp = window.setTimeout(() => {
+      if (v.dataset.go === undefined) {
+        setIntroState("off");
+        setIntroFile(null);
+        setStarted(slides.length > 1);
+      }
+    }, 6000);
+    const go = () => {
+      if (v.dataset.go !== undefined) return;
+      v.dataset.go = "";
+      window.clearTimeout(giveUp);
+      if (!allPaused()) v.play().catch(() => finishIntro(true));
+    };
+    v.addEventListener("canplaythrough", go, { once: true });
+    if (v.readyState >= 4) go();
+    return () => {
+      window.clearTimeout(giveUp);
+      v.removeEventListener("canplaythrough", go);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per file
+  }, [introFile]);
+
+  const onIntroTime = () => {
+    const v = introRef.current;
+    if (!v || !intro) return;
+    let p = "";
+    for (const s of intro.places) if (v.currentTime >= s.at) p = s.text;
+    if (p !== place) setPlace(p);
+  };
 
   // ---------- Video ----------
   useEffect(() => {
@@ -260,9 +373,25 @@ export function HeroStage({
       {paused ? <path d="M8 5.5v13l10.5-6.5L8 5.5Z" /> : <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />}
     </svg>
   );
+  const introOn = introState === "playing" || introState === "loading";
 
   return (
-    <>
+    <span className="flex shrink-0 items-center">
+      {/* Phones: the place name sits at the top of the hero, clear of the buttons. */}
+      {intro && introFile && (
+        <span
+          aria-hidden
+          className="hero-intro-ui absolute end-[var(--gutter)] top-[calc(var(--header-h)+1.25rem)] font-display text-xl leading-7 text-paper md:hidden"
+          data-on={introOn && videoShown ? "" : undefined}
+        >
+          {place && (
+            <span key={place} className="hero-place inline-block">
+              {place}
+            </span>
+          )}
+        </span>
+      )}
+      <span className="relative flex shrink-0 items-center">
       {mode === "video" ? (
         <button
           type="button"
@@ -278,8 +407,8 @@ export function HeroStage({
           type="button"
           onClick={toggle}
           aria-label={label}
-          hidden={off}
-          className="hero-dots group flex min-h-11 shrink-0 cursor-pointer items-center gap-3 rounded-full px-2 text-paper/80 transition-colors hover:text-paper motion-reduce:hidden"
+          hidden={off || slides.length < 2}
+          className="flex min-h-11 shrink-0 cursor-pointer items-center gap-3 rounded-full px-2 text-paper/80 transition-colors hover:text-paper motion-reduce:hidden"
         >
           {icon}
           <span aria-hidden className="flex items-center gap-1.5">
@@ -296,6 +425,30 @@ export function HeroStage({
             ))}
           </span>
         </button>
+      )}
+
+      {/* Intro caption: where we are, a way out, and the imagery credit. */}
+      {intro && introFile && (
+        <span className="hero-intro-ui absolute end-0 bottom-full mb-4 flex w-[min(22rem,80vw)] flex-col items-end gap-2 text-end md:mb-7" data-on={introOn && videoShown ? "" : undefined}>
+          <span aria-live="polite" className="hidden min-h-8 self-stretch font-display text-2xl leading-8 text-paper md:block">
+            {place && (
+              <span key={place} className="hero-place inline-block">
+                {place}
+              </span>
+            )}
+          </span>
+          <button
+            type="button"
+            onClick={() => finishIntro(true)}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/40 px-4 text-xs font-semibold tracking-[0.12em] text-paper uppercase transition-colors hover:border-paper hover:bg-white/10"
+          >
+            {intro.skipLabel}
+            <svg viewBox="0 0 24 24" className="size-3.5 rtl:-scale-x-100" fill="currentColor" aria-hidden>
+              <path d="M5 5.5v13l9-6.5-9-6.5Zm10 0h3v13h-3z" />
+            </svg>
+          </button>
+          <span className="text-[10px] leading-snug text-paper/60">{intro.credit}</span>
+        </span>
       )}
 
       {layer &&
@@ -317,44 +470,67 @@ export function HeroStage({
               />
             )
           ) : (
-            loadSlides &&
-            slides.slice(1).map((s, j) => {
-              const i = j + 1;
-              const local = s.src.startsWith("/") && !s.src.startsWith("//");
-              return (
-                <div
-                  key={s.src + i}
-                  ref={(el) => {
-                    slideEls.current[i] = el;
+            <>
+              {loadSlides &&
+                slides.slice(1).map((s, j) => {
+                  const i = j + 1;
+                  const local = s.src.startsWith("/") && !s.src.startsWith("//");
+                  return (
+                    <div
+                      key={s.src + i}
+                      ref={(el) => {
+                        slideEls.current[i] = el;
+                      }}
+                      className="absolute inset-0 overflow-hidden"
+                      style={{ opacity: 0 }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element -- preloaded after idle, decoded before it is shown */}
+                      <img
+                        src={local ? s.src : imageLoader({ src: s.src, width: 1920 })}
+                        srcSet={local ? undefined : WIDTHS.map((w) => `${imageLoader({ src: s.src, width: w })} ${w}w`).join(", ")}
+                        sizes="100vw"
+                        alt=""
+                        decoding="async"
+                        fetchPriority="low"
+                        ref={(img) => {
+                          if (!img || img.dataset.seen) return;
+                          img.dataset.seen = "1";
+                          const done = () => (ready.current[i] = true);
+                          (img.complete ? img.decode() : new Promise((res) => img.addEventListener("load", res, { once: true })).then(() => img.decode())).then(done, () => {});
+                        }}
+                        className="absolute inset-0 size-full object-cover will-change-transform"
+                        style={{ objectPosition: s.pos }}
+                      />
+                      {/* Later photos are often brighter than the first: a touch more shade for the text. */}
+                      <div className="absolute inset-0 bg-forest-950/25" />
+                    </div>
+                  );
+                })}
+              {introFile && (
+                <video
+                  ref={introRef}
+                  muted
+                  playsInline
+                  preload="auto"
+                  aria-hidden
+                  onPlaying={() => {
+                    setVideoShown(true);
+                    setIntroState((s) => (s === "loading" ? "playing" : s));
                   }}
-                  className="absolute inset-0 overflow-hidden"
-                  style={{ opacity: 0 }}
+                  onTimeUpdate={onIntroTime}
+                  onEnded={() => finishIntro(false)}
+                  className="hero-video absolute inset-0 z-[999] size-full object-cover"
+                  data-shown={(videoShown && introState !== "leaving") || undefined}
                 >
-                  {/* Later photos are often brighter than the first: a touch more shade for the text. */}
-                  <div className="absolute inset-0 z-[1] bg-forest-950/25" />
-                  {/* eslint-disable-next-line @next/next/no-img-element -- preloaded after idle, decoded before it is shown */}
-                  <img
-                    src={local ? s.src : imageLoader({ src: s.src, width: 1920 })}
-                    srcSet={local ? undefined : WIDTHS.map((w) => `${imageLoader({ src: s.src, width: w })} ${w}w`).join(", ")}
-                    sizes="100vw"
-                    alt=""
-                    decoding="async"
-                    fetchPriority="low"
-                    ref={(img) => {
-                      if (!img || img.dataset.seen) return;
-                      img.dataset.seen = "1";
-                      const done = () => (ready.current[i] = true);
-                      (img.complete ? img.decode() : new Promise((res) => img.addEventListener("load", res, { once: true })).then(() => img.decode())).then(done, () => {});
-                    }}
-                    className="absolute inset-0 size-full object-cover will-change-transform"
-                    style={{ objectPosition: s.pos }}
-                  />
-                </div>
-              );
-            })
+                  <source src={introFile.webm} type="video/webm; codecs=vp9" />
+                  <source src={introFile.mp4} type="video/mp4" />
+                </video>
+              )}
+            </>
           ),
           layer,
         )}
-    </>
+      </span>
+    </span>
   );
 }

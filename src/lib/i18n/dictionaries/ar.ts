@@ -78,7 +78,6 @@ const ar: Dictionary = {
     slidesPause: "إيقاف عرض الصور مؤقتًا",
     slidesPlay: "تشغيل عرض الصور",
     skipIntro: "تخطي المقدمة",
-    introSpace: "شرق أفريقيا",
     introCountry: "إثيوبيا",
     introRegion: "سيداما",
     introFarm: "مزرعة بنسا · 1,500–1,700 م",
