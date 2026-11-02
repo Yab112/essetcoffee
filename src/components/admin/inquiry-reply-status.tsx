@@ -31,8 +31,8 @@ export function InquiryReplyStatus({ id, email, status, at }: { id: string; emai
           {ok && at && <span className="font-normal text-muted-foreground">· {new Date(at).toLocaleString()}</span>}
         </p>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          “We received your request, our team will contact you within one working day”, in the buyer’s language. Change the wording in Website → Page text →
-          Request confirmation email.
+          A confirmation written for this request type (samples, price offer, question or call) that restates what they asked for, in the buyer’s
+          language. Change the wording in Website → Page text → Request confirmation email.
         </p>
       </div>
       <Button type="button" size="sm" variant="outline" onClick={send} disabled={pending}>

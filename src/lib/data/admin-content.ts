@@ -122,6 +122,7 @@ export async function adminListInquiries(f: InquiryFilters) {
           .orWhere("i.email ILIKE :term", { term })
           .orWhere("i.country ILIKE :term", { term })
           .orWhere("i.message ILIKE :term", { term })
+          .orWhere("i.details::text ILIKE :term", { term })
           .orWhere("array_to_string(i.lots, ',') ILIKE :term", { term }),
       ),
     );
