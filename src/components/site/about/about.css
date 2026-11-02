@@ -1,0 +1,26 @@
+/* About page additions. Kept out of site.css so other pages are untouched. */
+
+/* A deeper sun-gold for large numerals on parchment: the logo's gold alone is
+   below 3:1 on paper; mixed toward ink it passes for large text. */
+.about-gold {
+  color: color-mix(in oklab, var(--color-sun) 78%, var(--color-ink));
+}
+.about-gold-on-dark {
+  color: color-mix(in oklab, var(--color-sun) 70%, var(--color-paper));
+}
+
+/* Timeline ledger: scrolls inside its own box on small screens. */
+.about-ledger {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+}
+.about-ledger > li {
+  scroll-snap-align: start;
+}
+
+/* Route on the farm-to-port map: dashed for the sea legs. */
+.about-sea {
+  stroke-dasharray: 2 4;
+}
