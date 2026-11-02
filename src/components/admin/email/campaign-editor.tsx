@@ -72,7 +72,8 @@ export function CampaignEditor({
   const [scheduleAt, setScheduleAt] = useState("");
   const [tagText, setTagText] = useState(initial.audienceTags.join(", "));
 
-  const current: Draft = useMemo(() => ({ ...d, blocks: blocks.map((b) => b.block) }), [d, blocks]);
+  // The campaign name is staff-only; if left empty, the subject line stands in.
+  const current: Draft = useMemo(() => ({ ...d, name: d.name.trim() || d.subject.trim(), blocks: blocks.map((b) => b.block) }), [d, blocks]);
   const dirty = JSON.stringify(current) !== saved;
 
   const set = <K extends keyof typeof d>(k: K, v: (typeof d)[K]) => setD((x) => ({ ...x, [k]: v }));
@@ -152,6 +153,7 @@ export function CampaignEditor({
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <Steps step={!id ? 1 : waiting ? 4 : dirty ? 1 : 2} canSend={canSend} />
       <div className="min-w-0 space-y-6">
         {waiting && (
           <Notice tone="warning">
@@ -322,7 +324,7 @@ export function CampaignEditor({
             <div className="flex justify-center bg-muted/40 p-3">
               <iframe
                 title="Email preview"
-                srcDoc={preview.html}
+                srcDoc={previewDoc(preview.html)}
                 sandbox=""
                 className={cn("h-[75vh] border-0 bg-white", view === "mobile" ? "w-[375px]" : "w-full max-w-[680px]")}
               />
@@ -350,7 +352,26 @@ function BlockFields({ block, onChange, coffees }: { block: Block; onChange: (p:
         </div>
       );
     case "text":
-      return <Textarea value={block.text} rows={5} maxLength={8000} onChange={(e) => onChange({ text: e.target.value })} placeholder="Dear {{name|friend}}, …" aria-label="Text" />;
+      return (
+        <>
+          <Textarea value={block.text} rows={5} maxLength={8000} onChange={(e) => onChange({ text: e.target.value })} placeholder="Dear {{name|friend}}, …" aria-label="Text" />
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="text-muted-foreground">Personalise:</span>
+            {MERGE_TAGS.map((m) => (
+              <button
+                key={m.tag}
+                type="button"
+                title={m.hint}
+                onClick={() => onChange({ text: `${block.text}${block.text && !/\s$/.test(block.text) ? " " : ""}${m.tag}` })}
+                className="h-6 border bg-card px-2 font-medium text-muted-foreground hover:text-foreground"
+              >
+                + {m.label}
+              </button>
+            ))}
+            <span className="text-muted-foreground">· **bold**, *italic*, [link](https://…), “- ” for bullets</span>
+          </div>
+        </>
+      );
     case "image":
       return (
         <>
@@ -503,14 +524,50 @@ function ImageInput({ value, onChange }: { value: string; onChange: (url: string
 
 function AddBlock({ onAdd }: { onAdd: (t: BlockType) => void }) {
   return (
-    <div className="flex flex-wrap gap-1.5 border-t pt-4">
-      <span className="me-1 self-center text-xs text-muted-foreground">Add</span>
-      {ADDABLE.map((t) => (
-        <button key={t} type="button" onClick={() => onAdd(t)} title={BLOCK_LABELS[t].hint} className="h-8 border bg-card px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
-          + {BLOCK_LABELS[t].label}
-        </button>
-      ))}
+    <div className="border-t pt-4">
+      <p className="mb-2 text-xs font-medium text-muted-foreground">Add a block to the end of the email</p>
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+        {ADDABLE.map((t) => (
+          <button key={t} type="button" onClick={() => onAdd(t)} className="border bg-card px-3 py-2 text-start transition-colors hover:border-primary">
+            <span className="block text-xs font-semibold">+ {BLOCK_LABELS[t].label}</span>
+            <span className="block text-[11px] leading-snug text-muted-foreground">{BLOCK_LABELS[t].hint}</span>
+          </button>
+        ))}
+      </div>
     </div>
+  );
+}
+
+const MERGE_TAGS = [
+  { tag: "{{first_name|friend}}", label: "Their first name", hint: "Their first name, or “friend” if we don’t know it" },
+  { tag: "{{company|your team}}", label: "Their company", hint: "Their company, or “your team” if we don’t know it" },
+];
+
+// Links in the preview must not navigate the frame (the sandbox blocks the new
+// tab that target=_blank asks for, so a click simply does nothing).
+const previewDoc = (html: string) => html.replace(/<head([^>]*)>/i, '<head$1><base target="_blank">');
+
+const STEPS = [
+  { n: 1, title: "Write", text: "Fill in subject, audience and blocks. The preview on the right is exactly what people get." },
+  { n: 2, title: "Save & test", text: "Create the draft, then “Send test to me” to see it in your own inbox." },
+  { n: 3, title: "Ask to send", text: "Send now or pick a time. Nothing goes out yet." },
+  { n: 4, title: "Approval", text: "A second person approves it in Approvals. Then it sends in batches and the report fills in." },
+];
+
+function Steps({ step, canSend }: { step: number; canSend: boolean }) {
+  return (
+    <ol className="grid gap-px border bg-border sm:grid-cols-4 xl:col-span-2">
+      {STEPS.map((s) => (
+        <li key={s.n} className={cn("bg-card px-3 py-2.5", s.n === step && "bg-primary/10")}>
+          <p className={cn("text-xs font-semibold", s.n === step ? "text-primary" : s.n < step ? "text-muted-foreground line-through" : "")}>
+            {s.n}. {s.title}
+          </p>
+          <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
+            {s.n === 3 && !canSend ? "Someone with “Send campaigns” permission asks to send it." : s.text}
+          </p>
+        </li>
+      ))}
+    </ol>
   );
 }
 

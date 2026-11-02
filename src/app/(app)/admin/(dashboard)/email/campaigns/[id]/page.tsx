@@ -139,7 +139,7 @@ async function Campaign({ params }: { params: Promise<{ id: string }> }) {
             )}
           </Panel>
           <div className="flex justify-center border bg-muted/40 p-3">
-            <iframe title="Email as sent" srcDoc={html} sandbox="" className="h-[75vh] w-full max-w-[680px] border-0 bg-white" />
+            <iframe title="Email as sent" srcDoc={html.replace(/<head([^>]*)>/i, "<head$1><base target=\"_blank\">")} sandbox="" className="h-[75vh] w-full max-w-[680px] border-0 bg-white" />
           </div>
         </div>
       </PageBody>

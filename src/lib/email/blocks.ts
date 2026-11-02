@@ -83,7 +83,7 @@ export function starterBlocks(siteUrl: string): Block[] {
     { type: "heading", text: "New-crop Ethiopian lots are ready to sample", size: "xl" },
     {
       type: "text",
-      text: "Dear {{name|friend}},\n\nThe new harvest is in, cupped and graded. Below are the lots we are most excited about this season. Every one is traceable to the washing station or our own farm.",
+      text: "Dear {{first_name|friend}},\n\nThe new harvest is in, cupped and graded. Below are the lots we are most excited about this season. Every one is traceable to the washing station or our own farm.",
     },
     { type: "button", label: "See the offer list", url: `${siteUrl}/en/coffees`, style: "solid" },
     { type: "divider" },
