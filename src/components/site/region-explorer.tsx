@@ -76,37 +76,34 @@ export function RegionExplorer({
                     </p>
                     <h3 className="rx-name mt-2 font-display">{tr(o.name, locale)}</h3>
                     <p className="eyebrow mt-3">{tr(o.zone, locale) || tr(o.name, locale)}</p>
-                    {notes.length > 0 && <p className="mt-4 font-display text-[1.35rem] leading-snug text-ink-soft italic">{notes.join(" · ")}</p>}
-                    <div className="mt-5 grid grid-cols-[1fr_auto] items-start gap-6">
-                      <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 text-sm">
-                        <dt className="text-ink-mute">{t.common.altitude}</dt>
-                        <dd>
-                          <Altitude min={o.altitudeMin} max={o.altitudeMax} unit={t.common.masl} />
-                        </dd>
-                        <dt className="text-ink-mute">{o_.harvestWindow}</dt>
-                        <dd>{harvestWindow(o.harvestMonths, t.months)}</dd>
-                        <dt className="text-ink-mute">{o_.processes}</dt>
-                        <dd>{o.processes.map((p) => t.process[p as keyof typeof t.process] ?? p).join(", ") || "—"}</dd>
-                        <dt className="text-ink-mute">{o_.grades}</dt>
-                        <dd className="num">{o.grades ?? "—"}</dd>
-                        <dt className="text-ink-mute">{o_.acidity}</dt>
-                        <dd className="self-center">
-                          <Meter value={o.acidity} label={o_.acidity} />
-                        </dd>
-                        <dt className="text-ink-mute">{o_.body}</dt>
-                        <dd className="self-center">
-                          <Meter value={o.body} label={o_.body} />
-                        </dd>
-                      </dl>
-                      <EthiopiaMap regions={mapRegions} active={i} labels="none" dot={9} className="w-24 lg:w-28" />
+                    {notes.length > 0 && <p className="rx-notes mt-4 font-display leading-snug text-ink-soft italic">{notes.join(" · ")}</p>}
+                    <dl className="rx-facts mt-6 border-t border-line">
+                      {(
+                        [
+                          [t.common.altitude, <Altitude key="a" min={o.altitudeMin} max={o.altitudeMax} unit={t.common.masl} />],
+                          [o_.harvestWindow, harvestWindow(o.harvestMonths, t.months)],
+                          [o_.processes, o.processes.map((p) => t.process[p as keyof typeof t.process] ?? p).join(", ") || "—"],
+                          [o_.grades, <span key="g" className="num">{o.grades ?? "—"}</span>],
+                          [o_.acidity, <Meter key="m1" value={o.acidity} label={o_.acidity} />],
+                          [o_.body, <Meter key="m2" value={o.body} label={o_.body} />],
+                        ] as [string, React.ReactNode][]
+                      ).map(([k, v]) => (
+                        <div key={k} className="grid grid-cols-[minmax(7.5rem,auto)_1fr] items-center gap-x-5 border-b border-line">
+                          <dt className="text-ink-mute">{k}</dt>
+                          <dd>{v}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div className="rx-foot mt-5 flex items-end justify-between gap-4">
+                      <Link
+                        href={href(locale, `/origins/${o.slug}`)}
+                        className={`group inline-flex min-h-11 items-center gap-2 text-[0.95rem] font-semibold whitespace-nowrap ${n ? "text-forest" : "text-ink"}`}
+                      >
+                        <span className="link-static">{n ? fmt(o_.lotsOnOffer, { n }) : tr(o.name, locale)}</span>
+                        <Arrow />
+                      </Link>
+                      <EthiopiaMap regions={mapRegions} active={i} dot={7} labelSize={28} className="rx-map min-w-0 shrink" />
                     </div>
-                    <Link
-                      href={href(locale, `/origins/${o.slug}`)}
-                      className={`group mt-6 inline-flex min-h-11 items-center gap-2 text-[0.95rem] font-semibold ${n ? "text-forest" : "text-ink"}`}
-                    >
-                      <span className="link-static">{n ? fmt(o_.lotsOnOffer, { n }) : tr(o.name, locale)}</span>
-                      <Arrow />
-                    </Link>
                   </div>
                 </li>
               );
