@@ -3,7 +3,6 @@ import { Arrow, ArrowUpRight } from "@/components/site/icons";
 import { HomeHero } from "@/components/site/home-hero";
 import { RegionExplorer } from "@/components/site/region-explorer";
 import { Img } from "@/components/site/img";
-import { LeafBackdrop } from "@/components/site/leaf-backdrop";
 import {
   CoffeeTable,
   Rich,
@@ -69,53 +68,27 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       {/* ---------- Hero ---------- */}
       <HomeHero
         image={m["home.hero"]}
+        video={m["home.heroVideo"] || undefined}
+        videoPortrait={m["home.heroVideoPortrait"] || undefined}
         eyebrow={h.heroEyebrow}
         title={h.heroTitle}
-        body={h.heroBody}
-        primary={{ href: href(locale, "/coffees"), label: h.heroPrimary }}
-        secondary={{ href: href(locale, "/contact?type=sample"), label: h.heroSecondary }}
-        caption={h.heroCaption}
+        line={fmt(h.heroLine, { ha: facts.farmHectares })}
+        primary={{ href: href(locale, "/contact?type=sample"), label: h.heroSecondary }}
+        secondary={{ href: href(locale, "/coffees"), label: h.heroPrimary }}
+        facts={[
+          fmt(h.railSince, { year: facts.tradingSince }),
+          fmt(h.railFarm, { ha: facts.farmHectares }),
+          h.railPlace,
+          settings.contact.offices.map((o) => o.city).join(" · ") || h.factsOfficesValue,
+        ].filter(Boolean)}
+        scrollLabel={h.scrollCue}
+        scrollTo="story"
+        pauseLabel={h.videoPause}
+        playLabel={h.videoPlay}
       />
 
-      {/* ---------- Facts: dark, so the hero flows straight into it ---------- */}
-      <section className="relative isolate overflow-hidden bg-forest-950 text-paper">
-        <LeafBackdrop src={m["home.facts"]} />
-        <div className="wrap">
-          <dl className="grid grid-cols-2 md:grid-cols-4">
-            {[
-              {
-                v: String(facts.tradingSince),
-                l: h.factsTrading,
-                prefix: t.common.since,
-              },
-              {
-                v: String(facts.coffeeSince),
-                l: h.factsCoffee,
-                prefix: t.common.since,
-              },
-              { v: String(facts.farmHectares), l: h.factsFarm },
-              { v: h.factsOfficesValue, l: h.factsOffices, small: true },
-            ].map((f, i) => (
-              <div
-                key={f.l}
-                className={`reveal py-10 md:py-14 ${i % 2 === 1 ? "ps-6 md:ps-8" : ""} ${i > 0 ? "md:border-s md:border-white/12 md:ps-8" : ""} ${i < 2 ? "border-b border-white/12 md:border-b-0" : ""}`}
-              >
-                <dt className="eyebrow text-forest-300!">
-                  {f.prefix ? `${f.prefix} · ${f.l}` : f.l}
-                </dt>
-                <dd
-                  className={`num mt-4 font-display ${f.small ? "text-[1.6rem] leading-tight italic md:text-[2rem]" : "text-[3.2rem] leading-none md:text-[4.5rem]"}`}
-                >
-                  {f.v}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
       {/* ---------- Intro: photo to the edge of the screen, the story beside it ---------- */}
-      <section className="grid md:min-h-[40rem] md:grid-cols-2">
+      <section id="story" className="grid md:min-h-[40rem] md:grid-cols-2">
         <div className="reveal-img photo relative aspect-[4/3] md:aspect-auto">
           <Img
             src={m["home.intro"]}

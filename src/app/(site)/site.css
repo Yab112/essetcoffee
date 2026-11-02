@@ -403,11 +403,14 @@ details > summary::-webkit-details-marker {
   .hero-photo img {
     animation: hero-photo 2.4s var(--ease-out-soft) both;
   }
-  /* Home hero: the photo keeps settling for a long, slow moment after load. */
-  .hero-zoom img {
+  /* Home hero: a very slow Ken Burns on the photo (transform only). */
+  .hero-kb > img {
     animation:
       hero-fade 1.6s var(--ease-out-soft) both,
-      hero-zoom 16s cubic-bezier(0.25, 0.6, 0.3, 1) both;
+      hero-kb 20s linear both;
+  }
+  .hero-cue-line::after {
+    animation: cue 2.2s var(--ease-out-soft) infinite;
   }
 }
 @keyframes hero-fade {
@@ -415,12 +418,58 @@ details > summary::-webkit-details-marker {
     opacity: 0.6;
   }
 }
-@keyframes hero-zoom {
+@keyframes hero-kb {
   from {
-    scale: 1.12;
+    scale: 1;
   }
   to {
-    scale: 1;
+    scale: 1.04;
+  }
+}
+@keyframes cue {
+  0% {
+    translate: 0 -100%;
+  }
+  60%,
+  100% {
+    translate: 0 100%;
+  }
+}
+/* Two-line headline: the emphasised half always starts the second line. */
+.hero-title em {
+  display: block;
+}
+.hero-video {
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-out-soft);
+}
+.hero-video[data-shown] {
+  opacity: 1;
+}
+.hero-rail {
+  scrollbar-width: none;
+}
+.hero-rail::-webkit-scrollbar {
+  display: none;
+}
+.hero-cue-line {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 1.75rem;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.25);
+}
+.hero-cue-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-sun);
+  translate: 0 -100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-cue-line::after {
+    translate: 0 0;
   }
 }
 /* Scroll reveal (reveal.tsx). Only elements still waiting are hidden, so
