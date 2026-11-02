@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { formatDate, timeAgo } from "@/components/admin/badges";
 import { InquiryStatusBadge, KIND_LABELS, KindBadge, whatsappNumber } from "@/components/admin/inquiry-bits";
+import { InquiryDetailsPanel } from "@/components/admin/inquiry-details";
 import { InquiryManage } from "@/components/admin/inquiry-manage";
 import { InquiryReplyStatus } from "@/components/admin/inquiry-reply-status";
 import { Panel } from "@/components/admin/kit";
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { adminGetInquiry } from "@/lib/data/admin-content";
 import { LOCALE_META, isLocale } from "@/lib/i18n/config";
 import { getSiteName } from "@/lib/content/site-name";
+import { readDetails } from "@/lib/inquiry/details";
 import { FormSkeleton } from "@/components/admin/skeletons";
 
 export const metadata = { title: "Inquiry" };
@@ -46,6 +48,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const wa = whatsappNumber(i.phone);
   const lang = isLocale(i.locale) ? LOCALE_META[i.locale].label : i.locale;
   const created = new Date(i.createdAt);
+  const legacy = readDetails(i).kind === "legacy";
 
   return (
     <>
@@ -95,17 +98,25 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                     "—"
                   )}
                 </Item>
-                <Item label="Country">{i.country ?? "—"}</Item>
-                <Item label="Destination port">{i.destination ?? "—"}</Item>
+                {legacy ? (
+                  <>
+                    <Item label="Country">{i.country ?? "—"}</Item>
+                    <Item label="Destination port">{i.destination ?? "—"}</Item>
+                  </>
+                ) : (
+                  i.country && <Item label="Country">{i.country}</Item>
+                )}
                 <Item label="Website language">{lang}</Item>
               </dl>
             </Panel>
+
+            <InquiryDetailsPanel i={i} />
 
             <Panel title="Confirmation email">
               <InquiryReplyStatus id={i.id} email={i.email} status={i.replyStatus ?? null} at={i.replySentAt ? new Date(i.replySentAt).toISOString() : null} />
             </Panel>
 
-            {(i.lots.length > 0 || i.volume) && (
+            {(i.lots.length > 0 || (legacy && i.volume)) && (
               <Panel title="What they asked for">
                 <div className="space-y-4">
                   {i.lots.length > 0 && (
@@ -122,7 +133,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                       </ul>
                     </div>
                   )}
-                  {i.volume && (
+                  {legacy && i.volume && (
                     <div>
                       <p className="text-[11px] text-muted-foreground">Estimated volume</p>
                       <p className="mt-0.5 font-medium">{i.volume}</p>
@@ -132,7 +143,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
               </Panel>
             )}
 
-            <Panel title="Message">
+            <Panel title={i.kind === "contact" ? "Message" : "Their note"}>
               {i.message ? (
                 <blockquote className="border-s-2 border-primary/40 ps-4 leading-relaxed whitespace-pre-wrap text-foreground/90">{i.message}</blockquote>
               ) : (
