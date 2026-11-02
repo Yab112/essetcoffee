@@ -247,3 +247,52 @@ html:has(.admin-root) .native-select {
 .admin-table tbody tr:hover td {
   background: color-mix(in oklab, var(--muted) 60%, transparent);
 }
+
+/* Rich text editor (Tiptap): looks like the text it produces, no markup. */
+.rich-edit p { margin: 0 0 0.75em; }
+.rich-edit p:last-child { margin-bottom: 0; }
+.rich-edit ul { list-style: disc; padding-inline-start: 1.4em; margin: 0 0 0.75em; }
+.rich-edit li::marker { color: #b5843a; }
+.rich-edit li p { margin: 0 0 0.25em; }
+.rich-edit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.rich-edit strong { font-weight: 700; }
+.rich-edit p.is-empty:first-child::before,
+.rich-edit p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+  opacity: 0.45;
+}
+.rich-edit .merge-chip {
+  display: inline-block;
+  padding: 0 0.35em;
+  margin: 0 0.05em;
+  border-radius: 2px;
+  background: color-mix(in oklab, #b5843a 18%, transparent);
+  color: inherit;
+  font-size: 0.9em;
+  line-height: 1.35;
+  white-space: nowrap;
+  user-select: all;
+}
+.rich-edit .merge-chip.ProseMirror-selectednode { outline: 2px solid #b5843a; }
+.rich-line p { margin: 0; }
+
+/* Admin long-text fields that use the rich editor. */
+.rich-field .rich-edit {
+  min-height: var(--rich-min, 6rem);
+  border: 1px solid var(--input);
+  background: var(--card);
+  padding: 0.5rem 0.75rem;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.rich-field .rich-edit:focus-within { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
+
+/* Email builder canvas: the email itself, at 600 px. */
+.email-canvas .rich-edit p { margin: 0 0 16px; }
+.email-canvas .rich-edit ul { margin: 0 0 16px; padding-inline-start: 22px; }
+.email-canvas .rich-edit li p { margin: 0 0 6px; }
+.email-canvas .rich-edit:focus { outline: none; }
+.email-canvas .rich-line p { margin: 0; }
