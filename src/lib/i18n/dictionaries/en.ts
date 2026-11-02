@@ -670,6 +670,34 @@ const en = {
     offices: "Our offices",
     direct: "Rather write?"
   },
+  bag: {
+    label: "What’s in the bag",
+    title: "From the jute bag *to the bean.*",
+    body: "Two ways our coffee leaves us: green, in jute and GrainPro, for roasters abroad; roasted and ground, in our own Eset Coffee pouch, for shops at home.",
+    tabsLabel: "Choose a bag",
+    tabGreen: "Green coffee (export)",
+    tabRoasted: "Roasted (Eset Coffee)",
+    hint: "Scroll to open the bag",
+    stepsLabel: "Steps",
+    green: {
+      steps: [
+        { title: "The export bag", body: "Our green coffee travels in a 60 kg jute bag, stencilled with the Eset mark.", facts: ["60 kg jute bag", "Traceable to the washing station or our own farm"] },
+        { title: "The liner", body: "Inside the jute, a GrainPro hermetic liner holds the coffee.", facts: ["GrainPro hermetic liner"] },
+        { title: "The coffee", body: "Green Arabica beans, washed or natural, graded before they are bagged.", facts: ["Washed or natural process", "Graded to Ethiopian export standards (G1–G5)"] },
+        { title: "On its way", body: "Sealed again and loaded for the port: from Ethiopia, via Djibouti, to your roastery.", facts: ["Shipped via Djibouti in 20' containers (≈320 bags)"] },
+      ],
+      cta: "Request samples",
+    },
+    roasted: {
+      steps: [
+        { title: "Eset Coffee", body: "Our own roasted coffee, in the Eset Coffee pouch.", facts: ["Roasted and ground in Ethiopia"] },
+        { title: "Inside the pouch", body: "Open the pouch: roasted beans, and ground coffee ready to brew.", facts: ["The same beans we export"] },
+        { title: "Every bean", body: "The Ethiopian beans we export, roasted for our neighbours at home.", facts: ["Sold in supermarkets and coffee shops across Ethiopia"] },
+        { title: "On the shelf", body: "Look for the green and gold pouch on the shelf.", facts: ["Proudly Ethiopian"] },
+      ],
+      cta: "Ask about Eset Coffee",
+    },
+  },
   notFound: { title: "Page not found", body: "The page you’re looking for has moved or no longer exists.", home: "Back to home" },
 };
 
