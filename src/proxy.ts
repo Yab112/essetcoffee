@@ -44,7 +44,8 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (pathname.startsWith("/feedback") || pathname.startsWith("/api")) return NextResponse.next();
+  // The guest feedback form and the café menu (both opened from table QR codes) live outside /{locale}.
+  if (pathname.startsWith("/feedback") || pathname === "/menu" || pathname.startsWith("/api")) return NextResponse.next();
 
   const host = (request.headers.get("host") ?? "").toLowerCase();
   if (pathname === "/" && FEEDBACK_HOSTS.includes(host)) {

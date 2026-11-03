@@ -62,6 +62,15 @@ export const GROUPS: AdminNavGroup[] = [
     ],
   },
   {
+    label: "Café",
+    am: "ካፌ",
+    hint: "The café menu guests see from the table QR code.",
+    items: [
+      { title: "Menu", am: "ሜኑ", url: "/admin/menu", perm: "menu.view", exact: true, hint: "Sections, items, prices, sold out" },
+      { title: "Menu QR code", am: "የሜኑ QR", url: "/admin/menu/qr", perm: "menu.view", hint: "Print for the tables" },
+    ],
+  },
+  {
     label: "Access",
     am: "ፈቃዶች",
     hint: "Who can sign in, what they may do, and the record of it.",

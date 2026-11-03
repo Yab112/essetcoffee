@@ -12,6 +12,7 @@ export const AREAS: { key: string; label: string; am: string }[] = [
   { key: "website", label: "Website", am: "ድረ-ገጽ" },
   { key: "email", label: "Email", am: "ኢሜይል" },
   { key: "feedback", label: "Guest feedback", am: "የእንግዶች አስተያየት" },
+  { key: "cafe", label: "Café", am: "ካፌ" },
   { key: "settings", label: "Settings", am: "ቅንብሮች" },
   { key: "people", label: "People", am: "ሰራተኞች" },
   { key: "control", label: "Control", am: "ቁጥጥር" },
@@ -37,6 +38,9 @@ export const PERMISSIONS: PermissionDef[] = [
 
   { key: "feedback.view", area: "feedback", label: "See guest feedback", description: "Responses, insights and the QR code.", risk: "low" },
   { key: "feedback.manage", area: "feedback", label: "Manage guest feedback", description: "Mark responses, edit categories, export.", risk: "medium" },
+
+  { key: "menu.view", area: "cafe", label: "See the café menu", description: "Menu sections, items, prices and the menu QR code.", risk: "low" },
+  { key: "menu.manage", area: "cafe", label: "Manage the café menu", description: "Add and edit items, prices, photos, mark items sold out. Changes show on the guest menu at once.", risk: "medium" },
 
   { key: "settings.view", area: "settings", label: "See settings", description: "Contact details, offices, social links, company facts.", risk: "low" },
   { key: "settings.edit", area: "settings", label: "Propose settings changes", description: "Edit settings. Changes go live only after approval.", risk: "high" },
@@ -83,6 +87,8 @@ export const BUILTIN_ROLES: { key: string; name: string; description: string; pe
       "email.send",
       "feedback.view",
       "feedback.manage",
+      "menu.view",
+      "menu.manage",
       "settings.view",
       "settings.edit",
       "staff.view",
@@ -106,8 +112,8 @@ export const BUILTIN_ROLES: { key: string; name: string; description: string; pe
   {
     key: "feedback_staff",
     name: "Feedback staff",
-    description: "Reads and manages guest feedback from the café QR code.",
-    permissions: ["overview.view", "feedback.view", "feedback.manage"],
+    description: "Café staff: reads and manages guest feedback from the café QR code, and keeps the café menu up to date.",
+    permissions: ["overview.view", "feedback.view", "feedback.manage", "menu.view", "menu.manage"],
   },
   {
     key: "viewer",
