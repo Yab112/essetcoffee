@@ -29,6 +29,7 @@ import {
 } from "./email-entities";
 import { CategoryEntity, FeedbackEntity, type Category, type Feedback } from "./entities";
 import { MailLogEntity } from "./mail-entities";
+import { MenuItemEntity, MenuSectionEntity, type MenuItem, type MenuSection } from "./menu-entities";
 import {
   ApprovalRequestEntity,
   AuditEntryEntity,
@@ -90,6 +91,8 @@ function createDataSource() {
       EmailTemplateEntity,
       EmailGroupEntity,
       MailLogEntity,
+      MenuSectionEntity,
+      MenuItemEntity,
     ],
     // Schema sync runs in init() under an advisory lock instead (see below).
     synchronize: false,
@@ -182,5 +185,8 @@ export const campaignRepo = () => repo<Campaign>("Campaign");
 export const campaignSendRepo = () => repo<CampaignSend>("CampaignSend");
 export const emailTemplateRepo = () => repo<EmailTemplate>("EmailTemplate");
 export const emailGroupRepo = () => repo<EmailGroup>("EmailGroup");
+
+export const menuSectionRepo = () => repo<MenuSection>("MenuSection");
+export const menuItemRepo = () => repo<MenuItem>("MenuItem");
 
 export type { Category, Coffee, Feedback, Inquiry, Origin, Post, Setting, TeamMember };

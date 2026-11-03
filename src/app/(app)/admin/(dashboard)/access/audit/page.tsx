@@ -31,6 +31,14 @@ const ACTION_LABELS: Record<string, string> = {
   "staff.reset_link_sent": "Sent a reset link",
   "staff.sessions_revoked": "Signed someone out everywhere",
   "role.created": "Created a role",
+  "menu.section_saved": "Saved a menu section",
+  "menu.section_deleted": "Deleted a menu section",
+  "menu.item_saved": "Saved a menu item",
+  "menu.item_deleted": "Deleted a menu item",
+  "menu.item_sold_out": "Marked a menu item sold out",
+  "menu.item_back": "Marked a menu item available",
+  "menu.item_hidden": "Hid a menu item",
+  "menu.item_shown": "Showed a menu item",
 };
 
 const WHAT = [
@@ -39,6 +47,7 @@ const WHAT = [
   ["approval.", "Approvals"],
   ["staff.", "Staff"],
   ["role.", "Roles"],
+  ["menu.", "Café menu"],
   ["access.denied", "Refused actions"],
 ] as const;
 
