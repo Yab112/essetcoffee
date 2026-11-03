@@ -10,8 +10,10 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 // `s` from 0 to 3 (integers are the four steps; fractions are the moves in
 // between), so everything here is a pure function of (s, time).
 //
-//   green:   0 sack turns · 1 sack parts, liner rises · 2 beans float out · 3 back together
-//   roasted: 0 pouch turns · 1 front panel lifts away · 2 beans circle the pouch · 3 back together
+//   green:   0 sack turns · 1 the jute peels down to the GrainPro liner, packed with beans
+//            · 2 the liner's neck opens and beans pour out to a pile · 3 back together
+//   roasted: 0 pouch turns · 1 the tear strip comes off and the mouth opens on the beans
+//            · 2 beans rise out and circle the pouch · 3 back together
 //
 // The export sack is Poly Haven's "Cement Bag" mesh (CC0, PierreB3D) re-skinned
 // in jute (Poly Haven "Hessian 230", CC0) with the Eset mark stencilled on.
@@ -96,27 +98,32 @@ function tint(img: HTMLImageElement, color: string) {
  * an S-shaped slit down the flat face (slightly paler: the silverskin). Long axis = y.
  */
 function beanGeometry(lite: boolean, crease: THREE.Color, body: THREE.Color) {
-  const g = new THREE.SphereGeometry(1, lite ? 18 : 30, lite ? 14 : 22);
+  const g = new THREE.SphereGeometry(1, lite ? 22 : 40, lite ? 16 : 30);
   const p = g.attributes.position;
   const col = new Float32Array(p.count * 3);
   const c = new THREE.Color();
+  const shade = new THREE.Color(0, 0, 0);
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i);
     const y = p.getY(i);
     const z = p.getZ(i);
-    let X = x * 0.68 * (1 - 0.1 * y * y);
-    let Z = z * 0.5;
+    // a little egg-shaped: one end fuller than the other
+    let X = x * 0.66 * (1 - 0.12 * y * y) * (1 + 0.05 * y);
+    let Z = z * 0.52 * (1 - 0.08 * y * y);
     let w = 0;
+    let rim = 0;
     if (z < 0) {
-      // flat face, gently rounded at the rim
-      Z = z * 0.16;
-      const cx = x - 0.1 * Math.sin(y * 2.6);
-      w = Math.exp(-(cx * cx) / 0.0035) * (1 - Math.pow(Math.abs(y), 3));
-      Z += 0.3 * w;
-      X += 0.04 * Math.sign(cx) * w; // the lips of the slit part a little
+      // flat face, rounded at the rim
+      Z = -Math.pow(-z, 1.8) * 0.2;
+      const cx = x - 0.12 * Math.sin(y * 2.8);
+      w = Math.exp(-(cx * cx) / 0.004) * (1 - Math.pow(Math.abs(y), 4));
+      Z += 0.34 * w; // the slit cuts deep into the bean
+      X += 0.05 * Math.sign(cx) * w; // its lips part a little
+      rim = Math.exp(-(cx * cx) / 0.02) * (1 - w) * (1 - Math.pow(Math.abs(y), 4));
     }
     p.setXYZ(i, X, y, Z);
-    c.copy(body).lerp(crease, Math.min(1, w * 1.2));
+    // silverskin in the slit, a darker lip around it
+    c.copy(body).lerp(shade, rim * 0.28).lerp(crease, Math.min(1, w * 1.3));
     col.set([c.r, c.g, c.b], i * 3);
   }
   g.setAttribute("color", new THREE.BufferAttribute(col, 3));
@@ -133,12 +140,14 @@ type Beans = {
   spin: Float32Array; // tumble axis speed
   delay: Float32Array;
   size: Float32Array;
+  shape: Float32Array; // per-bean width / thickness, so no two are alike
+  via: Float32Array; // control point of the path out (through the bag's mouth)
   cur: Float32Array; // current position (for anchors)
 };
 
-function makeBeans(count: number, geo: THREE.BufferGeometry, mat: THREE.Material): Beans {
+function makeBeans(count: number, geo: THREE.BufferGeometry, mat: THREE.Material, dynamic = true): Beans {
   const mesh = new THREE.InstancedMesh(geo, mat, count);
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  if (dynamic) mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.frustumCulled = false;
   return {
     mesh,
@@ -149,8 +158,159 @@ function makeBeans(count: number, geo: THREE.BufferGeometry, mat: THREE.Material
     spin: new Float32Array(count * 3),
     delay: new Float32Array(count),
     size: new Float32Array(count),
+    shape: new Float32Array(count * 2).fill(1),
+    via: new Float32Array(count * 3),
     cur: new Float32Array(count * 3),
   };
+}
+
+/**
+ * Packs beans on the inside of a surface (area-weighted points on its triangles,
+ * pushed in along the normal): from outside it reads as a bag full of coffee.
+ */
+function packOnSurface(
+  b: Beans,
+  geo: THREE.BufferGeometry,
+  r: () => number,
+  depth: number,
+  keep: (x: number, y: number, z: number) => boolean,
+  size: number,
+  color: (c: THREE.Color) => void,
+) {
+  const P = geo.attributes.position;
+  const tris = P.count / 3;
+  const area = new Float32Array(tris);
+  const A = new THREE.Vector3();
+  const B = new THREE.Vector3();
+  const C = new THREE.Vector3();
+  let total = 0;
+  for (let t = 0; t < tris; t++) {
+    A.fromBufferAttribute(P, t * 3);
+    B.fromBufferAttribute(P, t * 3 + 1);
+    C.fromBufferAttribute(P, t * 3 + 2);
+    total += B.sub(A).cross(C.sub(A)).length() / 2;
+    area[t] = total;
+  }
+  const n = new THREE.Vector3();
+  const c = new THREE.Color();
+  let i = 0;
+  for (let tries = 0; i < b.count && tries < b.count * 20; tries++) {
+    const pick = r() * total;
+    let lo = 0;
+    let hi = tris - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (area[mid] < pick) lo = mid + 1;
+      else hi = mid;
+    }
+    A.fromBufferAttribute(P, lo * 3);
+    B.fromBufferAttribute(P, lo * 3 + 1);
+    C.fromBufferAttribute(P, lo * 3 + 2);
+    let u = r();
+    let v = r();
+    if (u + v > 1) [u, v] = [1 - u, 1 - v];
+    n.copy(B).sub(A).cross(C.clone().sub(A)).normalize();
+    const x = A.x + (B.x - A.x) * u + (C.x - A.x) * v - n.x * depth;
+    const y = A.y + (B.y - A.y) * u + (C.y - A.y) * v - n.y * depth;
+    const z = A.z + (B.z - A.z) * u + (C.z - A.z) * v - n.z * depth;
+    if (!keep(x, y, z)) continue;
+    _o.position.set(x, y, z);
+    _o.rotation.set(r() * 6.28, r() * 6.28, r() * 6.28);
+    _o.scale.set(size * (0.88 + r() * 0.24), size * (0.9 + r() * 0.2), size * (0.88 + r() * 0.24));
+    _o.updateMatrix();
+    b.mesh.setMatrixAt(i, _o.matrix);
+    color(c);
+    b.mesh.setColorAt(i, c);
+    i++;
+  }
+  b.mesh.count = i;
+}
+
+/** Crinkled-film normal map (the GrainPro liner): random creases, blurred, turned into normals. */
+function crinkleNormal(size: number) {
+  const [c, x] = canvas2d(size, size);
+  x.fillStyle = "#808080";
+  x.fillRect(0, 0, size, size);
+  const r = rng(5);
+  x.lineCap = "round";
+  for (let i = 0; i < size * 0.9; i++) {
+    const x0 = r() * size;
+    const y0 = r() * size;
+    const a = r() * Math.PI;
+    const len = (0.04 + r() * 0.22) * size;
+    x.strokeStyle = r() < 0.5 ? `rgba(255,255,255,${0.1 + r() * 0.25})` : `rgba(0,0,0,${0.1 + r() * 0.25})`;
+    x.lineWidth = 0.6 + r() * 2.2;
+    x.beginPath();
+    x.moveTo(x0, y0);
+    // creases kink once or twice
+    let px = x0;
+    let py = y0;
+    let ang = a;
+    for (let k = 0; k < 3; k++) {
+      ang += (r() - 0.5) * 0.9;
+      px += (Math.cos(ang) * len) / 3;
+      py += (Math.sin(ang) * len) / 3;
+      x.lineTo(px, py);
+    }
+    x.stroke();
+  }
+  // soften, then derive normals from the height field (wrapping, so it tiles)
+  const bx = canvas2d(size, size)[1];
+  bx.filter = "blur(1.4px)";
+  for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) bx.drawImage(c, ox, oy);
+  const h = bx.getImageData(0, 0, size, size).data;
+  const out = x.createImageData(size, size);
+  const H = (i: number, j: number) => h[(((j + size) % size) * size + ((i + size) % size)) * 4] / 255;
+  for (let j = 0; j < size; j++)
+    for (let i = 0; i < size; i++) {
+      const dx = (H(i + 1, j) - H(i - 1, j)) * 3.2;
+      const dy = (H(i, j + 1) - H(i, j - 1)) * 3.2;
+      const l = Math.hypot(dx, dy, 1);
+      const o = (j * size + i) * 4;
+      out.data[o] = (-dx / l + 1) * 127.5;
+      out.data[o + 1] = (-dy / l + 1) * 127.5;
+      out.data[o + 2] = (1 / l + 1) * 127.5;
+      out.data[o + 3] = 255;
+    }
+  x.putImageData(out, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/**
+ * Cuts a material away above a frayed line at local height `cut.value`: the
+ * jute peels down off the liner. Fibres along the torn edge catch the light.
+ */
+function cutAway(mat: THREE.Material, cut: { value: number }) {
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uCut = cut;
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vCutP;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvCutP = position;");
+    sh.fragmentShader = sh.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+uniform float uCut;
+varying vec3 vCutP;
+float cutHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }`,
+      )
+      .replace(
+        "#include <clipping_planes_fragment>",
+        `#include <clipping_planes_fragment>
+float cutFray = 0.016 * sin(vCutP.x * 38.0 + vCutP.z * 17.0) + 0.009 * sin(vCutP.z * 95.0 - vCutP.x * 51.0)
+  + 0.022 * (cutHash(floor(vCutP.xz * vec2(240.0, 240.0) + floor(vCutP.y * 60.0))) - 0.5);
+float cutOver = vCutP.y - (uCut + cutFray);
+if (cutOver > 0.0) discard;`,
+      )
+      .replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+diffuseColor.rgb *= 1.0 + 0.45 * smoothstep(-0.025, 0.0, cutOver);`,
+      );
+  };
+  mat.customProgramCacheKey = () => "eset-cut";
 }
 
 const _o = new THREE.Object3D();
@@ -437,32 +597,41 @@ async function pouchLabel(side: "front" | "back", fonts: BagSceneOptions["fonts"
 
 // ---------------------------------------------------------------- pouch geometry
 
-/** One half of a stand-up pouch (front or back), with a flat bottom gusset. */
-function pouchHalf(front: boolean, lite: boolean) {
-  const N = lite ? 36 : 64;
-  const M = lite ? 40 : 72;
-  const W = 0.5;
-  const H = 1.36;
+const POUCH_H = 1.36;
+const POUCH_W = 0.5;
+/** Where the tear notch sits (share of the pouch height): the strip above it comes off. */
+const TEAR = 0.915;
+
+/** Points of one half of a stand-up pouch (front or back) between heights v0..v1; `open` = mouth torn open. */
+function pouchPoints(front: boolean, N: number, M: number, v0: number, v1: number, open: number) {
   const pos: number[] = [];
   const uv: number[] = [];
-  const idx: number[] = [];
   for (let j = 0; j <= M; j++) {
-    const v = j / M;
+    const v = v0 + ((v1 - v0) * j) / M;
     // depth: full gusset at the bottom, pinched flat at the heat seal
     const fill = Math.pow(1 - SS(v, 0.05, 0.93), 0.75);
-    const D = 0.012 + 0.27 * fill * (1 + 0.12 * Math.sin(v * Math.PI));
-    const widthK = 1 - 0.035 * Math.pow(1 - v, 6);
+    let D = 0.012 + 0.27 * fill * (1 + 0.12 * Math.sin(v * Math.PI));
+    // torn open: the top springs apart into a rounded mouth
+    const m = SS(v, 0.5, TEAR) * open;
+    D += 0.2 * m;
+    const widthK = (1 - 0.035 * Math.pow(1 - v, 6)) * (1 - 0.1 * m);
     for (let i = 0; i <= N; i++) {
       const a = (i / N) * Math.PI; // 0..π across one half
       const c = Math.cos(a);
       const s = Math.sin(a);
-      const x = W * widthK * c;
-      const z = D * Math.pow(s, 0.55) * (front ? 1 : -1);
-      const y = v * H - H / 2 + 0.03 * Math.pow(1 - v, 8) * s;
+      const x = POUCH_W * widthK * c;
+      const z = D * Math.pow(s, lerp(0.55, 0.85, m)) * (front ? 1 : -1);
+      // the open lips curl down a touch at the corners
+      const y = v * POUCH_H - POUCH_H / 2 + 0.03 * Math.pow(1 - v, 8) * s - 0.035 * m * (1 - s);
       pos.push(front ? x : -x, y, z);
       uv.push((1 + c) / 2, v);
     }
   }
+  return { pos, uv };
+}
+
+function gridIndex(N: number, M: number) {
+  const idx: number[] = [];
   for (let j = 0; j < M; j++)
     for (let i = 0; i < N; i++) {
       const a = j * (N + 1) + i;
@@ -470,12 +639,48 @@ function pouchHalf(front: boolean, lite: boolean) {
       // the back half is the front turned 180° about y: same winding
       idx.push(a, b, a + 1, b, b + 1, a + 1);
     }
+  return idx;
+}
+
+/** One half of the pouch body (below the tear), with a morph target for the torn-open mouth. */
+function pouchHalf(front: boolean, lite: boolean) {
+  const N = lite ? 36 : 64;
+  const M = lite ? 40 : 72;
+  const shut = pouchPoints(front, N, M, 0, TEAR, 0);
+  const opened = pouchPoints(front, N, M, 0, TEAR, 1);
   const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx);
+  g.setAttribute("position", new THREE.Float32BufferAttribute(shut.pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(shut.uv, 2));
+  g.setIndex(gridIndex(N, M));
+  g.computeVertexNormals();
+  const og = new THREE.BufferGeometry();
+  og.setAttribute("position", new THREE.Float32BufferAttribute(opened.pos, 3));
+  og.setIndex(gridIndex(N, M));
+  og.computeVertexNormals();
+  g.morphAttributes.position = [og.attributes.position];
+  g.morphAttributes.normal = [og.attributes.normal];
+  og.dispose();
+  return g;
+}
+
+/** The tear strip above the notch (both halves), centred on its own origin so it can tumble. */
+function pouchStrip(front: boolean, lite: boolean) {
+  const N = lite ? 24 : 40;
+  const M = 4;
+  const p = pouchPoints(front, N, M, TEAR, 1, 0);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(p.pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(p.uv, 2));
+  g.setIndex(gridIndex(N, M));
+  g.translate(0, -((TEAR + 1) / 2) * POUCH_H + POUCH_H / 2, 0);
   g.computeVertexNormals();
   return g;
+}
+
+/** Surface depth of the closed pouch at height share v (for placing the valve). */
+function pouchDepth(v: number) {
+  const fill = Math.pow(1 - SS(v, 0.05, 0.93), 0.75);
+  return 0.012 + 0.27 * fill * (1 + 0.12 * Math.sin(v * Math.PI));
 }
 
 // ---------------------------------------------------------------- scene
@@ -539,36 +744,12 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
   const sackBox = sg.boundingBox!.clone();
   const floorY = sackBox.min.y;
 
-  // Split into front and back shells for the exploded view.
-  const halves = (() => {
-    const P = sg.attributes.position;
-    const N = sg.attributes.normal;
-    const U = sg.attributes.uv;
-    const parts = [
-      { p: [] as number[], n: [] as number[], u: [] as number[] },
-      { p: [] as number[], n: [] as number[], u: [] as number[] },
-    ];
-    for (let t = 0; t < P.count; t += 3) {
-      const cz = (P.getZ(t) + P.getZ(t + 1) + P.getZ(t + 2)) / 3;
-      const part = parts[cz >= 0 ? 0 : 1];
-      for (let k = 0; k < 3; k++) {
-        part.p.push(P.getX(t + k), P.getY(t + k), P.getZ(t + k));
-        part.n.push(N.getX(t + k), N.getY(t + k), N.getZ(t + k));
-        part.u.push(U.getX(t + k), U.getY(t + k));
-      }
-    }
-    return parts.map((pt) => {
-      const g = new THREE.BufferGeometry();
-      g.setAttribute("position", new THREE.Float32BufferAttribute(pt.p, 3));
-      g.setAttribute("normal", new THREE.Float32BufferAttribute(pt.n, 3));
-      g.setAttribute("uv", new THREE.Float32BufferAttribute(pt.u, 2));
-      return g;
-    });
-  })();
+  const sackH = sackBox.max.y - sackBox.min.y;
+  const sackTop = sackBox.max.y;
 
   const sackTex = await sackTextures(lite ? 1024 : 2048, fonts, maxAniso);
   const sackMat = lite
-    ? new THREE.MeshStandardMaterial({ map: sackTex.map, normalMap: sackTex.normal, roughness: 0.92, side: THREE.DoubleSide })
+    ? new THREE.MeshStandardMaterial({ map: sackTex.map, normalMap: sackTex.normal, roughness: 0.92 })
     : new THREE.MeshPhysicalMaterial({
         map: sackTex.map,
         normalMap: sackTex.normal,
@@ -577,85 +758,139 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
         sheen: 0.6,
         sheenRoughness: 0.55,
         sheenColor: new THREE.Color(0xe8c48c),
-        side: THREE.DoubleSide,
       });
-  sackMat.side = THREE.FrontSide;
   // The inside of the jute: the same weave, in shade, the print barely showing through.
-  const sackInMat = new THREE.MeshStandardMaterial({ map: sackTex.plain, normalMap: sackTex.normal, color: 0x7a6446, roughness: 1, side: THREE.BackSide });
-  const sackFront = new THREE.Group();
-  sackFront.add(new THREE.Mesh(halves[0], sackMat), new THREE.Mesh(halves[0], sackInMat));
-  const sackBack = new THREE.Group();
-  sackBack.add(new THREE.Mesh(halves[1], sackMat), new THREE.Mesh(halves[1], sackInMat));
-  green.add(sackFront, sackBack);
-  disposables.push(sg, ...halves, sackMat, sackInMat, sackTex.map, sackTex.normal, sackTex.plain);
+  const sackInMat = new THREE.MeshStandardMaterial({ map: sackTex.plain, normalMap: sackTex.normal, color: 0x6e5a3f, roughness: 1, side: THREE.BackSide });
+  // The jute peels down from the top (a frayed cut line) to show the liner.
+  const cut = { value: sackTop + 0.2 };
+  cutAway(sackMat, cut);
+  cutAway(sackInMat, cut);
+  const sack = new THREE.Group();
+  sack.add(new THREE.Mesh(sg, sackMat), new THREE.Mesh(sg, sackInMat));
+  green.add(sack);
+  disposables.push(sg, sackMat, sackInMat, sackTex.map, sackTex.normal, sackTex.plain);
 
-  // GrainPro liner: the same body a little smaller, in a milky, crinkled film, gathered at the neck.
+  // GrainPro liner: a pillow just inside the jute, milky crinkled film, the top
+  // gathered into a twisted neck and closed with a cable tie.
   const liner = new THREE.Group();
   const linerBodyGeo = sg.clone();
-  linerBodyGeo.scale(0.9, 0.95, 0.82);
-  const linerNormal = new THREE.TextureLoader().load("/3d/sack-normal.webp");
-  linerNormal.flipY = false;
-  const linerMat = new THREE.MeshPhysicalMaterial({
-    color: 0xe9f1f2,
-    roughness: 0.18,
+  linerBodyGeo.scale(0.94, 0.965, 0.9);
+  linerBodyGeo.translate(0, -0.02, 0);
+  linerBodyGeo.computeBoundingBox();
+  const linerTop = linerBodyGeo.boundingBox!.max.y;
+  const crinkle = crinkleNormal(lite ? 256 : 512);
+  crinkle.repeat.set(3, 3);
+  const filmOpts = {
+    color: 0xf4f8f4,
+    roughness: 0.28,
     metalness: 0,
     transparent: true,
     opacity: 0.32,
-    clearcoat: lite ? 0 : 1,
-    clearcoatRoughness: 0.15,
-    normalMap: linerNormal,
-    normalScale: new THREE.Vector2(2.2, 2.2),
-    side: THREE.DoubleSide,
+    normalMap: crinkle,
+    normalScale: new THREE.Vector2(0.9, 0.9),
     depthWrite: false,
-  });
+  };
+  const linerMat = lite
+    ? new THREE.MeshStandardMaterial({ ...filmOpts, side: THREE.DoubleSide })
+    : new THREE.MeshPhysicalMaterial({ ...filmOpts, clearcoat: 0.8, clearcoatRoughness: 0.2, sheen: 0.3, sheenColor: new THREE.Color(0xffffff), side: THREE.DoubleSide });
   const linerBody = new THREE.Mesh(linerBodyGeo, linerMat);
-  const neckPts = [
-    [0.3, 0],
-    [0.22, 0.05],
-    [0.09, 0.13],
-    [0.045, 0.2],
-    [0.05, 0.28],
-    [0.075, 0.33],
-    [0.0, 0.345],
-  ].map(([r, y]) => new THREE.Vector2(r, y));
-  const neckGeo = new THREE.LatheGeometry(neckPts, 28);
-  neckGeo.scale(1.1, 1, 0.45);
+  linerBody.renderOrder = 2;
+  // the gathered neck: pleats run up into a twist
+  const neckGeo = (() => {
+    const pts = [
+      [0.2, 0],
+      [0.16, 0.04],
+      [0.11, 0.09],
+      [0.07, 0.15],
+      [0.05, 0.22],
+      [0.052, 0.29],
+      [0.085, 0.34],
+      [0.11, 0.37],
+    ].map(([r, y]) => new THREE.Vector2(r, y));
+    const g = new THREE.LatheGeometry(pts, lite ? 40 : 72);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i);
+      const y = p.getY(i);
+      const z = p.getZ(i);
+      const a = Math.atan2(z, x);
+      // pleats, twisting as they rise
+      const pleat = 1 + 0.16 * Math.sin(a * 11 + y * 22) * SS(y, 0.0, 0.12);
+      p.setXYZ(i, x * pleat * 1.15, y, z * pleat * 0.55);
+    }
+    g.computeVertexNormals();
+    return g;
+  })();
   const neck = new THREE.Mesh(neckGeo, linerMat);
-  neck.position.y = sackBox.max.y * 0.95 - 0.03;
-  const tie = new THREE.Mesh(
-    new THREE.TorusGeometry(0.052, 0.012, 8, 24),
-    new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.6 }),
-  );
-  tie.rotation.x = Math.PI / 2;
-  tie.position.y = neck.position.y + 0.2;
-  liner.add(linerBody, neck, tie);
+  neck.renderOrder = 2;
+  neck.position.y = linerTop - 0.06;
+  const tieMat = new THREE.MeshStandardMaterial({ color: 0x1d1d1d, roughness: 0.5 });
+  const tie = new THREE.Group();
+  const tieBand = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.009, 8, 32), tieMat);
+  tieBand.rotation.x = Math.PI / 2;
+  tieBand.scale.set(1.1, 0.6, 1);
+  const tieHead = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.026, 0.022), tieMat);
+  tieHead.position.set(0.064, 0, 0);
+  const tieTail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.006, 0.014), tieMat);
+  tieTail.position.set(0.12, -0.004, 0.006);
+  tieTail.rotation.z = -0.25;
+  tie.add(tieBand, tieHead, tieTail);
+  tie.position.y = 0.22;
+  neck.add(tie);
+  liner.add(linerBody, neck);
   green.add(liner);
-  disposables.push(linerBodyGeo, linerMat, linerNormal, neckGeo, tie.geometry, tie.material as THREE.Material);
+  disposables.push(linerBodyGeo, linerMat, crinkle, neckGeo, tieMat, tieBand.geometry, tieHead.geometry, tieTail.geometry);
 
-  // Green beans.
-  const gBeanGeo = beanGeometry(lite, new THREE.Color(1.25, 1.25, 1.1), new THREE.Color(1, 1, 1));
-  const gBeanMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, envMapIntensity: 0.6 });
-  const gBeans = makeBeans(lite ? 420 : 1200, gBeanGeo, gBeanMat);
+  // Green beans: grey-green to blue-green, a little variation per bean.
+  const greenColor = (r: () => number) => (c: THREE.Color) =>
+    c
+      .set(GREENS[Math.floor(r() * GREENS.length)])
+      .lerp(_tmpC.set(GREENS[Math.floor(r() * GREENS.length)]), r())
+      .multiplyScalar(0.55 + r() * 0.2);
+  const gBeanGeo = beanGeometry(lite, new THREE.Color(1.3, 1.28, 1.12), new THREE.Color(1, 1, 1));
+  const gBeanMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.74, envMapIntensity: 0.6 });
+  // packed: the coffee seen through the film, filling the liner
+  const gPacked = makeBeans(lite ? 700 : 2200, gBeanGeo, gBeanMat, false);
+  {
+    const r = rng(17);
+    packOnSurface(gPacked, linerBodyGeo, r, 0.03, (_x, y) => y < linerTop - 0.07, lite ? 0.04 : 0.032, greenColor(r));
+  }
+  liner.add(gPacked.mesh);
+  // hero beans: they pour out of the neck, arc forward and land in a pile
+  const gBeans = makeBeans(lite ? 160 : 320, gBeanGeo, gBeanMat);
   {
     const r = rng(42);
     const c = new THREE.Color();
-    const half = sackBox.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+    const half = linerBodyGeo.boundingBox!.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+    const mouth = new THREE.Vector3(0, linerTop + 0.3, 0.02);
+    const pileAt = new THREE.Vector3(0.95, floorY, 0.62);
+    // the arc they follow: up out of the neck, forward and over to the pile
+    const arc = new THREE.QuadraticBezierCurve3(mouth.clone(), new THREE.Vector3(0.8, linerTop + 0.55, 0.45), new THREE.Vector3(1.05, floorY + 0.25, 0.62));
+    const p = new THREE.Vector3();
     for (let i = 0; i < gBeans.count; i++) {
-      gBeans.from.set([(r() - 0.5) * 2 * half.x * 0.78, floorY + 0.12 + r() * half.y * 1.6, (r() - 0.5) * 2 * half.z * 0.6], i * 3);
-      // loose cluster in front of and above the opened sack
-      const th = r() * Math.PI * 2;
-      const ph = Math.acos(2 * r() - 1);
-      const rad = Math.pow(r(), 0.55);
-      gBeans.to.set(
-        [0.15 + Math.sin(ph) * Math.cos(th) * rad * 0.82, 0.32 + Math.cos(ph) * rad * 0.55, 0.6 + Math.sin(ph) * Math.sin(th) * rad * 0.55],
-        i * 3,
-      );
+      gBeans.from.set([(r() - 0.5) * half.x * 1.2, linerTop - 0.08 - r() * 0.12, (r() - 0.5) * half.z * 0.9], i * 3);
+      gBeans.via.set([(r() - 0.5) * 0.08, mouth.y + 0.15 + r() * 0.1, (r() - 0.5) * 0.06], i * 3);
+      if (r() < 0.62) {
+        // in the stream
+        const u = Math.pow(r(), 0.85);
+        arc.getPoint(u, p);
+        const spread = 0.05 + 0.13 * u;
+        p.x += (r() - 0.5) * 2 * spread;
+        p.y += (r() - 0.5) * 2 * spread * 0.8;
+        p.z += (r() - 0.5) * 2 * spread;
+      } else {
+        // on the pile: a low cone of loose beans
+        const a = r() * Math.PI * 2;
+        const rr = Math.sqrt(r()) * 0.34;
+        p.set(pileAt.x + Math.cos(a) * rr, floorY + 0.03 + Math.max(0, 0.2 * (1 - rr / 0.34)) * (0.4 + 0.6 * r()), pileAt.z + Math.sin(a) * rr * 0.75);
+      }
+      gBeans.to.set([p.x, p.y, p.z], i * 3);
       gBeans.rot.set([r() * 6.28, r() * 6.28, r() * 6.28], i * 3);
       gBeans.spin.set([(r() - 0.5) * 0.8, (r() - 0.5) * 0.8, (r() - 0.5) * 0.8], i * 3);
       gBeans.delay[i] = r();
       gBeans.size[i] = 0.85 + r() * 0.3;
-      // green-grey with a little variation per bean
-      c.set(GREENS[Math.floor(r() * GREENS.length)]).lerp(_tmpC.set(GREENS[Math.floor(r() * GREENS.length)]), r()).multiplyScalar(0.55 + r() * 0.2);
+      gBeans.shape.set([0.88 + r() * 0.24, 0.85 + r() * 0.3], i * 2);
+      greenColor(r)(c);
       gBeans.mesh.setColorAt(i, c);
     }
   }
@@ -671,14 +906,14 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
   };
   const sz = sackBox.max.z;
   const greenAnchors: Record<string, { obj: THREE.Object3D; step: number }> = {
-    bag: { obj: anchor(sackFront, sackBox.max.x * 0.82, sackBox.max.y * 0.45, sz * 0.7), step: 0 },
-    trace: { obj: anchor(sackFront, -sackBox.max.x * 0.35, sackBox.max.y * 0.05, sz * 0.95), step: 0 },
-    liner: { obj: anchor(liner, sackBox.max.x * 0.62, sackBox.max.y * 0.55, sz * 0.6), step: 1 },
+    bag: { obj: anchor(sack, sackBox.max.x * 0.82, sackBox.max.y * 0.45, sz * 0.7), step: 0 },
+    trace: { obj: anchor(sack, -sackBox.max.x * 0.35, sackBox.max.y * 0.05, sz * 0.95), step: 0 },
+    liner: { obj: anchor(liner, sackBox.max.x * 0.6, sackBox.max.y * 0.5, sz * 0.62), step: 1 },
     process: { obj: anchor(green, 0, 0, 0), step: 2 },
     grade: { obj: anchor(green, 0, 0, 0), step: 2 },
-    ship: { obj: anchor(sackFront, -sackBox.max.x * 0.7, -sackBox.max.y * 0.55, sz * 0.75), step: 3 },
+    ship: { obj: anchor(sack, -sackBox.max.x * 0.7, -sackBox.max.y * 0.55, sz * 0.75), step: 3 },
   };
-  // Two beans for the bean callouts: one on top of the cluster, one at its right, both facing the camera.
+  // Two beans for the bean callouts: one high in the stream, one on the pile, both towards the camera.
   const pickBean = (score: (x: number, y: number, z: number) => number) => {
     let best = 0;
     let bv = -Infinity;
@@ -691,8 +926,8 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
     }
     return best;
   };
-  const beanA = pickBean((x, y, z) => y + z * 0.6 - Math.abs(x - 0.1) * 0.8);
-  const beanB = pickBean((x, y, z) => x + z * 0.5 - Math.abs(y - 0.3) * 0.8);
+  const beanA = pickBean((x, y, z) => y + z * 0.4 - Math.abs(x - 0.55) * 0.9);
+  const beanB = pickBean((x, y, z) => x + z * 0.5 - Math.abs(y - (floorY + 0.15)) * 1.2);
 
   // ------------------------------------------------ roasted: pouch, beans, ground coffee
   const roasted = new THREE.Group();
@@ -715,70 +950,167 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
     });
   const frontMat = printMat(frontLabel);
   const backMat = printMat(backLabel);
-  const foilMat = new THREE.MeshStandardMaterial({ color: 0xc9c6c0, metalness: 1, roughness: 0.32, side: THREE.BackSide });
+  // the inside: foil laminate
+  const foilMat = new THREE.MeshStandardMaterial({ color: 0xcfccc6, metalness: 1, roughness: 0.3, side: THREE.BackSide });
   const pfGeo = pouchHalf(true, lite);
   const pbGeo = pouchHalf(false, lite);
+  const morphing: THREE.Mesh[] = [];
+  const half = (geo: THREE.BufferGeometry, mat: THREE.Material) => {
+    const out = new THREE.Mesh(geo, mat);
+    const inn = new THREE.Mesh(geo, foilMat);
+    morphing.push(out, inn);
+    return [out, inn];
+  };
   const pouchFront = new THREE.Group();
-  pouchFront.add(new THREE.Mesh(pfGeo, frontMat), new THREE.Mesh(pfGeo, foilMat));
+  pouchFront.add(...half(pfGeo, frontMat));
   const pouchBack = new THREE.Group();
-  pouchBack.add(new THREE.Mesh(pbGeo, backMat), new THREE.Mesh(pbGeo, foilMat));
+  pouchBack.add(...half(pbGeo, backMat));
   // bottom gusset
   const gussetGeo = new THREE.CircleGeometry(1, 48);
   gussetGeo.rotateX(Math.PI / 2);
   gussetGeo.scale(0.49, 1, 0.29);
   const gusset = new THREE.Mesh(gussetGeo, new THREE.MeshStandardMaterial({ color: 0x1b1c1b, roughness: 0.5, side: THREE.DoubleSide }));
-  gusset.position.y = -0.68;
+  gusset.position.y = -POUCH_H / 2;
   pouchBack.add(gusset);
-  roasted.add(pouchFront, pouchBack);
-  disposables.push(frontMat, backMat, foilMat, pfGeo, pbGeo, gussetGeo, gusset.material as THREE.Material, frontLabel.map, backLabel.map);
+  // the tear strip above the notch: it comes off when the pouch opens
+  const sfGeo = pouchStrip(true, lite);
+  const sbGeo = pouchStrip(false, lite);
+  const strip = new THREE.Group();
+  strip.add(new THREE.Mesh(sfGeo, frontMat), new THREE.Mesh(sfGeo, foilMat), new THREE.Mesh(sbGeo, backMat), new THREE.Mesh(sbGeo, foilMat));
+  const stripHome = ((TEAR + 1) / 2) * POUCH_H - POUCH_H / 2;
+  strip.position.y = stripHome;
+  // one-way degassing valve on the back, as on real roasted-coffee pouches
+  const valve = new THREE.Group();
+  {
+    const v = 0.62;
+    const x = 0.27;
+    const a = Math.acos(x / POUCH_W);
+    const s = Math.sin(a);
+    const z = -pouchDepth(v) * Math.pow(s, 0.55);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.044, 0.008, 40), new THREE.MeshStandardMaterial({ color: 0x2a2a28, roughness: 0.35 }));
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 32), new THREE.MeshStandardMaterial({ color: 0x3a3a37, roughness: 0.25, metalness: 0.2 }));
+    const holes = new THREE.Group();
+    for (let k = 0; k < 6; k++) {
+      const h = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.014, 8), new THREE.MeshBasicMaterial({ color: 0x0a0a0a }));
+      h.position.set(Math.cos((k / 6) * Math.PI * 2) * 0.013, 0.001, Math.sin((k / 6) * Math.PI * 2) * 0.013);
+      holes.add(h);
+    }
+    valve.add(ring, cap, holes);
+    valve.position.set(-x, v * POUCH_H - POUCH_H / 2, z - 0.002);
+    // face outwards along the back surface (tilted with the side curve)
+    valve.lookAt(new THREE.Vector3(-x - Math.cos(a) * 0.6, valve.position.y, z - s * 1));
+    valve.rotateX(Math.PI / 2);
+    pouchBack.add(valve);
+  }
+  roasted.add(pouchFront, pouchBack, strip);
+  disposables.push(frontMat, backMat, foilMat, pfGeo, pbGeo, sfGeo, sbGeo, gussetGeo, gusset.material as THREE.Material, frontLabel.map, backLabel.map);
+  valve.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.isMesh) disposables.push(m.geometry, m.material as THREE.Material);
+  });
   if (frontLabel.metal) disposables.push(frontLabel.metal);
   if (backLabel.metal) disposables.push(backLabel.metal);
 
+  const roastColor = (r: () => number) => (c: THREE.Color) => c.setHSL(0.06 + (r() - 0.5) * 0.02, 0.5 + r() * 0.15, 0.07 + r() * 0.045);
   const rBeanGeo = beanGeometry(lite, new THREE.Color(0xb98a5a), new THREE.Color(0xffffff));
-  const rBeanMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.38, clearcoat: lite ? 0 : 0.35, clearcoatRoughness: 0.4 });
-  const rBeans = makeBeans(lite ? 300 : 800, rBeanGeo, rBeanMat);
+  const rBeanMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.36, clearcoat: lite ? 0 : 0.45, clearcoatRoughness: 0.35 });
+  // the beans seen in the open mouth: a heaped surface just below the tear line
+  const fillY = (TEAR - 0.085) * POUCH_H - POUCH_H / 2;
+  const rFill = makeBeans(lite ? 140 : 320, rBeanGeo, rBeanMat, false);
+  {
+    const r = rng(23);
+    const c = new THREE.Color();
+    for (let i = 0; i < rFill.count; i++) {
+      const a = r() * Math.PI * 2;
+      const rr = Math.sqrt(r());
+      const x = Math.cos(a) * rr * POUCH_W * 0.86;
+      const z = Math.sin(a) * rr * 0.16;
+      _o.position.set(x, fillY + 0.06 * (1 - rr * rr) - 0.03 * Math.abs(x) + r() * 0.025, z);
+      _o.rotation.set(r() * 6.28, r() * 6.28, r() * 6.28);
+      _o.scale.set(0.05 * (0.88 + r() * 0.24), 0.05 * (0.9 + r() * 0.2), 0.05 * (0.88 + r() * 0.24));
+      _o.updateMatrix();
+      rFill.mesh.setMatrixAt(i, _o.matrix);
+      roastColor(r)(c);
+      rFill.mesh.setColorAt(i, c);
+    }
+  }
+  roasted.add(rFill.mesh);
+  // hero beans: they rise out of the mouth and circle the pouch
+  const rBeans = makeBeans(lite ? 260 : 560, rBeanGeo, rBeanMat);
   {
     const r = rng(77);
     const c = new THREE.Color();
     for (let i = 0; i < rBeans.count; i++) {
-      const v = r();
-      rBeans.from.set([(r() - 0.5) * 0.78, -0.62 + v * 0.75, (r() - 0.5) * 0.36 * (1 - v * 0.5)], i * 3);
-      // a ring around the pouch
+      const a0 = r() * Math.PI * 2;
+      const r0 = Math.sqrt(r());
+      rBeans.from.set([Math.cos(a0) * r0 * POUCH_W * 0.8, fillY + 0.02, Math.sin(a0) * r0 * 0.15], i * 3);
+      rBeans.via.set([(r() - 0.5) * 0.3, POUCH_H / 2 + 0.25 + r() * 0.2, (r() - 0.5) * 0.15], i * 3);
+      // a ring around the pouch, tilted a little
       const th = r() * Math.PI * 2;
-      const rad = 0.78 + Math.pow(r(), 1.5) * 0.55;
-      rBeans.to.set([Math.cos(th) * rad, -0.15 + (r() - 0.5) * 0.9 + Math.sin(th * 2) * 0.1, Math.sin(th) * rad * 0.8], i * 3);
+      const rad = 0.8 + Math.pow(r(), 1.5) * 0.5;
+      rBeans.to.set([Math.cos(th) * rad, -0.05 + (r() - 0.5) * 0.7 + Math.sin(th) * 0.18, Math.sin(th) * rad * 0.8], i * 3);
       rBeans.rot.set([r() * 6.28, r() * 6.28, r() * 6.28], i * 3);
       rBeans.spin.set([(r() - 0.5) * 0.9, (r() - 0.5) * 0.9, (r() - 0.5) * 0.9], i * 3);
       rBeans.delay[i] = r();
       rBeans.size[i] = 0.85 + r() * 0.3;
-      c.setHSL(0.06 + (r() - 0.5) * 0.02, 0.5 + r() * 0.15, 0.075 + r() * 0.04);
+      rBeans.shape.set([0.88 + r() * 0.24, 0.85 + r() * 0.3], i * 2);
+      roastColor(r)(c);
       rBeans.mesh.setColorAt(i, c);
     }
   }
   roasted.add(rBeans.mesh);
   disposables.push(rBeanGeo, rBeanMat);
 
-  // Ground coffee: a small mound of fine particles beside the pouch.
-  const groundCount = lite ? 700 : 2200;
+  // Ground coffee: a mound of fine grounds beside the pouch, a few whole beans by it.
+  const groundCount = lite ? 2200 : 7000;
   const groundGeo = new THREE.IcosahedronGeometry(1, 0);
-  const groundMat = new THREE.MeshStandardMaterial({ color: 0x3a2416, roughness: 0.95 });
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
   const ground = new THREE.InstancedMesh(groundGeo, groundMat, groundCount);
   {
     const r = rng(9);
+    const c = new THREE.Color();
+    const R = 0.3;
     for (let i = 0; i < groundCount; i++) {
       const a = r() * Math.PI * 2;
-      const rr = Math.sqrt(r()) * 0.3;
-      const h = Math.max(0, 0.16 * (1 - rr / 0.3) ** 1.4) * r();
+      const rr = Math.sqrt(r()) * R;
+      // a cone at the angle of repose, slightly slumped; most grains sit on its surface
+      const top = 0.2 * Math.pow(1 - rr / R, 1.1);
+      const h = top * (1 - Math.pow(r(), 4) * 0.6);
       _o.position.set(Math.cos(a) * rr, h, Math.sin(a) * rr * 0.8);
       _o.rotation.set(r() * 6, r() * 6, r() * 6);
-      _o.scale.setScalar(0.006 + r() * 0.007);
+      _o.scale.setScalar(0.0045 + r() * 0.0055);
       _o.updateMatrix();
       ground.setMatrixAt(i, _o.matrix);
+      c.setHSL(0.06 + (r() - 0.5) * 0.02, 0.5 + r() * 0.15, 0.045 + r() * 0.05);
+      ground.setColorAt(i, c);
     }
   }
   const groundGroup = new THREE.Group();
   groundGroup.add(ground);
-  groundGroup.position.set(0.72, -0.68, 0.32);
+  {
+    // a few whole beans resting against the mound
+    const loose = makeBeans(5, rBeanGeo, rBeanMat, false);
+    const r = rng(31);
+    const c = new THREE.Color();
+    const spots = [
+      [-0.3, 0.025, 0.14],
+      [-0.2, 0.025, 0.27],
+      [0.33, 0.025, 0.05],
+      [0.12, 0.025, 0.3],
+      [-0.36, 0.025, -0.05],
+    ];
+    spots.forEach(([x, y, z], i) => {
+      _o.position.set(x, y, z);
+      _o.rotation.set(Math.PI / 2 + (r() - 0.5) * 0.4, r() * 6.28, (r() - 0.5) * 0.4);
+      _o.scale.setScalar(0.05);
+      _o.updateMatrix();
+      loose.mesh.setMatrixAt(i, _o.matrix);
+      roastColor(r)(c);
+      loose.mesh.setColorAt(i, c);
+    });
+    groundGroup.add(loose.mesh);
+  }
+  groundGroup.position.set(0.8, -POUCH_H / 2, 0.36);
   roasted.add(groundGroup);
   disposables.push(groundGeo, groundMat);
 
@@ -788,6 +1120,8 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
     shops: { obj: anchor(roasted, 0, 0, 0), step: 2 },
     proud: { obj: anchor(pouchFront, -0.3, -0.05, 0.16), step: 3 },
   };
+  // "The same beans": a bean in the open mouth, at the front
+  const sameAt = anchor(roasted, 0.12, fillY + 0.06, 0.12);
   const rBeanA = (() => {
     let best = 0;
     let bv = -Infinity;
@@ -800,7 +1134,6 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
     }
     return best;
   })();
-
   scene.add(green, roasted);
   let kind: BagKind = "green";
   roasted.visible = false;
@@ -813,8 +1146,13 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
   let compact = false;
   let wideFill = 0.42; // share of the stage width the object may use beside the callout columns
 
-  function placeBeans(b: Beans, spill: number, t: number, lift: THREE.Vector3, out: number, inScale: number, outScale: number, orbit: number) {
+  /**
+   * Moves the hero beans along their paths: from inside the bag, up through its
+   * mouth (`via`), out to where they float. `spill` 0..1, staggered per bean.
+   */
+  function placeBeans(b: Beans, spill: number, t: number, lift: THREE.Vector3, inScale: number, outScale: number, orbit: number) {
     const m = b.mesh;
+    let shown = 0;
     for (let i = 0; i < b.count; i++) {
       const e = ease((spill - b.delay[i] * 0.45) / 0.55);
       const i3 = i * 3;
@@ -828,31 +1166,43 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
         [tx, tz] = [tx * c - tz * s, tx * s + tz * c];
         ty += Math.sin(t * 0.6 + b.delay[i] * 9) * 0.02;
       } else {
-        // a slow drift in the cloud
-        tx += Math.sin(t * 0.35 + b.delay[i] * 11) * 0.025 * e;
-        ty += Math.cos(t * 0.4 + b.delay[i] * 7) * 0.025 * e;
+        // a slow drift in the stream (beans on the pile stay put)
+        const drift = SS(ty - floorY, 0.18, 0.35) * e;
+        tx += Math.sin(t * 0.35 + b.delay[i] * 11) * 0.02 * drift;
+        ty += Math.cos(t * 0.4 + b.delay[i] * 7) * 0.02 * drift;
       }
+      // quadratic Bézier: inside the bag → through the mouth → out
       const fx = b.from[i3] + lift.x;
       const fy = b.from[i3 + 1] + lift.y;
       const fz = b.from[i3 + 2] + lift.z;
-      const x = lerp(fx, tx, e);
-      const y = lerp(fy, ty, e) + Math.sin(Math.PI * e) * 0.25 * out;
-      const z = lerp(fz, tz, e);
+      const vx = b.via[i3] + lift.x;
+      const vy = b.via[i3 + 1] + lift.y;
+      const vz = b.via[i3 + 2] + lift.z;
+      const u = 1 - e;
+      const x = u * u * fx + 2 * u * e * vx + e * e * tx;
+      const y = u * u * fy + 2 * u * e * vy + e * e * ty;
+      const z = u * u * fz + 2 * u * e * vz + e * e * tz;
       b.cur[i3] = x;
       b.cur[i3 + 1] = y;
       b.cur[i3 + 2] = z;
+      // still inside: hide (the packed beans stand in for them)
+      const sc = e < 0.02 ? 0 : lerp(inScale, outScale, e) * b.size[i];
+      if (sc) shown++;
       _e.set(b.rot[i3] + b.spin[i3] * t * e, b.rot[i3 + 1] + b.spin[i3 + 1] * t * e, b.rot[i3 + 2] + b.spin[i3 + 2] * t * e);
       _q.setFromEuler(_e);
       _o.position.set(x, y, z);
       _o.quaternion.copy(_q);
-      _o.scale.setScalar(lerp(inScale, outScale, e) * b.size[i]);
+      _o.scale.set(sc * b.shape[i * 2], sc, sc * b.shape[i * 2 + 1]);
       _o.updateMatrix();
       m.setMatrixAt(i, _o.matrix);
     }
     m.instanceMatrix.needsUpdate = true;
+    m.visible = shown > 0;
   }
 
   const lift = new THREE.Vector3();
+  const cutLow = floorY + sackH * 0.36; // how far the jute peels down
+  let camLift = 0.09;
   function update(s: number, t: number) {
     lastS = s;
     const a = ease(s); // 0→1: open
@@ -865,41 +1215,55 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
     // the hero turn: idle drift plus a turn tied to scroll
     const turn = -0.55 + Math.sin(t * 0.25) * 0.18 + s * 0.42 - c * 0.9;
     if (kind === "green") {
-      green.rotation.y = turn * (1 - open * 0.75);
-      sackFront.position.set(-0.32 * open - 0.38 * spill, -0.05 * open, 0.62 * open + 0.1 * spill);
-      sackFront.rotation.set(0.1 * open, -0.38 * open, 0.06 * open);
-      sackBack.position.set(0.32 * open + 0.15 * spill, 0, -0.5 * open);
-      sackBack.rotation.set(-0.06 * open, 0.3 * open, -0.04 * open);
+      green.rotation.y = turn * (1 - open * 0.7);
+      // the jute peels down from the top; the liner was there all along
+      cut.value = lerp(sackTop + 0.2, cutLow, ease(open * 1.15));
       liner.visible = open > 0.01;
-      liner.position.set(0, 0.5 * open - 0.25 * spill, 0.05 * open);
-      liner.scale.set(1, 1 - spill * 0.35, 1);
-      linerMat.opacity = 0.32 * (1 - spill * 0.55);
-      neck.visible = tie.visible = spill < 0.35;
-      lift.set(0, liner.position.y, 0.05 * open);
-      gBeans.mesh.visible = open > 0.01;
-      placeBeans(gBeans, spill, t, lift, 1, 0.03, lite ? 0.066 : 0.058, 0);
-      shadow.position.set(0, floorY + 0.002, 0.05 * open);
-      shadow.scale.set(1.9 + open * 1.4, 1.2 + open * 0.9, 1);
-      shadowMat.opacity = 0.62 - spill * 0.2;
+      // the neck rises out as the jute clears it, then opens to let the beans out
+      const rise = ease((open - 0.15) / 0.55);
+      neck.visible = rise > 0.01;
+      const loose = ease(spill * 2.2);
+      neck.scale.set(1 + 0.2 * loose, Math.max(0.01, rise * (1 - 0.2 * loose)), 1 + 0.35 * loose);
+      tie.visible = loose < 0.6;
+      tie.position.set(0.05 * loose, 0.22 - 0.1 * loose, 0.1 * loose);
+      tie.rotation.z = -1.2 * loose;
+      // the liner settles a little as it empties
+      liner.scale.set(1 + 0.015 * spill, 1 - 0.04 * spill, 1 + 0.02 * spill);
+      lift.set(0, 0, 0);
+      placeBeans(gBeans, spill, t, lift, lite ? 0.04 : 0.032, lite ? 0.056 : 0.05, 0);
+      shadow.position.set(0.15 * spill, floorY + 0.002, 0.1 * spill);
+      shadow.scale.set(1.9 + spill * 1.6, 1.2 + spill * 1.0, 1);
+      shadowMat.opacity = 0.62 - spill * 0.15;
+      camLift = 0.09 + 0.1 * open;
       (["process", "grade"] as const).forEach((id, k) => {
         const i = (k ? beanB : beanA) * 3;
         greenAnchors[id].obj.position.set(gBeans.cur[i], gBeans.cur[i + 1], gBeans.cur[i + 2]);
       });
     } else {
-      roasted.rotation.y = turn * (1 - open * 0.6) + 0.2;
-      const fo = open * (1 - spill * 0.5);
-      pouchFront.position.set(-0.78 * fo, 0.04 * fo, 0.42 * fo);
-      pouchFront.rotation.set(-0.05 * fo, 0.75 * fo, 0.04 * fo);
-      rBeans.mesh.visible = open > 0.01;
+      roasted.rotation.y = turn * (1 - open * 0.55) + 0.2;
+      // the tear strip comes off and flies up and away
+      const ks = ease(open * 1.8);
+      const fly = ease((open * 1.8 - 0.15) / 0.85);
+      strip.visible = fly < 0.98;
+      strip.position.set(-0.45 * fly, stripHome + 0.1 * ks + 0.6 * fly, 0.25 * fly);
+      strip.rotation.set(-0.6 * fly, 0.8 * fly, 0.5 * fly);
+      strip.scale.setScalar(Math.max(0.001, 1 - fly));
+      // the mouth springs open once the strip is off
+      const mouth = ease((open - 0.25) / 0.6);
+      for (const mm of morphing) mm.morphTargetInfluences![0] = mouth;
+      rFill.mesh.visible = mouth > 0.01;
       lift.set(0, 0, 0);
-      placeBeans(rBeans, spill, t, lift, 0.6, 0.045, 0.06, 1);
+      placeBeans(rBeans, spill, t, lift, 0.045, 0.058, 1);
       groundGroup.visible = open > 0.01;
       groundGroup.scale.setScalar(Math.max(0.001, ease(open * 1.4)));
-      shadow.position.set(0, -0.68 + 0.002, 0);
-      shadow.scale.set(1.7 + spill * 1.6, 1.0 + spill * 1.0, 1);
-      shadowMat.opacity = 0.6 - spill * 0.25;
+      shadow.position.set(0, -POUCH_H / 2 + 0.002, 0);
+      shadow.scale.set(1.7 + open * 0.6 + spill * 1.2, 1.0 + open * 0.3 + spill * 0.8, 1);
+      shadowMat.opacity = 0.6 - spill * 0.2;
+      // look down into the open pouch
+      camLift = 0.09 + 0.42 * mouth * (1 - spill * 0.7);
       const i = rBeanA * 3;
-      pouchAnchors.same.obj.position.set(rBeans.cur[i], rBeans.cur[i + 1], rBeans.cur[i + 2]);
+      if (spill > 0.3) pouchAnchors.same.obj.position.set(rBeans.cur[i], rBeans.cur[i + 1], rBeans.cur[i + 2]);
+      else pouchAnchors.same.obj.position.copy(sameAt.position);
       pouchAnchors.shops.obj.position.set(rBeans.cur[i], rBeans.cur[i + 1], rBeans.cur[i + 2]);
     }
 
@@ -916,7 +1280,7 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
   let stillMode = false;
   const parts = () =>
     kind === "green"
-      ? [sackFront, sackBack, liner.visible ? liner : null]
+      ? [sack, liner.visible ? liner : null]
       : [pouchFront, pouchBack, groundGroup.visible ? groundGroup : null];
   function worldBounds() {
     const root = kind === "green" ? green : roasted;
@@ -940,7 +1304,7 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
     lastT = t;
     camDist += (d - camDist) * k;
     camAt.lerp(c, k);
-    camera.position.set(camAt.x, camAt.y + camDist * 0.09, camAt.z + camDist);
+    camera.position.set(camAt.x, camAt.y + camDist * camLift, camAt.z + camDist);
     camera.lookAt(camAt);
     camera.updateMatrixWorld();
   }
@@ -1031,8 +1395,7 @@ export async function createBagScene(opts: BagSceneOptions): Promise<BagScene> {
     },
     dispose() {
       for (const d of disposables) d.dispose();
-      gBeans.mesh.dispose();
-      rBeans.mesh.dispose();
+      for (const b of [gBeans, gPacked, rBeans, rFill]) b.mesh.dispose();
       ground.dispose();
       renderer.dispose();
     },
