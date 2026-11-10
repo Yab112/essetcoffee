@@ -1,0 +1,300 @@
+@import "tailwindcss";
+/* Shared components (packages/ui) use Tailwind classes too. */
+@source "../../../packages/ui/src";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist), var(--font-ethiopic), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist), var(--font-ethiopic), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), var(--font-ethiopic), ui-serif, Georgia, serif;
+  --color-positive: var(--positive);
+  --color-neutral: var(--neutral);
+  --color-negative: var(--negative);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-brand: #124234;
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* Eset admin: flat white surfaces, crisp small corners, one brand green.
+     Same green as the logo and website (#124234). */
+  --radius: 0.4rem;
+  --background: #f6f8f7;
+  --foreground: #10201b;
+  --card: #ffffff;
+  --card-foreground: #10201b;
+  --popover: #ffffff;
+  --popover-foreground: #10201b;
+  --primary: #124234;
+  --primary-foreground: #f7f9f9;
+  --secondary: #e8f0ec;
+  --secondary-foreground: #124234;
+  --muted: #eef2f0;
+  --muted-foreground: #66756f;
+  --accent: #e8f0ec;
+  --accent-foreground: #124234;
+  --destructive: #c0392b;
+  --border: #e3e9e6;
+  --input: #dbe3df;
+  --ring: #2d6b57;
+  --chart-1: #124234;
+  --chart-2: #c9973b;
+  --chart-3: #a33a2a;
+  --chart-4: #5b8a7a;
+  --chart-5: #8fb3a6;
+  --positive: #1f8a5b;
+  --neutral: #c9973b;
+  --negative: #c0392b;
+  --sidebar: #0b2b22;
+  --sidebar-foreground: #f7f9f9;
+  --sidebar-primary: #8fd3b4;
+  --sidebar-primary-foreground: #0b2b22;
+  --sidebar-accent: rgb(255 255 255 / 0.08);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.08);
+  --sidebar-ring: #8fd3b4;
+}
+
+.dark {
+  --background: oklch(0.17 0.014 170);
+  --foreground: oklch(0.95 0.01 75);
+  --card: oklch(0.21 0.016 170);
+  --card-foreground: oklch(0.95 0.01 75);
+  --popover: oklch(0.21 0.016 170);
+  --popover-foreground: oklch(0.95 0.01 75);
+  --primary: oklch(0.76 0.09 165);
+  --primary-foreground: oklch(0.2 0.04 170);
+  --secondary: oklch(0.27 0.018 170);
+  --secondary-foreground: oklch(0.95 0.01 75);
+  --muted: oklch(0.26 0.016 170);
+  --muted-foreground: oklch(0.7 0.02 65);
+  --accent: oklch(0.3 0.025 170);
+  --accent-foreground: oklch(0.95 0.01 75);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.6 0.08 165);
+  --chart-1: oklch(0.76 0.09 165);
+  --chart-2: oklch(0.8 0.12 80);
+  --chart-3: oklch(0.72 0.12 55);
+  --chart-4: oklch(0.65 0.07 250);
+  --chart-5: oklch(0.6 0.04 60);
+  --positive: oklch(0.7 0.14 155);
+  --neutral: oklch(0.8 0.12 80);
+  --negative: oklch(0.68 0.19 25);
+  --sidebar: oklch(0.19 0.015 170);
+  --sidebar-foreground: oklch(0.95 0.01 75);
+  --sidebar-primary: oklch(0.76 0.09 165);
+  --sidebar-primary-foreground: oklch(0.2 0.04 170);
+  --sidebar-accent: oklch(0.27 0.02 170);
+  --sidebar-accent-foreground: oklch(0.95 0.01 75);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.6 0.08 165);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+/* ===================== Eset admin =====================
+   Applies whenever the page carries `.admin-root` (every admin page). Scoped
+   with :has() on <html> so portalled pop-overs and dialogs pick it up too,
+   while the guest feedback form keeps its own look.
+   Flat and square, hairline rules instead of shadows, dense type, one green.
+   Modelled on the Compliance Navigator staff console. */
+html:has(.admin-root) {
+  --radius: 0.125rem;
+  --background: #f5f7f5;
+  --foreground: #13221c;
+  --card: #ffffff;
+  --card-foreground: #13221c;
+  --popover: #ffffff;
+  --popover-foreground: #13221c;
+  --primary: #124234;
+  --primary-foreground: #ffffff;
+  --secondary: #e9f0ec;
+  --secondary-foreground: #124234;
+  --muted: #f0f3f1;
+  --muted-foreground: #5c6b65;
+  --accent: #e9f0ec;
+  --accent-foreground: #124234;
+  --destructive: #b42318;
+  --border: #dde5e1;
+  --input: #cfd9d4;
+  --ring: #124234;
+  --ink: #0b2b22;
+  --sun: #d9a441;
+  font-family: var(--font-noto), var(--font-ethiopic), ui-sans-serif, system-ui, sans-serif;
+}
+html.dark:has(.admin-root) {
+  --background: #0e1714;
+  --foreground: #e7ede9;
+  --card: #131e1a;
+  --card-foreground: #e7ede9;
+  --popover: #131e1a;
+  --popover-foreground: #e7ede9;
+  --primary: #7fc4a3;
+  --primary-foreground: #0b2b22;
+  --secondary: #1b2a24;
+  --secondary-foreground: #cfe3d8;
+  --muted: #18241f;
+  --muted-foreground: #93a49c;
+  --accent: #1b2a24;
+  --accent-foreground: #cfe3d8;
+  --destructive: #f07167;
+  --border: #23322c;
+  --input: #2c3d36;
+  --ring: #7fc4a3;
+  --ink: #07130f;
+}
+html:has(.admin-root) body {
+  font-size: 13px;
+}
+/* No shadows, square corners: the borders do the work. */
+html:has(.admin-root)
+  :is([data-slot="card"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="tooltip-content"], [data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="button"]) {
+  box-shadow: none;
+}
+html:has(.admin-root)
+  :is([data-slot="card"], [data-slot="button"], [data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="badge"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="checkbox"]) {
+  border-radius: 0;
+}
+html:has(.admin-root) :is([data-slot="input"], [data-slot="select-trigger"]) {
+  height: 2rem;
+  font-size: 13px;
+}
+html:has(.admin-root) [data-slot="textarea"] {
+  font-size: 13px;
+}
+html:has(.admin-root) [data-slot="label"] {
+  font-size: 12px;
+}
+/* Native selects styled to match inputs. */
+html:has(.admin-root) .native-select {
+  height: 2rem;
+  border: 1px solid var(--input);
+  background: var(--card);
+  padding-inline: 0.5rem 1.75rem;
+  font-size: 13px;
+}
+/* Data tables: plain, dense, hairline row rules. */
+.admin-table {
+  width: 100%;
+  font-size: 13px;
+  text-align: start;
+}
+.admin-table th {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  text-align: start;
+  white-space: nowrap;
+}
+.admin-table td {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-top: 1px solid var(--border);
+  vertical-align: top;
+}
+.admin-table tbody tr:hover td {
+  background: color-mix(in oklab, var(--muted) 60%, transparent);
+}
+
+/* Rich text editor (Tiptap): looks like the text it produces, no markup. */
+.rich-edit p { margin: 0 0 0.75em; }
+.rich-edit p:last-child { margin-bottom: 0; }
+.rich-edit ul { list-style: disc; padding-inline-start: 1.4em; margin: 0 0 0.75em; }
+.rich-edit li::marker { color: #b5843a; }
+.rich-edit li p { margin: 0 0 0.25em; }
+.rich-edit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.rich-edit strong { font-weight: 700; }
+.rich-edit p.is-empty:first-child::before,
+.rich-edit p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+  opacity: 0.45;
+}
+.rich-edit .merge-chip {
+  display: inline-block;
+  padding: 0 0.35em;
+  margin: 0 0.05em;
+  border-radius: 2px;
+  background: color-mix(in oklab, #b5843a 18%, transparent);
+  color: inherit;
+  font-size: 0.9em;
+  line-height: 1.35;
+  white-space: nowrap;
+  user-select: all;
+}
+.rich-edit .merge-chip.ProseMirror-selectednode { outline: 2px solid #b5843a; }
+.rich-line p { margin: 0; }
+
+/* Admin long-text fields that use the rich editor. */
+.rich-field .rich-edit {
+  min-height: var(--rich-min, 6rem);
+  border: 1px solid var(--input);
+  background: var(--card);
+  padding: 0.5rem 0.75rem;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.rich-field .rich-edit:focus-within { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
+
+/* Email builder canvas: the email itself, at 600 px. */
+.email-canvas .rich-edit p { margin: 0 0 16px; }
+.email-canvas .rich-edit ul { margin: 0 0 16px; padding-inline-start: 22px; }
+.email-canvas .rich-edit li p { margin: 0 0 6px; }
+.email-canvas .rich-edit:focus { outline: none; }
+.email-canvas .rich-line p { margin: 0; }

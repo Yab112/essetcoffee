@@ -1,4 +1,4 @@
-# Render Blueprint: the Eset Coffee API (apps/api), the only service with
+# Render Blueprint: the Eset Coffee API (api), the only service with
 # database, email and Cloudinary secrets. The website and the admin are two
 # separate Vercel projects that call it (see docs/deploy.md).
 #
