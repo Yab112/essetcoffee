@@ -1,0 +1,108 @@
+# Render Blueprint: the Eset Coffee API (api), the only service with
+# database, email and Cloudinary secrets. The website and the admin are two
+# separate Vercel projects that call it (see docs/deploy.md).
+#
+# On the free plan the instance sleeps after 15 minutes without traffic
+# (.github/workflows/keep-warm.yml pings it) and outbound SMTP is blocked, so
+# use the Gmail API there. On a paid plan the API stays up, runs the email
+# queue every minute by itself, and SMTP_* with nodemailer works.
+services:
+  - type: web
+    name: eset-api
+    runtime: node
+    plan: free
+    region: frankfurt # next to the Supabase database (eu-central-1)
+    branch: main # production deploys from main; dev → main goes through a PR
+    autoDeploy: true
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @eset/api build
+    startCommand: pnpm --filter @eset/api start
+    healthCheckPath: /health
+    envVars:
+      # ---------- Runtime ----------
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+
+      # ---------- Callers (the same values go on both Vercel projects) ----------
+      # Shared secret the website and admin send on every call. 32+ characters.
+      - key: INTERNAL_API_KEY
+        generateValue: true
+      # The website's refresh endpoint and its secret (also set on the website project).
+      - key: WEB_REVALIDATE_URL
+        sync: false # https://www.esetcoffee.com/api/revalidate
+      - key: REVALIDATE_SECRET
+        generateValue: true
+      # Public addresses, for links in emails.
+      - key: SITE_URL
+        sync: false # https://www.esetcoffee.com
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false # same as SITE_URL
+      - key: ADMIN_BASE_URL
+        sync: false # https://admin.esetcoffee.com
+      - key: API_PUBLIC_URL
+        sync: false # https://api.esetcoffee.com (email tracking and unsubscribe)
+      - key: NEXT_PUBLIC_BUSINESS_NAME
+        value: Eset Coffee
+
+      # ---------- Database (Supabase, session pooler, port 5432) ----------
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DB_SYNCHRONIZE
+        value: "true"
+      - key: DB_POOL_MAX
+        value: "5"
+
+      # ---------- Staff sign-in ----------
+      # Signs staff session tokens. The admin project needs the same value.
+      - key: SESSION_SECRET
+        generateValue: true
+      # One-time setup key for the first owner (/admin/setup).
+      - key: ADMIN_PASSWORD
+        sync: false
+
+      # ---------- Email ----------
+      # SMTP with nodemailer (paid plan): smtp.gmail.com, 465, true, the address and an App Password.
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_SECURE
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      # Gmail API instead of SMTP (free plan). Leave empty when using SMTP:
+      # when all four are set they win. See docs/email-gmail.md.
+      - key: GMAIL_CLIENT_ID
+        sync: false
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false
+      - key: GMAIL_USER
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MARKETING_FROM
+        sync: false
+      - key: MAIL_REPLY_TO
+        sync: false
+      - key: INQUIRY_NOTIFY_TO
+        sync: false
+      - key: INQUIRY_NOTIFY_FROM
+        sync: false
+      - key: MAIL_RATE_PER_SECOND
+        value: "2"
+      - key: MAIL_DAILY_LIMIT
+        sync: false
+      # Protects POST /v1/cron/email (run the campaign queue on demand).
+      - key: CRON_SECRET
+        generateValue: true
+
+      # ---------- Photos ----------
+      - key: CLOUDINARY_URL
+        sync: false
