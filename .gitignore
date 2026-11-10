@@ -47,4 +47,3 @@ next-env.d.ts
 # hero intro source imagery (scripts/hero/fetch.py)
 /.cache/
 __pycache__/
-.claude/
