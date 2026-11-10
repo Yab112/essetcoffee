@@ -1294,29 +1294,41 @@ select {
 }
 
 /* ---------- What's in the bag (bag/bag-section.tsx, bag-stage.tsx) ----------
-   data-mode="static": stills in a grid (server default; no WebGL, reduced motion, Save-Data).
-   data-mode="3d": one canvas, the step text beside it (wide) or under it (phones);
-   [data-pin] makes the frame sticky while the section's extra height scrolls by. */
+   The bag is a still photo; the four steps beside it move sideways.
+   Default (phones, reduced motion, no JS): the steps are a swipeable row.
+   [data-pin] (wide screens, motion allowed): the frame sticks while the
+   section's extra height scrolls by, and --pos (0 … steps − 1, set by
+   bag-stage.tsx) slides the row. */
 .bx {
-  --bx-glow-x: 66%;
+  --dir: 1;
   position: relative;
   background: var(--color-forest-950);
   color: var(--color-paper);
 }
 [dir="rtl"] .bx {
-  --bx-glow-x: 34%;
+  --dir: -1;
 }
-.bx-head {
-  padding-top: clamp(3.5rem, 7vw, 5rem);
+.bx-frame {
+  max-width: 96rem;
+  margin-inline: auto;
+  padding: clamp(3.5rem, 7vw, 5rem) var(--gutter);
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(55% 55% at 50% 45%, #215e4b 0%, #123f32 45%, transparent 80%);
 }
-.bx-side-head,
-.bx-stage,
-.bx-rail,
-.bx-poster {
-  display: none;
+.bx-title {
+  margin-top: 1.5rem;
+}
+.bx-intro {
+  margin-top: 1rem;
+  max-width: 28rem;
+  line-height: 1.6;
+  color: rgb(219 230 223 / 0.8);
 }
 .bx-tabs {
+  margin-top: 1.75rem;
   display: inline-flex;
+  align-self: flex-start;
   gap: 0.25rem;
   padding: 0.25rem;
   border: 1px solid rgb(255 255 255 / 0.16);
@@ -1325,10 +1337,11 @@ select {
 }
 .bx-tab {
   min-height: 2.75rem;
-  padding: 0.5rem 1.1rem;
+  padding: 0.5rem 1rem;
   border-radius: 999px;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 600;
+  white-space: nowrap;
   color: rgb(245 240 231 / 0.78);
   cursor: pointer;
   transition:
@@ -1346,6 +1359,28 @@ select {
 .bx-tick:focus-visible {
   outline: 2px solid var(--color-sun);
   outline-offset: 2px;
+}
+
+/* The steps: one row, each step as wide as the column. */
+.bx-panel {
+  margin-top: 1.5rem;
+  min-width: 0;
+}
+.bx-steps {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.bx-steps::-webkit-scrollbar {
+  display: none;
+}
+.bx-step {
+  flex: 0 0 100%;
+  min-width: 0;
+  padding-inline-end: 1.5rem;
+  scroll-snap-align: start;
 }
 .bx-step-n {
   font-size: 0.75rem;
@@ -1388,188 +1423,53 @@ select {
   margin-top: 1.5rem;
 }
 
-/* Static: the stills, one card per step. */
-.bx[data-mode="static"] .bx-frame {
-  padding: 2rem var(--gutter) clamp(3.5rem, 7vw, 5rem);
-  max-width: 96rem;
-  margin-inline: auto;
-}
-.bx[data-mode="static"] .bx-steps {
-  margin-top: 2rem;
-  display: grid;
-  gap: 2.5rem 1.5rem;
-}
-@media (min-width: 700px) {
-  .bx[data-mode="static"] .bx-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1200px) {
-  .bx[data-mode="static"] .bx-steps {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.bx-still {
-  margin-bottom: 1.25rem;
+/* The bag. */
+.bx-stage {
+  position: relative;
+  margin-top: 1.5rem;
+  width: 100%;
   aspect-ratio: 4 / 3;
-  background: radial-gradient(60% 60% at 50% 50%, #1f5c49 0%, #113d30 55%, var(--color-forest-950) 100%);
+  max-height: 55svh;
 }
-.bx-still img {
+.bx-bag {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-
-/* 3D */
-.bx[data-mode="3d"] .bx-still {
   display: none;
 }
-.bx[data-mode="3d"] .bx-stage {
+.bx[data-kind="green"] .bx-bag[data-kind="green"],
+.bx[data-kind="roasted"] .bx-bag[data-kind="roasted"] {
   display: block;
+  animation: bx-in 0.6s var(--ease-out-soft);
+}
+@keyframes bx-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+/* The current step's facts on the bag, with a line to it (wide screens). */
+.bx-card {
+  display: none;
+}
+
+/* The rail: counter, step names, progress. */
+.bx-rail {
   position: relative;
-  min-height: 0;
-  touch-action: pan-y;
+  margin-top: 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(255 255 255 / 0.15);
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
 }
-.bx[data-mode="3d"] .bx-frame {
-  background: radial-gradient(55% 60% at var(--bx-glow-x) 46%, #215e4b 0%, #123f32 42%, transparent 78%);
-}
-.bx-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 0.6s;
-}
-.bx[data-ready] .bx-canvas {
-  opacity: 1;
-}
-.bx[data-mode="3d"]:not([data-ready]) .bx-poster[data-kind] {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.bx[data-mode="3d"][data-kind="green"]:not([data-ready]) .bx-poster[data-kind="green"],
-.bx[data-mode="3d"][data-kind="roasted"]:not([data-ready]) .bx-poster[data-kind="roasted"] {
-  display: block;
-}
-.bx[data-mode="3d"] .bx-steps {
-  display: grid;
-}
-/* Inactive steps fade out but stay readable to screen readers (the text
-   alternative for the canvas); focusing one scrolls it on (bag-stage.tsx). */
-.bx[data-mode="3d"] .bx-step {
-  grid-area: 1 / 1;
-  opacity: 0;
-  pointer-events: none;
-  translate: 0 0.75rem;
-  transition:
-    opacity 0.45s var(--ease-out-soft),
-    translate 0.45s var(--ease-out-soft);
-}
-.bx[data-mode="3d"] .bx-step[data-on] {
-  opacity: 1;
-  pointer-events: auto;
-  translate: 0 0;
-  transition:
-    opacity 0.55s var(--ease-out-soft) 0.1s,
-    translate 0.55s var(--ease-out-soft) 0.1s;
-}
-.bx-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.bx-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.bx-lines path {
-  fill: none;
-  stroke: var(--color-sun);
-  stroke-width: 1;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  opacity: 0;
-  transition:
-    stroke-dashoffset 0.4s var(--ease-out-soft),
-    opacity 0.3s;
-}
-.bx-lines path[data-on] {
-  stroke-dashoffset: 0;
-  opacity: 0.9;
-  transition:
-    stroke-dashoffset 0.6s var(--ease-out-soft) 0.15s,
-    opacity 0.2s 0.15s;
-}
-.bx-lines circle {
-  fill: var(--color-paper);
-  stroke: var(--color-sun);
-  stroke-width: 3;
-  paint-order: stroke;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.bx-lines circle[data-on] {
-  opacity: 1;
-}
-.bx-co {
-  position: absolute;
-  top: 0;
-  left: 0;
-  padding: 0.55rem 0.8rem;
-  border-radius: 0.25rem;
-  background: rgb(7 29 23 / 0.55);
-  backdrop-filter: blur(6px);
-  border-top: 1px solid rgb(181 132 58 / 0.55);
-  font-family: var(--font-display);
-  font-size: clamp(1.05rem, 0.8rem + 0.45vw, 1.3rem);
-  line-height: 1.25;
-  color: var(--color-paper);
-  text-shadow:
-    0 0 2px rgb(7 29 23 / 0.9),
-    0 1px 14px rgb(7 29 23 / 0.95);
-  opacity: 0;
-  translate: 0 0.5rem;
-  transition:
-    opacity 0.35s,
-    translate 0.35s var(--ease-out-soft);
-}
-.bx-co[data-on] {
-  opacity: 1;
-  translate: 0 0;
-  transition:
-    opacity 0.6s var(--ease-out-soft) calc(0.3s + var(--i, 0) * 0.12s),
-    translate 0.6s var(--ease-out-soft) calc(0.3s + var(--i, 0) * 0.12s);
-}
-.bx-co {
-  text-wrap: balance;
-}
-.bx-co[data-side="l"] {
-  text-align: right;
-}
-.bx-co[data-side="r"] {
-  text-align: left;
-}
-.bx-hint {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0.75rem;
-  text-align: center;
-  font-size: 0.7rem;
+.bx-count {
+  flex-shrink: 0;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgb(245 240 231 / 0.6);
-  transition: opacity 0.4s;
-}
-.bx[data-step-gt0] .bx-hint {
-  opacity: 0;
+  color: var(--color-sun);
 }
 .bx-ticks {
   display: none;
@@ -1600,10 +1500,9 @@ select {
 }
 .bx-bar {
   position: absolute;
-  top: clamp(0.5rem, 1.5dvh, 1rem);
-  inset-inline: var(--gutter);
+  top: -1px;
+  inset-inline: 0;
   height: 2px;
-  margin-top: -1px;
 }
 .bx-bar i {
   display: block;
@@ -1611,128 +1510,25 @@ select {
   background: var(--color-sun);
   transform-origin: left;
   scale: var(--p, 0) 1;
+  transition: scale 0.2s linear;
 }
 [dir="rtl"] .bx-bar i {
   transform-origin: right;
 }
-.bx[data-mode="3d"] .bx-rail {
-  display: block;
-  position: relative;
-  padding-top: clamp(0.5rem, 1.5dvh, 1rem);
-}
 
-/* 3D, wide screens: text column beside the stage. */
-@media (min-width: 900px) {
-  .bx[data-mode="3d"] .bx-head {
-    display: none;
-  }
-  .bx[data-mode="3d"] .bx-side-head {
-    display: block;
-  }
-  .bx[data-mode="3d"] .bx-frame {
-    display: grid;
-    grid-template-columns: minmax(19rem, 31%) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-    height: max(520px, calc(100dvh - var(--header-h)));
-    padding-bottom: clamp(0.5rem, 1.5dvh, 1rem);
-  }
-  .bx[data-mode="3d"] .bx-side {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: clamp(1.25rem, 3dvh, 2rem);
-    padding-inline-start: var(--gutter);
-    padding-block: clamp(1rem, 3dvh, 2rem);
-    min-height: 0;
-  }
-  .bx[data-mode="3d"] .bx-side-head h2 {
-    font-size: min(var(--text-display-md), 6.4dvh);
-  }
-  .bx[data-mode="3d"] .bx-tab {
-    padding-inline: 0.85rem;
-    font-size: 0.85rem;
-    white-space: nowrap;
-  }
-  .bx[data-mode="3d"] .bx-facts {
-    /* the callouts over the canvas say the same thing */
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .bx[data-mode="3d"] .bx-rail {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (min-width: 900px) and (max-height: 780px) {
-  .bx[data-mode="3d"] .bx-side-head p.mt-4 {
-    display: none;
-  }
-}
-
-/* 3D, phones: tabs, the stage (~60svh), the step and its callouts as a list, the rail. */
+/* Phones: the steps under the bag; dots for the step names. */
 @media (max-width: 899px) {
-  .bx[data-mode="3d"] .bx-frame {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    height: max(560px, calc(100svh - var(--header-h)));
-    padding-top: 0.75rem;
-  }
-}
-/* phones with the bottom action bar: keep the rail above it */
-@media (max-width: 767px) {
-  .bx[data-mode="3d"] .bx-frame {
-    height: max(540px, calc(100svh - var(--header-h) - 4.25rem));
-  }
-}
-@media (max-width: 899px) {
-  .bx[data-mode="3d"] .bx-side {
+  .bx-side {
     display: contents;
   }
-  .bx[data-mode="3d"] .bx-tabs {
+  .bx-stage {
     order: 1;
-    align-self: center;
-    margin-inline: var(--gutter);
   }
-  .bx[data-mode="3d"] .bx-tab {
-    padding-inline: 0.8rem;
-    font-size: 0.82rem;
-  }
-  .bx[data-mode="3d"] .bx-stage {
+  .bx-panel {
     order: 2;
-    flex: 1 1 auto;
-    max-height: 60svh;
   }
-  .bx[data-mode="3d"] .bx-panel {
+  .bx-rail {
     order: 3;
-    padding-inline: var(--gutter);
-  }
-  .bx[data-mode="3d"] .bx-rail {
-    order: 4;
-  }
-  .bx[data-mode="3d"] .bx-step-n,
-  .bx[data-mode="3d"] .bx-step-body {
-    display: none;
-  }
-  .bx[data-mode="3d"] .bx-step-title {
-    font-size: 1.45rem;
-  }
-  .bx[data-mode="3d"] .bx-facts {
-    margin-top: 0.5rem;
-    gap: 0.3rem;
-  }
-  .bx[data-mode="3d"] .bx-cta {
-    margin-top: 0.75rem;
-    min-height: 2.75rem;
-  }
-  .bx-co {
-    display: none;
-  }
-  .bx-lines path {
-    display: none;
   }
   .bx-tick {
     font-size: 0;
@@ -1749,7 +1545,134 @@ select {
   }
 }
 
+/* Wide screens: the text column beside the bag, the rail along the bottom. */
+@media (min-width: 900px) {
+  .bx-frame {
+    display: grid;
+    grid-template-columns: minmax(20rem, 34%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+  }
+  .bx-side {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .bx-stage {
+    margin-top: 0;
+    max-height: min(70dvh, 46rem);
+    justify-self: center;
+  }
+  .bx-rail {
+    grid-column: 1 / -1;
+    margin-top: clamp(1rem, 3dvh, 2rem);
+  }
+  .bx-card {
+    display: block;
+    position: absolute;
+    top: 58%;
+    inset-inline-end: 71%;
+    max-width: 16rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 0.25rem;
+    background: rgb(7 29 23 / 0.6);
+    backdrop-filter: blur(6px);
+    border-top: 1px solid rgb(181 132 58 / 0.55);
+    font-family: var(--font-display);
+    font-size: clamp(1.05rem, 0.8rem + 0.45vw, 1.3rem);
+    line-height: 1.25;
+    text-align: end;
+    text-wrap: balance;
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 0.5rem;
+    transition:
+      opacity 0.35s,
+      translate 0.35s var(--ease-out-soft),
+      visibility 0s 0.35s;
+  }
+  .bx-card li + li {
+    margin-top: 0.35rem;
+  }
+  /* the line to the bag, ending in a dot */
+  .bx-card::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    inset-inline-start: 100%;
+    width: clamp(2.5rem, 5vw, 5rem);
+    height: 1px;
+    background: linear-gradient(to var(--bx-line-to, right), var(--color-sun) 85%, transparent);
+  }
+  [dir="rtl"] .bx-card::after {
+    --bx-line-to: left;
+  }
+  .bx-card::before {
+    content: "";
+    position: absolute;
+    top: calc(50% - 0.25rem);
+    inset-inline-start: calc(100% + clamp(2.5rem, 5vw, 5rem));
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-paper);
+    box-shadow: 0 0 0 3px rgb(181 132 58 / 0.6);
+  }
+  .bx[data-kind="green"] .bx-card[data-kind="green"][data-on],
+  .bx[data-kind="roasted"] .bx-card[data-kind="roasted"][data-on] {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition:
+      opacity 0.55s var(--ease-out-soft) 0.15s,
+      translate 0.55s var(--ease-out-soft) 0.15s,
+      visibility 0s;
+  }
+  /* the card on the bag says the same thing as the list */
+  .bx-facts {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Pinned: vertical scroll slides the steps sideways. */
+.bx[data-pin] {
+  height: calc(100dvh - var(--header-h) + (var(--n, 4) - 1) * 70dvh);
+}
 .bx[data-pin] .bx-frame {
   position: sticky;
   top: var(--header-h);
+  height: calc(100dvh - var(--header-h));
+  min-height: 34rem;
+  padding-block: clamp(1rem, 3dvh, 2.5rem) clamp(0.5rem, 1.5dvh, 1rem);
+}
+.bx[data-pin] .bx-panel {
+  overflow: hidden;
+  /* room for glyphs that overhang the edge (Amharic, Arabic); each step pads it back */
+  margin-inline: -0.4rem;
+}
+.bx[data-pin] .bx-steps {
+  overflow: visible;
+  scroll-snap-type: none;
+  transform: translateX(calc(var(--pos, 0) * -100% * var(--dir)));
+  will-change: transform;
+}
+.bx[data-pin] .bx-step {
+  padding-inline-start: 0.4rem;
+  transition: opacity 0.4s;
+}
+.bx[data-pin] .bx-step:not([data-on]) {
+  opacity: 0.25;
+}
+@media (min-width: 900px) and (max-height: 780px) {
+  .bx[data-pin] .bx-intro {
+    display: none;
+  }
+  .bx[data-pin] .bx-title {
+    font-size: min(var(--text-display-md), 6.4dvh);
+  }
 }
