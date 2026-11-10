@@ -3,7 +3,7 @@ import { SITE_URL } from "@/lib/i18n/paths";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api", "/feedback"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api", "/feedback", "/menu"] }],
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

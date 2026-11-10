@@ -1,90 +1,96 @@
-# Guest Feedback
+# Eset Coffee
 
-A bilingual (Amharic / English) guest-satisfaction questionnaire for a café or restaurant, plus an admin dashboard for reviewing, categorizing and following up on responses. Built from `Guest_Satisfaction_Questionnaire_Cafe_Restaurant.docx`.
+The Eset Coffee website, the guest pages opened from table QR codes, and the admin dashboard the company runs it all from.
 
-One Next.js app is both frontend and backend: pages, Server Actions and a route handler talk to Postgres through TypeORM.
+It is **one Next.js app** with three parts. They share one database and one deploy, so there is nothing to keep in sync between them.
 
-**Stack:** Next.js 16 (App Router, Cache Components) · React 19 · TypeORM + Postgres · Tailwind CSS v4 · shadcn/ui · Recharts · Zod · jose
+| Part | Where | Code |
+| --- | --- | --- |
+| **Website** — public, in English, Amharic, Arabic and Chinese | `/{lang}/…` (`/en`, `/am`, `/ar`, `/zh`) | `src/app/(site)`, `src/components/site` |
+| **Guest pages** — only reached from the table QR codes, never linked from the website, not indexed | `/feedback` (guest questionnaire), `/menu` (café menu) | `src/app/(app)/feedback`, `src/app/(app)/menu`, `src/components/feedback` |
+| **Admin dashboard** — staff only, sign-in required | `/admin` | `src/app/(app)/admin`, `src/components/admin` |
+| **Backend** — server actions, API routes, database, email | `/api/…` and server actions | `src/server`, `src/app/api`, `src/lib` |
 
-## Features
+**Stack:** Next.js 16 (App Router, Cache Components) · React 19 · TypeORM + Postgres · Tailwind CSS v4 · shadcn/ui · Zod · jose · Three.js (the bag section on the home page)
 
-**Guest form (`/`)**
-- All 14 questions from the questionnaire: 10 ratings (1–5, shown as faces), would return, would recommend, what to improve, what they liked, plus visit date
-- Amharic by default with a one-tap English switch (the choice is remembered); every question also shows its translation underneath
-- Mobile-first, with large tap targets, a sticky progress bar, inline validation that scrolls to the first missing answer, dark mode, and a thank-you screen
-- A honeypot field to filter out spam bots
+## What each part does
+
+**Website** — home (space-to-farm intro, the jute-bag-to-bean 3D section, world map), coffees and lots, origins, quality, export, about, journal, meeting booking, contact and buyer requests, newsletter. All of its text, photos and listings are edited from the admin.
+
+**Guest pages**
+- `/feedback` — the guest-satisfaction questionnaire (Amharic by default, English switch).
+- `/menu` — the café menu on a phone, English / Amharic, with sold-out items marked.
+- The QR codes for both are printed from the admin (Guest feedback → QR code, Café → Menu QR code).
+- To serve the questionnaire on its own address (for example `feedback.esetcoffee.com`), point that host at this app and add it to `FEEDBACK_HOSTS`: its `/` then opens the form.
 
 **Admin (`/admin`)**
-- Overview: total responses, weekly trend, average satisfaction, would-return and would-recommend rates, score per question, focus areas (lowest scores), sentiment split, breakdown by category, latest feedback
-- Feedback inbox: status tabs (New / In review / Resolved / Archived), full-text search, filters for category, sentiment and starred, four sort orders, pagination
-- Bulk actions: set status, categorize, star or delete many responses at once
-- Detail view: every answer, a bar for each rating, status, category (with a hint based on low scores), internal notes, star, delete
-- Categories: create, edit and delete with colors (six defaults are added on first run)
-- CSV export (UTF-8 with BOM, so Excel shows Amharic correctly)
-- Responsive layout with a collapsible sidebar, and dark mode
+- **Overview, Inquiries** (buyer requests), **Approvals** (website changes wait for a second person).
+- **Website:** coffees, origins, journal, team, page text in four languages, photos, brand, settings.
+- **Email:** campaigns (write, test, approve, send) and subscribers.
+- **Guest feedback:** insights, responses, categories, QR code.
+- **Café:** menu sections and items (prices, sizes, labels, photos, sold out, hidden), menu QR code.
+- **Access:** staff accounts and invites, roles, permissions, and an audit log of every sign-in and change.
 
 ## Getting started
 
 ```bash
 pnpm install
 cp .env.example .env.local   # then fill in the values
+docker run -d --name guest-feedback-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=guest_feedback -p 54329:5432 postgres:17-alpine
 pnpm dev
 ```
 
-- Guest form: http://localhost:3000
-- Admin: http://localhost:3000/admin (log in with `ADMIN_USERNAME` / `ADMIN_PASSWORD`)
+- Website: http://localhost:3000
+- Guest pages: http://localhost:3000/feedback and http://localhost:3000/menu
+- Admin: http://localhost:3000/admin. The first time, open `/admin/setup` and use `ADMIN_PASSWORD` as the setup key to create the first owner; everyone else is invited from Access → Staff.
 
-Tables are created automatically on first request (`DB_SYNCHRONIZE=true`).
+Tables are created on first start while `DB_SYNCHRONIZE` is not `false`.
 
-Local Postgres via Docker:
+Optional data: `pnpm db:seed-content` (website content), `pnpm db:seed-demo 60` (60 sample feedback responses).
+
+## Checks
 
 ```bash
-docker run -d --name guest-feedback-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=guest_feedback -p 5432:5432 postgres:17-alpine
-pnpm db:seed-demo 60   # optional: insert 60 fake responses
+pnpm lint
+pnpm typecheck
+pnpm build
+pnpm test:mail
 ```
 
-## Environment variables
+## Environment and deploy
 
-| Name | Description |
-| --- | --- |
-| `DATABASE_URL` | Postgres connection string |
-| `DATABASE_SSL` | `true` for hosted Postgres (Supabase, Neon, …) |
-| `DB_SYNCHRONIZE` | `true` creates or updates tables from the entities on startup |
-| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Admin login |
-| `SESSION_SECRET` | 32+ random characters (`openssl rand -base64 32`) |
-| `NEXT_PUBLIC_BUSINESS_NAME` | Name shown on the form and in the admin |
+Every variable is described in [`.env.example`](.env.example).
 
-## Deploying to Vercel with Supabase
+- Deploy: [docs/deploy-render.md](docs/deploy-render.md)
+- Email through Gmail: [docs/email-gmail.md](docs/email-gmail.md)
+- Hero imagery and 3D credits: [docs/hero-imagery.md](docs/hero-imagery.md), [docs/3d-credits.md](docs/3d-credits.md)
 
-1. Import this repo in Vercel (framework preset: Next.js).
-2. In Supabase, open **Connect → Transaction pooler** and copy the URI (port `6543`). Use the pooler, not `db.<ref>.supabase.co`: the direct host is IPv6-only, and Vercel functions can't reach it. URL-encode special characters in the password (for example `]` becomes `%5D`).
-3. Add the environment variables above in Vercel, with `DATABASE_SSL=true`.
-4. Deploy and open `/admin` once to create the tables and default categories.
-5. Optional: once the schema is stable, set `DB_SYNCHRONIZE=false`.
-
-The app connects to Postgres directly, so it doesn't need the Supabase anon or service-role keys.
+Before going live: set `DB_SYNCHRONIZE=false` once migrations are in place, use a long random `ADMIN_PASSWORD` and `SESSION_SECRET`, and remove any demo staff accounts.
 
 ## Project structure
 
 ```
 src/
   app/
-    page.tsx                  guest form
-    actions.ts                submitFeedback server action
-    admin/
-      login/                  sign-in page
-      (dashboard)/            sidebar layout, overview, feedback, categories
-      actions.ts              admin mutations (auth-checked)
-    api/admin/export/         CSV export
+    (site)/[lang]/     website pages
+    (app)/feedback/    guest questionnaire (QR)
+    (app)/menu/        café menu (QR)
+    (app)/admin/       admin: sign-in, setup, invites, and (dashboard)/ for every admin page
+    api/               health, admin CSV/email exports, email tracking and unsubscribe, cron
   components/
-    feedback/                 guest form UI
-    admin/                    dashboard UI
-    ui/                       shadcn/ui
+    site/              website UI (bag/ is the 3D section)
+    feedback/          guest questionnaire UI
+    admin/             dashboard UI
+    ui/                shadcn/ui
+  server/              server actions (every one checks the signed-in staff member's permission)
   lib/
-    questions.ts              questionnaire content (am/en)
-    validation.ts             zod schemas, statuses
-    db/                       TypeORM data source + EntitySchemas
-    data/feedback.ts          admin queries (auth-checked)
-    auth.ts, session-token.ts JWT cookie session
-  proxy.ts                    redirects /admin to login when signed out
+    access/            permissions, roles, staff sessions, audit log
+    db/                TypeORM data source and entities
+    data/              queries for pages
+    email/             mail transports, queue, campaigns
+    i18n/              website languages and dictionaries
+  proxy.ts             language redirects for the website; admin sign-in gate
+scripts/               seed data, Gmail token, hero image pipeline
+docs/                  deploy and setup guides
+tests/                 mail transport and queue tests
 ```
