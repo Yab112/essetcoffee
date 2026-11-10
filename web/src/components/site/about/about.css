@@ -1,0 +1,111 @@
+/* About page additions. Kept out of site.css so other pages are untouched. */
+
+/* A deeper sun-gold for large numerals on parchment: the logo's gold alone is
+   below 3:1 on paper; mixed toward ink it passes for large text. */
+.about-gold {
+  color: color-mix(in oklab, var(--color-sun) 78%, var(--color-ink));
+}
+.about-gold-on-dark {
+  color: color-mix(in oklab, var(--color-sun) 70%, var(--color-paper));
+}
+
+/* Timeline ledger: scrolls inside its own box on small screens. */
+.about-ledger {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+}
+.about-ledger > li {
+  scroll-snap-align: start;
+}
+
+/* Route on the farm-to-port map: dashed for the sea legs. */
+.about-sea {
+  stroke-dasharray: 2 4;
+}
+
+/* ---------- Farm-to-port motion (route-motion.tsx) ----------
+   At rest (no JS, reduced motion) the containers sit at their markets with a
+   tick. Once the island takes over it sets data-rm-live and drives the rest. */
+.rm-label {
+  /* A soft halo so region dots under a label never cut through the text. */
+  text-shadow:
+    0 0 2px var(--color-paper),
+    0 0 4px var(--color-paper),
+    0 0 6px var(--color-paper);
+}
+.rm-pulse {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+}
+.rm-market {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.rm-market-name {
+  position: relative;
+}
+.rm-market-name::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -0.18em;
+  height: 1.5px;
+  background: var(--color-sun);
+  transform-origin: left;
+  transform: scaleX(1);
+  opacity: 0.85;
+}
+.rm-tick {
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+}
+[data-rm-live] .rm-market-name::after,
+[data-rm-live] .rm-tick {
+  transition:
+    transform 0.7s var(--ease-out-soft),
+    opacity 0.5s var(--ease-out-soft);
+}
+[data-rm-live] .rm-market:not([data-landed]) .rm-market-name::after {
+  transform: scaleX(0);
+}
+[data-rm-live] .rm-market:not([data-landed]) .rm-tick {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+/* The numbered list follows the journey: a sun-gold rule and numeral on the
+   current step, gold numerals on the steps already done. */
+.rm-step {
+  position: relative;
+}
+.rm-step::before {
+  content: "";
+  position: absolute;
+  inset-block: 1.25rem;
+  inset-inline-start: -0.9rem;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--color-sun);
+  transform: scaleY(0);
+  opacity: 0;
+  transition:
+    transform 0.6s var(--ease-out-soft),
+    opacity 0.4s;
+}
+.rm-step .num {
+  transition: color 0.5s;
+}
+.rm-step[data-on]::before {
+  transform: scaleY(1);
+  opacity: 1;
+}
+.rm-step[data-on] .num,
+.rm-step[data-done] .num {
+  color: color-mix(in oklab, var(--color-sun) 78%, var(--color-ink));
+}
