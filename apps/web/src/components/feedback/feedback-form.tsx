@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
-import { Check, Loader2, Send } from "lucide-react";
+import { Suspense, use, useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { Check, Loader2, MapPin, Send } from "lucide-react";
 import { BrandLogo } from "@/components/brand";
 import { toast } from "sonner";
 import { submitFeedback } from "@/server/feedback-submit";
@@ -16,15 +16,19 @@ import {
   RATING_QUESTIONS,
   RECOMMEND_OPTIONS,
   RETURN_OPTIONS,
+  VISIT_OPTIONS,
   type Locale,
   type RatingKey,
+  type VisitType,
   type WouldRecommend,
   type WouldReturn,
 } from "@eset/shared/questions";
+import { placeLine, type PublicTable } from "@eset/shared/locations";
 import { cn } from "@/lib/utils";
 import { RatingInput } from "./rating-input";
 
 type FormState = {
+  visitType?: VisitType;
   ratings: Partial<Record<RatingKey, number>>;
   wouldReturn?: WouldReturn;
   wouldRecommend?: WouldRecommend;
@@ -40,7 +44,8 @@ const today = () => {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 };
 
-const emptyState = (visitDate = ""): FormState => ({
+const emptyState = (visitDate = "", visitType?: VisitType): FormState => ({
+  visitType,
   ratings: {},
   improvements: "",
   liked: "",
@@ -49,12 +54,15 @@ const emptyState = (visitDate = ""): FormState => ({
   contact: "",
 });
 
-const TOTAL_REQUIRED = RATING_QUESTIONS.length + 2;
+// Visit type, the ratings, would return, would recommend.
+const TOTAL_REQUIRED = 1 + RATING_QUESTIONS.length + 2;
 const LOCALE_KEY = "gf-locale";
 
-export function FeedbackForm({ businessName }: { businessName: string }) {
+export function FeedbackForm({ businessName, table: tablePromise }: { businessName: string; table: Promise<PublicTable | null> }) {
   const [locale, setLocale] = useState<Locale>("am");
   const [state, setState] = useState<FormState>(() => emptyState());
+  // The table from the QR code (?t=…), once the server has looked it up.
+  const [table, setTable] = useState<PublicTable | null>(null);
   // The date is client-only (guest's timezone), so it's filled in after mount.
   const [maxDate, setMaxDate] = useState<string>();
   const [showErrors, setShowErrors] = useState(false);
@@ -82,11 +90,18 @@ export function FeedbackForm({ businessName }: { businessName: string }) {
     } catch {}
   }, [locale]);
 
+  // A table code means the guest is sitting at that table: preselect dine-in (they can change it).
+  const onTable = useCallback((t: PublicTable | null) => {
+    setTable(t);
+    if (t) setState((s) => (s.visitType ? s : { ...s, visitType: "dine_in" }));
+  }, []);
+
   const answered =
-    Object.keys(state.ratings).length + (state.wouldReturn ? 1 : 0) + (state.wouldRecommend ? 1 : 0);
+    (state.visitType ? 1 : 0) + Object.keys(state.ratings).length + (state.wouldReturn ? 1 : 0) + (state.wouldRecommend ? 1 : 0);
   const progress = Math.round((answered / TOTAL_REQUIRED) * 100);
 
   const missingIds = [
+    ...(!state.visitType ? ["q-visitType"] : []),
     ...RATING_QUESTIONS.filter((q) => !state.ratings[q.key]).map((q) => `q-${q.key}`),
     ...(!state.wouldReturn ? ["q-wouldReturn"] : []),
     ...(!state.wouldRecommend ? ["q-wouldRecommend"] : []),
@@ -111,6 +126,9 @@ export function FeedbackForm({ businessName }: { businessName: string }) {
         guestName: state.guestName,
         contact: state.contact,
         locale,
+        visitType: state.visitType!,
+        // Only the code: the API looks up the table, room and branch itself.
+        tableCode: table?.code ?? null,
         website: honeypot.current?.value ?? "",
       });
       if (res.ok) {
@@ -124,7 +142,7 @@ export function FeedbackForm({ businessName }: { businessName: string }) {
   }
 
   function reset() {
-    setState(emptyState(today()));
+    setState(emptyState(today(), table ? "dine_in" : undefined));
     setShowErrors(false);
     setDone(false);
   }
@@ -178,10 +196,29 @@ export function FeedbackForm({ businessName }: { businessName: string }) {
         ) : (
           <form onSubmit={onSubmit} noValidate className="space-y-6">
             <section className="animate-in space-y-3 duration-500 fade-in slide-in-from-bottom-2">
+              {/* Only the chip waits for the request; the rest of the form is static. */}
+              <Suspense fallback={null}>
+                <TableChip table={tablePromise} locale={locale} label={t.atTable} onTable={onTable} />
+              </Suspense>
               <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
                 {t.title}
               </h1>
               <p className="text-sm leading-relaxed text-pretty text-muted-foreground sm:text-base">{t.intro}</p>
+            </section>
+
+            {/* Visit type */}
+            <section className="rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
+              <h2 className="mb-4 font-display text-xl font-semibold">{t.visitHeading}</h2>
+              <ChoiceQuestion
+                id="q-visitType"
+                label={t.visitType}
+                options={VISIT_OPTIONS}
+                locale={locale}
+                value={state.visitType}
+                invalid={isMissing("q-visitType")}
+                onChange={(v) => setState((s) => ({ ...s, visitType: v }))}
+                className="grid-cols-2 sm:grid-cols-4"
+              />
             </section>
 
             {/* Ratings */}
@@ -338,15 +375,19 @@ function ChoiceQuestion<V extends string>({
   value,
   invalid,
   onChange,
+  className = "grid-cols-3",
 }: {
   id: string;
-  number: number;
+  /** Numbered like the printed questionnaire; extra questions have no number. */
+  number?: number;
   label: string;
   options: readonly { value: V; am: string; en: string }[];
   locale: Locale;
   value: V | undefined;
   invalid: boolean;
   onChange: (v: V) => void;
+  /** Grid columns for the answers. */
+  className?: string;
 }) {
   return (
     <div
@@ -354,9 +395,10 @@ function ChoiceQuestion<V extends string>({
       className={cn("-mx-2 scroll-mt-32 space-y-3 rounded-xl px-2 py-1", invalid && "bg-destructive/5 ring-1 ring-destructive/30")}
     >
       <p id={`${id}-label`} className="text-sm leading-snug font-medium">
-        <span className="text-muted-foreground tabular-nums">{number}.</span> {label}
+        {number !== undefined && <span className="text-muted-foreground tabular-nums">{number}. </span>}
+        {label}
       </p>
-      <div role="radiogroup" aria-labelledby={`${id}-label`} className="grid grid-cols-3 gap-2">
+      <div role="radiogroup" aria-labelledby={`${id}-label`} className={cn("grid gap-2", className)}>
         {options.map((o) => {
           const on = value === o.value;
           return (
@@ -379,6 +421,30 @@ function ChoiceQuestion<V extends string>({
         })}
       </div>
     </div>
+  );
+}
+
+/** "Table 12 · Garden · Bole" when the guest scanned a table's QR code; nothing otherwise. */
+function TableChip({
+  table: promise,
+  locale,
+  label,
+  onTable,
+}: {
+  table: Promise<PublicTable | null>;
+  locale: Locale;
+  label: string;
+  onTable: (t: PublicTable | null) => void;
+}) {
+  const table = use(promise);
+  useEffect(() => onTable(table), [table, onTable]);
+  if (!table) return null;
+  return (
+    <p className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-primary/25 bg-primary/8 px-3 py-1 text-sm font-medium text-primary">
+      <MapPin aria-hidden className="size-3.5 shrink-0" />
+      <span className="sr-only">{label}: </span>
+      <span className="truncate">{placeLine(table, locale)}</span>
+    </p>
   );
 }
 

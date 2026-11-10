@@ -1,4 +1,5 @@
 import QRCode from "qrcode";
+import Link from "next/link";
 import { Suspense } from "react";
 import { amFor } from "@/components/admin/content-bits";
 import { Notice, Panel } from "@/components/admin/kit";
@@ -29,7 +30,7 @@ export default function FeedbackQrPage() {
       <PageHeader
         title="QR code"
         am={amFor("/admin/feedback/qr")}
-        description="Put this on tables and at the counter. Guests scan it and land straight on the feedback form."
+        description="One code for the counter, menus or posters. Guests scan it and land straight on the feedback form. Tables get their own codes in Locations."
       />
       <PageBody>
         <Suspense fallback={<Skeleton className="h-[36rem] w-full max-w-md" />}>
@@ -81,6 +82,15 @@ async function QrCard() {
               The SVG stays sharp at any size, so it works for table stickers, menus and posters. Print gives you a ready-made card.
             </p>
           </div>
+        </Panel>
+
+        <Panel title="One code per table" description="Responses from this code have no branch, room or table.">
+          <p className="text-xs text-muted-foreground">
+            To see where each response comes from, add your branches, rooms and tables, and print each table its own code.{" "}
+            <Link href="/admin/feedback/locations" className="font-semibold text-primary hover:underline">
+              Locations ›
+            </Link>
+          </p>
         </Panel>
 
         <Panel title="Form address" description="The page the QR code opens. It isn’t linked anywhere on the website.">

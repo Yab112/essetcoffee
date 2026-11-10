@@ -39,6 +39,16 @@ export const RECOMMEND_OPTIONS = [
   { value: "no", am: "አይደለም", en: "No" },
 ] as const;
 
+export const VISIT_OPTIONS = [
+  { value: "dine_in", am: "እዚሁ ተመግቤ", en: "Dine-in" },
+  { value: "takeaway", am: "ይዤ ሄጃለሁ", en: "Takeaway" },
+  { value: "delivery", am: "ዴሊቨሪ", en: "Delivery" },
+  { value: "event", am: "ዝግጅት", en: "Event" },
+] as const;
+
+export type VisitType = (typeof VISIT_OPTIONS)[number]["value"];
+export const VISIT_TYPES = VISIT_OPTIONS.map((o) => o.value) as [VisitType, ...VisitType[]];
+
 export type WouldReturn = (typeof RETURN_OPTIONS)[number]["value"];
 export type WouldRecommend = (typeof RECOMMEND_OPTIONS)[number]["value"];
 
@@ -47,6 +57,9 @@ export const COPY = {
     title: "የእንግዶች እርካታ መጠይቅ",
     intro:
       "ውድ እንግዳችን፣ ስለ አገልግሎታችን ያለዎትን እርካታ ለመለካትና የምናቀርበውን አገልግሎት ለማሻሻል ይህን አጭር መጠይቅ እንዲሞሉልን እንጠይቃለን። የሚሰጡን አስተያየቶች ለእኛ በጣም ጠቃሚ ናቸው።",
+    visitHeading: "ጉብኝትዎ",
+    visitType: "እንዴት ተስተናገዱ?",
+    atTable: "ቦታ",
     ratingsHeading: "የእርካታ መለኪያ",
     ratingsHint: "5 = በጣም እርካታ አለኝ · 1 = በጣም እርካታ የለኝም",
     moreHeading: "ተጨማሪ ጥያቄዎች",
@@ -71,6 +84,9 @@ export const COPY = {
     title: "Guest Satisfaction Survey",
     intro:
       "Dear guest, please take a moment to fill in this short questionnaire so we can measure your satisfaction and improve our service. Your feedback means a lot to us.",
+    visitHeading: "Your visit",
+    visitType: "How did you visit us?",
+    atTable: "Place",
     ratingsHeading: "Rate your experience",
     ratingsHint: "5 = Very satisfied · 1 = Very dissatisfied",
     moreHeading: "A few more questions",

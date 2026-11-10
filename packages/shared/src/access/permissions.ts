@@ -36,8 +36,8 @@ export const PERMISSIONS: PermissionDef[] = [
   { key: "email.write", area: "email", label: "Write campaigns", description: "Create and edit campaign drafts and send test emails to yourself.", risk: "medium" },
   { key: "email.send", area: "email", label: "Send campaigns", description: "Ask to send a campaign to the list, and approve others’ requests. Sending needs a second person when one is available.", risk: "critical" },
 
-  { key: "feedback.view", area: "feedback", label: "See guest feedback", description: "Responses, insights and the QR code.", risk: "low" },
-  { key: "feedback.manage", area: "feedback", label: "Manage guest feedback", description: "Mark responses, edit categories, export.", risk: "medium" },
+  { key: "feedback.view", area: "feedback", label: "See guest feedback", description: "Responses, insights, locations and the QR codes.", risk: "low" },
+  { key: "feedback.manage", area: "feedback", label: "Manage guest feedback", description: "Mark responses, edit categories and locations, export.", risk: "medium" },
 
   { key: "menu.view", area: "cafe", label: "See the café menu", description: "Menu sections, items, prices and the menu QR code.", risk: "low" },
   { key: "menu.manage", area: "cafe", label: "Manage the café menu", description: "Add and edit items, prices, photos, mark items sold out. Changes show on the guest menu at once.", risk: "medium" },

@@ -2,21 +2,28 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { amFor } from "@/components/admin/content-bits";
-import { FeedbackFiltersBar } from "@/components/admin/feedback-filters";
+import { FeedbackFiltersBar, type PlaceOptions } from "@/components/admin/feedback-filters";
 import { FeedbackTable } from "@/components/admin/feedback-table";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 import { Bone, TableSkeleton } from "@/components/admin/skeletons";
 import { can, currentStaff } from "@/lib/access/staff";
 import { listCategories, listFeedback, PAGE_SIZE, parseFilters } from "@/lib/data/feedback";
+import { listLocations } from "@/lib/data/locations";
+import { feedbackQuery, hasFeedbackFilters } from "@eset/shared/filters";
 
-/** Export needs "Manage guest feedback", so only people who hold it see the button. */
-async function ExportButton() {
-  if (!can(await currentStaff(), "feedback.manage")) return null;
+type SearchParams = PageProps<"/admin/feedback">["searchParams"];
+
+/** Export needs "Manage guest feedback", so only people who hold it see the button. It downloads what the filters show. */
+async function ExportButton({ searchParams }: { searchParams: SearchParams }) {
+  const [staff, params] = await Promise.all([currentStaff(), searchParams]);
+  if (!can(staff, "feedback.manage")) return null;
+  const filters = parseFilters(params);
+  const qs = feedbackQuery(filters);
   return (
     <Button variant="outline" size="sm" asChild className="hidden sm:inline-flex">
       {/* A file download from an API route, not a page. */}
-      <a href="/api/admin/export">Export CSV</a>
+      <a href={`/api/admin/export${qs ? `?${qs}` : ""}`}>{hasFeedbackFilters(filters) ? "Export filtered CSV" : "Export CSV"}</a>
     </Button>
   );
 }
@@ -24,9 +31,9 @@ async function ExportButton() {
 export default function FeedbackPage({ searchParams }: PageProps<"/admin/feedback">) {
   return (
     <>
-      <PageHeader title="Responses" am={amFor("/admin/feedback")} description="Every questionnaire answer from café guests.">
+      <PageHeader title="Responses" am={amFor("/admin/feedback")} description="Every questionnaire answer from café guests, with the branch, room and table they scanned.">
         <Suspense fallback={null}>
-          <ExportButton />
+          <ExportButton searchParams={searchParams} />
         </Suspense>
       </PageHeader>
       <PageBody className="space-y-4 pb-24">
@@ -38,18 +45,21 @@ export default function FeedbackPage({ searchParams }: PageProps<"/admin/feedbac
   );
 }
 
-async function FeedbackList({ searchParams }: { searchParams: PageProps<"/admin/feedback">["searchParams"] }) {
+async function FeedbackList({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const filters = parseFilters(params);
-  const [{ rows, total, pages }, categories] = await Promise.all([listFeedback(filters), listCategories()]);
+  const [{ rows, total, inTab, pages }, categories, locations] = await Promise.all([listFeedback(filters), listCategories(), listLocations()]);
   const cats = categories.map(({ id, name, color }) => ({ id, name, color }));
+  const places: PlaceOptions = locations.map((b) => ({
+    id: b.id,
+    name: b.name,
+    responses: b.responses,
+    areas: b.areas.map((a) => ({ id: a.id, name: a.name, responses: a.responses, tables: a.tables.map((t) => ({ id: t.id, label: t.label, responses: t.responses })) })),
+  }));
 
   const pageHref = (p: number) => {
-    const qs = new URLSearchParams();
-    for (const [k, v] of Object.entries(params)) if (typeof v === "string" && k !== "page") qs.set(k, v);
-    if (p > 1) qs.set("page", String(p));
-    const s = qs.toString();
-    return `/admin/feedback${s ? `?${s}` : ""}`;
+    const qs = feedbackQuery({ ...filters, page: p }, { page: true });
+    return `/admin/feedback${qs ? `?${qs}` : ""}`;
   };
 
   const from = total === 0 ? 0 : (filters.page - 1) * PAGE_SIZE + 1;
@@ -57,7 +67,7 @@ async function FeedbackList({ searchParams }: { searchParams: PageProps<"/admin/
 
   return (
     <>
-      <FeedbackFiltersBar filters={filters} categories={cats} />
+      <FeedbackFiltersBar filters={filters} categories={cats} places={places} total={total} inTab={inTab} />
       <FeedbackTable key={JSON.stringify(filters)} rows={rows} categories={cats} />
       {total > 0 && (
         <div className="flex items-center justify-between gap-4 text-xs text-muted-foreground">
@@ -98,7 +108,7 @@ function ListSkeleton() {
     <div className="space-y-4">
       <Bone className="h-8 w-full max-w-md" />
       <Bone className="h-8 w-full" />
-      <TableSkeleton rows={10} cols={6} caption={false} />
+      <TableSkeleton rows={10} cols={8} caption={false} />
     </div>
   );
 }

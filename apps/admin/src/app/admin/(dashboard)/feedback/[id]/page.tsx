@@ -6,7 +6,8 @@ import { Panel } from "@/components/admin/kit";
 import { PageBody, PageHeader } from "@/components/admin/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getFeedback, listCategories } from "@/lib/data/feedback";
-import { labelFor, RATING_QUESTIONS, RECOMMEND_OPTIONS, RETURN_OPTIONS } from "@eset/shared/questions";
+import { labelFor, RATING_QUESTIONS, RECOMMEND_OPTIONS, RETURN_OPTIONS, VISIT_OPTIONS } from "@eset/shared/questions";
+import { tableName } from "@eset/shared/locations";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Response" };
@@ -48,6 +49,10 @@ async function Detail({ params }: { params: PageProps<"/admin/feedback/[id]">["p
             <Meta label="Contact" value={f.contact || "—"} />
             <Meta label="Visited" value={formatDate(f.visitDate)} />
             <Meta label="Language" value={f.locale === "am" ? "Amharic" : "English"} />
+            <Meta label="Visit type" value={f.visitType ? labelFor(VISIT_OPTIONS, f.visitType) : "—"} />
+            <Meta label="Table" value={(f.table?.label ?? f.tableLabel) ? tableName(f.table?.label ?? f.tableLabel!, null) : "No table code"} />
+            <Meta label="Room" value={f.area?.name ?? f.areaName ?? "—"} />
+            <Meta label="Branch" value={f.branch?.name ?? f.branchName ?? "—"} />
           </dl>
         </div>
 

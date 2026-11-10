@@ -129,6 +129,8 @@ async function Dashboard() {
         </Panel>
       </div>
 
+      {stats.byBranch.some((b) => b.name) && <BranchPanel rows={stats.byBranch} total={stats.total} />}
+
       <section>
         <div className="mb-2 flex items-baseline justify-between gap-4">
           <h2 className="text-sm font-semibold">Latest feedback</h2>
@@ -173,6 +175,52 @@ async function Dashboard() {
         </div>
       </section>
     </>
+  );
+}
+
+function BranchPanel({ rows, total }: { rows: DashboardStats["byBranch"]; total: number }) {
+  return (
+    <Panel title="By branch" description="From the table QR codes. Archived responses are left out.">
+      <div className="overflow-x-auto">
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Branch</th>
+              <th className="w-28 text-end">Responses</th>
+              <th className="w-20 text-end">Share</th>
+              <th className="w-28 text-end">Avg. score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((b) => {
+              // A deleted branch can't be filtered by any more; "No table code" can.
+              const href = b.id ? `/admin/feedback?branch=${b.id}` : !b.name ? "/admin/feedback?branch=none" : null;
+              const label = b.name ?? "No table code";
+              return (
+                <tr key={`${b.id}:${b.name}`}>
+                  <td>
+                    {href ? (
+                      <Link href={href} className="text-primary hover:underline">
+                        {label}
+                      </Link>
+                    ) : (
+                      <span className="text-muted-foreground italic" title="Deleted since">
+                        {label}
+                      </span>
+                    )}
+                  </td>
+                  <td className="text-end tabular-nums">{b.count}</td>
+                  <td className="text-end text-muted-foreground tabular-nums">{Math.round((b.count / (total || 1)) * 100)}%</td>
+                  <td className="text-end">
+                    <ScorePill score={b.avg} />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
   );
 }
 
