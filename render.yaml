@@ -12,7 +12,7 @@ services:
     runtime: node
     plan: free
     region: frankfurt # next to the Supabase database (eu-central-1)
-    branch: main # production deploys from main; dev → main goes through a PR
+    branch: master # production deploys from master; dev → master goes through a PR
     autoDeploy: true
     buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @eset/api build
     startCommand: pnpm --filter @eset/api start
