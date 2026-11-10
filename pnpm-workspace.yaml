@@ -1,5 +1,7 @@
 packages:
-  - apps/*
+  - web
+  - admin
+  - api
   - packages/*
 
 allowBuilds:
