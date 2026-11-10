@@ -11,6 +11,7 @@ export const TAGS = {
   media: "media",
   brand: "brand",
   menu: "menu",
+  locations: "locations",
 } as const;
 
 export type CacheTag = (typeof TAGS)[keyof typeof TAGS];

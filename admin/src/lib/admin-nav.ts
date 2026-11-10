@@ -53,12 +53,13 @@ export const GROUPS: AdminNavGroup[] = [
   {
     label: "Guest feedback",
     am: "አስተያየት",
-    hint: "The café QR questionnaire.",
+    hint: "The café QR questionnaire, and where guests answer it from.",
     items: [
       { title: "Insights", am: "ትንታኔ", url: "/admin/feedback/insights", perm: "feedback.view" },
       { title: "Responses", am: "ምላሾች", url: "/admin/feedback", perm: "feedback.view", exact: true },
       { title: "Categories", am: "ምድቦች", url: "/admin/categories", perm: "feedback.manage" },
-      { title: "QR code", am: "QR ኮድ", url: "/admin/feedback/qr", perm: "feedback.view" },
+      { title: "Locations", am: "ቦታዎች", url: "/admin/feedback/locations", perm: "feedback.view", hint: "Branches, rooms and tables, each with a QR code" },
+      { title: "QR code", am: "QR ኮድ", url: "/admin/feedback/qr", perm: "feedback.view", hint: "One code for the counter, without a table" },
     ],
   },
   {

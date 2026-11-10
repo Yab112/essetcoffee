@@ -49,6 +49,15 @@ export const FeedbackEntity = new EntitySchema<Feedback>({
     starred: { type: "boolean", default: false },
     adminNote: { type: "text", nullable: true, name: "admin_note" },
     categoryId: { type: "uuid", nullable: true, name: "category_id" },
+    visitType: { type: "varchar", length: 12, nullable: true, name: "visit_type" },
+    // Set by the API from the table QR code. The names are a copy, kept when
+    // the branch, room or table is renamed or deleted.
+    branchId: { type: "uuid", nullable: true, name: "branch_id" },
+    areaId: { type: "uuid", nullable: true, name: "area_id" },
+    tableId: { type: "uuid", nullable: true, name: "table_id" },
+    branchName: { type: "varchar", length: 80, nullable: true, name: "branch_name" },
+    areaName: { type: "varchar", length: 80, nullable: true, name: "area_name" },
+    tableLabel: { type: "varchar", length: 40, nullable: true, name: "table_label" },
     createdAt: { type: "timestamptz", createDate: true, name: "created_at" },
     updatedAt: { type: "timestamptz", updateDate: true, name: "updated_at" },
   },
@@ -61,10 +70,16 @@ export const FeedbackEntity = new EntitySchema<Feedback>({
       onDelete: "SET NULL",
       nullable: true,
     },
+    branch: { type: "many-to-one", target: "Branch", joinColumn: { name: "branch_id" }, onDelete: "SET NULL", nullable: true },
+    area: { type: "many-to-one", target: "BranchArea", joinColumn: { name: "area_id" }, onDelete: "SET NULL", nullable: true },
+    table: { type: "many-to-one", target: "BranchTable", joinColumn: { name: "table_id" }, onDelete: "SET NULL", nullable: true },
   },
   indices: [
     { name: "idx_feedback_created", columns: ["createdAt"] },
     { name: "idx_feedback_status", columns: ["status"] },
     { name: "idx_feedback_category", columns: ["categoryId"] },
+    { name: "idx_feedback_branch", columns: ["branchId"] },
+    { name: "idx_feedback_area", columns: ["areaId"] },
+    { name: "idx_feedback_table", columns: ["tableId"] },
   ],
 });

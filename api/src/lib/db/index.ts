@@ -28,6 +28,7 @@ import {
 } from "@api/lib/db/email-entities";
 import { CategoryEntity, FeedbackEntity, type Category, type Feedback } from "@api/lib/db/entities";
 import { MailLogEntity } from "@api/lib/db/mail-entities";
+import { BranchAreaEntity, BranchEntity, BranchTableEntity, type Branch, type BranchArea, type BranchTable } from "@api/lib/db/location-entities";
 import { MenuItemEntity, MenuSectionEntity, type MenuItem, type MenuSection } from "@api/lib/db/menu-entities";
 import {
   ApprovalRequestEntity,
@@ -92,6 +93,9 @@ function createDataSource() {
       MailLogEntity,
       MenuSectionEntity,
       MenuItemEntity,
+      BranchEntity,
+      BranchAreaEntity,
+      BranchTableEntity,
     ],
     // Schema sync runs in init() under an advisory lock instead (see below).
     synchronize: false,
@@ -187,5 +191,9 @@ export const emailGroupRepo = () => repo<EmailGroup>("EmailGroup");
 
 export const menuSectionRepo = () => repo<MenuSection>("MenuSection");
 export const menuItemRepo = () => repo<MenuItem>("MenuItem");
+
+export const branchRepo = () => repo<Branch>("Branch");
+export const areaRepo = () => repo<BranchArea>("BranchArea");
+export const tableRepo = () => repo<BranchTable>("BranchTable");
 
 export type { Category, Coffee, Feedback, Inquiry, Origin, Post, Setting, TeamMember };

@@ -1,29 +1,53 @@
-import { Brackets } from "typeorm";
+import { Brackets, type Repository, type SelectQueryBuilder } from "typeorm";
 import { requireStaff } from "@api/lib/access/staff";
 import { categoryRepo, feedbackRepo, getDb, type Feedback } from "@api/lib/db";
 import { RATING_QUESTIONS, type RatingKey } from "@eset/core/questions";
-import { FEEDBACK_STATUSES, SENTIMENTS, type FeedbackStatus, type Sentiment } from "@eset/core/validation";
-import { PAGE_SIZE, parseFilters, type FeedbackFilters } from "@eset/core/filters";
+import { feedbackQuery, hasFeedbackFilters, PAGE_SIZE, parseFilters, type FeedbackFilters } from "@eset/core/filters";
 export { PAGE_SIZE, parseFilters, type FeedbackFilters };
-
-
-
-
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export async function listFeedback(filters: FeedbackFilters) {
-  await requireStaff("feedback.view");
-  const repo = await feedbackRepo();
-  const qb = repo.createQueryBuilder("f").leftJoinAndSelect("f.category", "c");
+/** Date filters are whole days in the café's time zone. */
+const CAFE_TZ = "Africa/Addis_Ababa";
 
-  if (filters.status) qb.andWhere("f.status = :status", { status: filters.status });
+/** The status tab: one status, or everything but archived. */
+function byStatus(qb: SelectQueryBuilder<Feedback>, status: FeedbackFilters["status"]) {
+  if (status) qb.andWhere("f.status = :status", { status });
   else qb.andWhere("f.status <> 'archived'");
+  return qb;
+}
+
+/** Filters as the address bar would give them: drops anything malformed. */
+const clean = (f: Partial<FeedbackFilters>): FeedbackFilters => parseFilters(Object.fromEntries(new URLSearchParams(feedbackQuery(f, { page: true }))));
+
+/** Responses matching the filters, with category and place, in the chosen order. */
+function filtered(repo: Repository<Feedback>, raw: Partial<FeedbackFilters>) {
+  const filters = clean(raw);
+  const qb = repo
+    .createQueryBuilder("f")
+    .leftJoinAndSelect("f.category", "c")
+    .leftJoinAndSelect("f.branch", "b")
+    .leftJoinAndSelect("f.area", "a")
+    .leftJoinAndSelect("f.table", "t");
+
+  byStatus(qb, filters.status);
   if (filters.sentiment) qb.andWhere("f.sentiment = :sentiment", { sentiment: filters.sentiment });
   if (filters.starred) qb.andWhere("f.starred = true");
   if (filters.category === "none") qb.andWhere("f.categoryId IS NULL");
   else if (filters.category && UUID.test(filters.category))
     qb.andWhere("f.categoryId = :cat", { cat: filters.category });
+  // "none": answered without a table code (not: from a branch deleted since)
+  if (filters.branch === "none") qb.andWhere("f.branchId IS NULL AND f.branchName IS NULL");
+  else if (filters.branch && UUID.test(filters.branch)) qb.andWhere("f.branchId = :branch", { branch: filters.branch });
+  if (filters.area && UUID.test(filters.area)) qb.andWhere("f.areaId = :area", { area: filters.area });
+  if (filters.table && UUID.test(filters.table)) qb.andWhere("f.tableId = :table", { table: filters.table });
+  if (filters.visit === "none") qb.andWhere("f.visitType IS NULL");
+  else if (filters.visit) qb.andWhere("f.visitType = :visit", { visit: filters.visit });
+  // The average score rounded to a whole number (2.5 counts as 3).
+  if (filters.smin) qb.andWhere("ROUND(CAST(f.averageScore AS numeric)) >= :smin", { smin: filters.smin });
+  if (filters.smax) qb.andWhere("ROUND(CAST(f.averageScore AS numeric)) <= :smax", { smax: filters.smax });
+  if (filters.from) qb.andWhere(`f.createdAt >= (CAST(:fromDay AS timestamp) AT TIME ZONE '${CAFE_TZ}')`, { fromDay: filters.from });
+  if (filters.to) qb.andWhere(`f.createdAt < ((CAST(:toDay AS timestamp) + interval '1 day') AT TIME ZONE '${CAFE_TZ}')`, { toDay: filters.to });
   if (filters.q) {
     const term = `%${filters.q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
     qb.andWhere(
@@ -33,6 +57,9 @@ export async function listFeedback(filters: FeedbackFilters) {
           .orWhere("f.liked ILIKE :term", { term })
           .orWhere("f.guestName ILIKE :term", { term })
           .orWhere("f.contact ILIKE :term", { term })
+          .orWhere("f.branchName ILIKE :term", { term })
+          .orWhere("f.areaName ILIKE :term", { term })
+          .orWhere("f.tableLabel ILIKE :term", { term })
           .orWhere("f.adminNote ILIKE :term", { term }),
       ),
     );
@@ -45,21 +72,32 @@ export async function listFeedback(filters: FeedbackFilters) {
     highest: ["f.averageScore", "DESC"],
   } as const;
   const [field, dir] = order[filters.sort ?? "newest"];
-  qb.orderBy(field, dir).addOrderBy("f.createdAt", "DESC");
+  return qb.orderBy(field, dir).addOrderBy("f.createdAt", "DESC");
+}
 
-  const [rows, total] = await qb
-    .skip((filters.page - 1) * PAGE_SIZE)
-    .take(PAGE_SIZE)
-    .getManyAndCount();
+export async function listFeedback(raw: FeedbackFilters) {
+  await requireStaff("feedback.view");
+  const filters = clean(raw);
+  const repo = await feedbackRepo();
+  const narrowed = hasFeedbackFilters(filters);
 
-  return { rows, total, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+  const [[rows, total], inTab] = await Promise.all([
+    filtered(repo, filters)
+      .skip((filters.page - 1) * PAGE_SIZE)
+      .take(PAGE_SIZE)
+      .getManyAndCount(),
+    // How many the status tab holds without the other filters ("12 of 340").
+    narrowed ? byStatus(repo.createQueryBuilder("f"), filters.status).getCount() : null,
+  ]);
+
+  return { rows, total, inTab: inTab ?? total, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
 }
 
 export async function getFeedback(id: string) {
   await requireStaff("feedback.view");
   if (!UUID.test(id)) return null;
   const repo = await feedbackRepo();
-  return repo.findOne({ where: { id }, relations: { category: true } });
+  return repo.findOne({ where: { id }, relations: { category: true, branch: true, area: true, table: true } });
 }
 
 export async function listCategories() {
@@ -121,6 +159,15 @@ export async function getDashboardStats(days = 30) {
     GROUP BY c.name, c.color ORDER BY count DESC
   `);
 
+  // Per branch, by the QR code the guest scanned. A deleted branch shows under
+  // the name the responses kept; "id" is null then, and for no table code.
+  const byBranch: { id: string | null; name: string | null; count: number; avg: number }[] = await db.query(`
+    SELECT f.branch_id AS id, COALESCE(b.name, f.branch_name) AS name, COUNT(*)::int AS count, AVG(f.average_score)::float AS avg
+    FROM feedback f LEFT JOIN branches b ON b.id = f.branch_id
+    WHERE f.status <> 'archived'
+    GROUP BY f.branch_id, COALESCE(b.name, f.branch_name) ORDER BY count DESC
+  `);
+
   const recent = await (await feedbackRepo()).find({
     order: { createdAt: "DESC" },
     take: 6,
@@ -151,11 +198,13 @@ export async function getDashboardStats(days = 30) {
     questions,
     trend,
     byCategory,
+    byBranch,
     recent,
   };
 }
 
-export async function exportFeedback(): Promise<Feedback[]> {
+/** Every response matching the filters (no paging), for the CSV download. */
+export async function exportFeedback(filters: Omit<FeedbackFilters, "page"> = {}): Promise<Feedback[]> {
   await requireStaff("feedback.manage");
-  return (await feedbackRepo()).find({ order: { createdAt: "DESC" }, relations: { category: true } });
+  return filtered(await feedbackRepo(), filters).getMany();
 }

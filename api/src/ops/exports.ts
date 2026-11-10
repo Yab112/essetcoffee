@@ -2,8 +2,8 @@ import { audit, requireStaff } from "@api/lib/access/staff";
 import { exportFeedback } from "@api/lib/data/feedback";
 import { exportSubscribers } from "@api/lib/data/email";
 import { csvCell } from "@eset/core/email/csv";
-import type { SubscriberFilters } from "@eset/core/filters";
-import { RATING_QUESTIONS } from "@eset/core/questions";
+import type { FeedbackFilters, SubscriberFilters } from "@eset/core/filters";
+import { labelFor, RATING_QUESTIONS, VISIT_OPTIONS } from "@eset/core/questions";
 import { STATUS_LABELS } from "@eset/core/validation";
 
 // Spreadsheet downloads. The admin streams the file to the browser.
@@ -14,13 +14,21 @@ export type CsvFile = { filename: string; body: string };
 const BOM = "﻿";
 const today = () => new Date().toISOString().slice(0, 10);
 
-export async function feedbackCsv(): Promise<CsvFile> {
-  const rows = await exportFeedback();
+/** Guest feedback with the filters on the Responses page. Needs "Manage guest feedback" and is written to the audit log. */
+export async function feedbackCsv(filters: Omit<FeedbackFilters, "page"> = {}): Promise<CsvFile> {
+  const staff = await requireStaff("feedback.manage");
+  const rows = await exportFeedback(filters);
+  await audit(staff, "feedback.exported", null, { count: rows.length, filters });
   const header = [
     "Submitted",
     "Visit date",
+    "Branch",
+    "Room",
+    "Table",
+    "Visit type",
     ...RATING_QUESTIONS.map((q) => q.en),
     "Average",
+    "Sentiment",
     "Would return",
     "Would recommend",
     "To improve",
@@ -36,8 +44,13 @@ export async function feedbackCsv(): Promise<CsvFile> {
     [
       f.createdAt.toISOString(),
       f.visitDate,
+      f.branch?.name ?? f.branchName,
+      f.area?.name ?? f.areaName,
+      f.table?.label ?? f.tableLabel,
+      f.visitType ? labelFor(VISIT_OPTIONS, f.visitType) : "",
       ...RATING_QUESTIONS.map((q) => f[q.key]),
       f.averageScore,
+      f.sentiment,
       f.wouldReturn,
       f.wouldRecommend,
       f.improvements,

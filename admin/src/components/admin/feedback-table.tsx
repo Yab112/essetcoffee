@@ -4,6 +4,8 @@ import { useCallback, useOptimistic, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Feedback } from "@eset/core/types/feedback";
+import { tableName } from "@eset/core/locations";
+import { labelFor, VISIT_OPTIONS } from "@eset/core/questions";
 import { Checkbox } from "@eset/ui/checkbox";
 import { cn } from "@eset/ui/utils";
 import { CategoryBadge, formatDate, ScorePill, SentimentDot, StatusBadge } from "./badges";
@@ -15,6 +17,26 @@ function Excerpt({ f }: { f: Feedback }) {
   const text = f.improvements || f.liked;
   if (!text) return <span className="text-muted-foreground italic">Ratings only</span>;
   return <span className="line-clamp-2">{text}</span>;
+}
+
+/** Current names; the names the response kept when the place was deleted since. */
+function place(f: Feedback) {
+  const table = f.table?.label ?? f.tableLabel;
+  return {
+    branch: f.branch?.name ?? f.branchName,
+    area: f.area?.name ?? f.areaName,
+    table: table ? tableName(table, null) : null,
+    visit: f.visitType ? labelFor(VISIT_OPTIONS, f.visitType) : null,
+  };
+}
+
+function Cell({ value, gone }: { value: string | null; gone?: boolean }) {
+  if (!value) return <span className="text-muted-foreground">—</span>;
+  return (
+    <span className={cn("block max-w-32 truncate font-normal", gone && "text-muted-foreground italic")} title={gone ? `${value} (deleted since)` : value}>
+      {value}
+    </span>
+  );
 }
 
 export function FeedbackTable({ rows: serverRows, categories }: { rows: Feedback[]; categories: Cat[] }) {
@@ -46,8 +68,9 @@ export function FeedbackTable({ rows: serverRows, categories }: { rows: Feedback
   return (
     <FeedbackOptimistic.Provider value={apply}>
       {/* Desktop */}
-      <div className="hidden md:block">
-        <table className="admin-table">
+      {/* Desktop; scrolls sideways when the screen is narrower than the columns. */}
+      <div className="hidden overflow-x-auto md:block">
+        <table className="admin-table min-w-[60rem]">
           <thead>
             <tr>
               <th className="w-8">
@@ -59,6 +82,10 @@ export function FeedbackTable({ rows: serverRows, categories }: { rows: Feedback
               </th>
               <th className="w-20">Score</th>
               <th>Comment</th>
+              <th>Branch</th>
+              <th>Room</th>
+              <th>Table</th>
+              <th>Visit type</th>
               <th className="w-36">Category</th>
               <th className="w-28">Status</th>
               <th className="w-36">Submitted</th>
@@ -66,7 +93,9 @@ export function FeedbackTable({ rows: serverRows, categories }: { rows: Feedback
             </tr>
           </thead>
           <tbody>
-            {rows.map((f) => (
+            {rows.map((f) => {
+              const p = place(f);
+              return (
               <tr
                 key={f.id}
                 className={cn("cursor-pointer", selected.has(f.id) && "bg-secondary", f.status === "new" && "font-medium")}
@@ -81,7 +110,7 @@ export function FeedbackTable({ rows: serverRows, categories }: { rows: Feedback
                     <SentimentDot sentiment={f.sentiment} className="font-normal text-muted-foreground" />
                   </div>
                 </td>
-                <td className="max-w-0">
+                <td className="max-w-0 min-w-56">
                   <Link href={`/admin/feedback/${f.id}`} className="block hover:underline" onClick={(e) => e.stopPropagation()}>
                     <Excerpt f={f} />
                   </Link>
@@ -89,6 +118,18 @@ export function FeedbackTable({ rows: serverRows, categories }: { rows: Feedback
                     {f.guestName || "Anonymous"}
                     {f.contact ? ` · ${f.contact}` : ""}
                   </p>
+                </td>
+                <td>
+                  <Cell value={p.branch} gone={!f.branch && !!f.branchName} />
+                </td>
+                <td>
+                  <Cell value={p.area} gone={!f.area && !!f.areaName} />
+                </td>
+                <td>
+                  <Cell value={p.table} gone={!f.table && !!f.tableLabel} />
+                </td>
+                <td>
+                  <Cell value={p.visit} />
                 </td>
                 <td>
                   <CategoryBadge category={f.category} />
@@ -104,14 +145,18 @@ export function FeedbackTable({ rows: serverRows, categories }: { rows: Feedback
                   </div>
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>
 
       {/* Mobile */}
       <ul className="border-t md:hidden">
-        {rows.map((f) => (
+        {rows.map((f) => {
+          const p = place(f);
+          const where = [p.table, p.area, p.branch].filter(Boolean).join(" · ");
+          return (
           <li key={f.id} className={cn("border-b", selected.has(f.id) && "bg-secondary")}>
             <div className="flex items-start gap-3 py-3">
               <Checkbox className="mt-1" checked={selected.has(f.id)} onCheckedChange={() => toggle(f.id)} aria-label="Select" />
@@ -123,6 +168,13 @@ export function FeedbackTable({ rows: serverRows, categories }: { rows: Feedback
                 <div className="mt-1.5">
                   <Excerpt f={f} />
                 </div>
+                {(where || p.visit) && (
+                  <p className="mt-1.5 text-[11px]">
+                    {where}
+                    {where && p.visit && <span className="text-muted-foreground"> · </span>}
+                    {p.visit && <span className="text-muted-foreground">{p.visit}</span>}
+                  </p>
+                )}
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
                   <span>{f.guestName || "Anonymous"}</span>
                   <span>·</span>
@@ -136,7 +188,8 @@ export function FeedbackTable({ rows: serverRows, categories }: { rows: Feedback
               </div>
             </div>
           </li>
-        ))}
+          );
+        })}
       </ul>
 
       <BulkBar ids={visibleSelected} categories={categories} onClear={() => setSelected(new Set())} />
