@@ -1,29 +1,49 @@
-# Render Blueprint: the whole app (website + admin + server actions) as one
-# Node web service. See docs/deploy-render.md for the step-by-step guide.
+# Render Blueprint: the Eset Coffee API (apps/api), the only service with
+# database, email and Cloudinary secrets. The website and the admin are two
+# separate Vercel projects that call it (see docs/deploy.md).
 #
-# Free plan for now. Free instances sleep after 15 minutes without traffic
-# (see .github/workflows/keep-warm.yml) and block outbound SMTP, so email goes
-# through the Gmail API over HTTPS (docs/email-gmail.md). After upgrading to
-# Starter, SMTP_* with a Gmail App Password works too.
+# On the free plan the instance sleeps after 15 minutes without traffic
+# (.github/workflows/keep-warm.yml pings it) and outbound SMTP is blocked, so
+# use the Gmail API there. On a paid plan the API stays up, runs the email
+# queue every minute by itself, and SMTP_* with nodemailer works.
 services:
   - type: web
-    name: eset-coffee
+    name: eset-api
     runtime: node
     plan: free
     region: frankfurt # next to the Supabase database (eu-central-1)
     branch: dev
     autoDeploy: true
-    buildCommand: pnpm install --frozen-lockfile && pnpm build
-    startCommand: pnpm start
-    healthCheckPath: /api/health
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @eset/api build
+    startCommand: pnpm --filter @eset/api start
+    healthCheckPath: /health
     envVars:
       # ---------- Runtime ----------
       - key: NODE_VERSION
         value: "22"
       - key: NODE_ENV
         value: production
-      - key: NEXT_TELEMETRY_DISABLED
-        value: "1"
+
+      # ---------- Callers (the same values go on both Vercel projects) ----------
+      # Shared secret the website and admin send on every call. 32+ characters.
+      - key: INTERNAL_API_KEY
+        generateValue: true
+      # The website's refresh endpoint and its secret (also set on the website project).
+      - key: WEB_REVALIDATE_URL
+        sync: false # https://www.esetcoffee.com/api/revalidate
+      - key: REVALIDATE_SECRET
+        generateValue: true
+      # Public addresses, for links in emails.
+      - key: SITE_URL
+        sync: false # https://www.esetcoffee.com
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false # same as SITE_URL
+      - key: ADMIN_BASE_URL
+        sync: false # https://admin.esetcoffee.com
+      - key: API_PUBLIC_URL
+        sync: false # https://api.esetcoffee.com (email tracking and unsubscribe)
+      - key: NEXT_PUBLIC_BUSINESS_NAME
+        value: Eset Coffee
 
       # ---------- Database (Supabase, session pooler, port 5432) ----------
       - key: DATABASE_URL
@@ -35,24 +55,28 @@ services:
       - key: DB_POOL_MAX
         value: "5"
 
-      # ---------- Admin / sessions ----------
+      # ---------- Staff sign-in ----------
+      # Signs staff session tokens. The admin project needs the same value.
       - key: SESSION_SECRET
         generateValue: true
+      # One-time setup key for the first owner (/admin/setup).
       - key: ADMIN_PASSWORD
-        sync: false
-      - key: ADMIN_BASE_URL
-        sync: false
-
-      # ---------- Website ----------
-      - key: NEXT_PUBLIC_SITE_URL
-        sync: false
-      - key: NEXT_PUBLIC_BUSINESS_NAME
-        value: Eset Coffee
-      - key: FEEDBACK_HOSTS
         sync: false
 
       # ---------- Email ----------
-      # Gmail API (works on the free plan). See docs/email-gmail.md.
+      # SMTP with nodemailer (paid plan): smtp.gmail.com, 465, true, the address and an App Password.
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_SECURE
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      # Gmail API instead of SMTP (free plan). Leave empty when using SMTP:
+      # when all four are set they win. See docs/email-gmail.md.
       - key: GMAIL_CLIENT_ID
         sync: false
       - key: GMAIL_CLIENT_SECRET
@@ -61,7 +85,6 @@ services:
         sync: false
       - key: GMAIL_USER
         sync: false
-      # Leave empty to send as GMAIL_USER; only a verified "Send mail as" alias works.
       - key: MAIL_FROM
         sync: false
       - key: MARKETING_FROM
@@ -74,25 +97,11 @@ services:
         sync: false
       - key: MAIL_RATE_PER_SECOND
         value: "2"
-      # Empty: 450/day for a @gmail.com account, 1800 for Google Workspace.
       - key: MAIL_DAILY_LIMIT
         sync: false
-      # Protects /api/cron/email (the campaign queue runner).
+      # Protects POST /v1/cron/email (run the campaign queue on demand).
       - key: CRON_SECRET
         generateValue: true
-      # SMTP (paid plans only; free instances block ports 25/465/587).
-      # Used when the GMAIL_* values are not set: smtp.gmail.com, 465, true,
-      # the Gmail address and an App Password.
-      - key: SMTP_HOST
-        sync: false
-      - key: SMTP_PORT
-        sync: false
-      - key: SMTP_SECURE
-        sync: false
-      - key: SMTP_USER
-        sync: false
-      - key: SMTP_PASS
-        sync: false
 
       # ---------- Photos ----------
       - key: CLOUDINARY_URL

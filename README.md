@@ -1,96 +1,76 @@
 # Eset Coffee
 
-The Eset Coffee website, the guest pages opened from table QR codes, and the admin dashboard the company runs it all from.
+Three apps, deployed separately, in one repository:
 
-It is **one Next.js app** with three parts. They share one database and one deploy, so there is nothing to keep in sync between them.
+| App | What | Where it runs | Address |
+| --- | --- | --- | --- |
+| [`apps/web`](apps/web) | The public website (English, Amharic, Arabic, Chinese) and the guest pages opened from the table QR codes: `/feedback` and `/menu` | Vercel | essetcoffee.com |
+| [`apps/admin`](apps/admin) | The staff dashboard | Vercel (its own project) | admin.essetcoffee.com |
+| [`apps/api`](apps/api) | The backend: database, email, permissions, audit log, uploads | Render | api.essetcoffee.com |
+| [`packages/shared`](packages/shared) | Code all three use: types, permission list, questionnaire, translations, email rendering | — | — |
 
-| Part | Where | Code |
-| --- | --- | --- |
-| **Website** — public, in English, Amharic, Arabic and Chinese | `/{lang}/…` (`/en`, `/am`, `/ar`, `/zh`) | `src/app/(site)`, `src/components/site` |
-| **Guest pages** — only reached from the table QR codes, never linked from the website, not indexed | `/feedback` (guest questionnaire), `/menu` (café menu) | `src/app/(app)/feedback`, `src/app/(app)/menu`, `src/components/feedback` |
-| **Admin dashboard** — staff only, sign-in required | `/admin` | `src/app/(app)/admin`, `src/components/admin` |
-| **Backend** — server actions, API routes, database, email | `/api/…` and server actions | `src/server`, `src/app/api`, `src/lib` |
+- Only the API has the database, email and Cloudinary secrets. The website and the admin call it over HTTP, server to server, with a shared key (`INTERNAL_API_KEY`). Browsers never call the API, except for email links (open pixel, click redirect, one-click unsubscribe).
+- The website has no admin code at all: essetcoffee.com/admin is a 404.
+- The guest pages are not linked from the website and are hidden from search engines. They are reached from the QR codes printed in the admin.
 
-**Stack:** Next.js 16 (App Router, Cache Components) · React 19 · TypeORM + Postgres · Tailwind CSS v4 · shadcn/ui · Zod · jose · Three.js (the bag section on the home page)
+**Stack:** Next.js 16 (website, admin) · Fastify 5 + TypeORM + Postgres (API) · Tailwind CSS v4 · shadcn/ui · Zod · Three.js (the bag section)
 
-## What each part does
+## How a request flows
 
-**Website** — home (space-to-farm intro, the jute-bag-to-bean 3D section, world map), coffees and lots, origins, quality, export, about, journal, meeting booking, contact and buyer requests, newsletter. All of its text, photos and listings are edited from the admin.
+- **Website reads** (coffees, page text, photos, the menu) are cached by Next.js. When the admin saves, the API tells the website which content changed (`POST /api/revalidate` with `REVALIDATE_SECRET`). The next visit shows the change.
+- **Guest forms** (feedback, buyer requests, newsletter) are server actions on the website. They forward the form to the API with the visitor's address, for spam limits.
+- **The admin** keeps the staff session in its own httpOnly cookie and sends it to the API as a Bearer token. The API checks the session and the permission on every call, and writes the audit log.
 
-**Guest pages**
-- `/feedback` — the guest-satisfaction questionnaire (Amharic by default, English switch).
-- `/menu` — the café menu on a phone, English / Amharic, with sold-out items marked.
-- The QR codes for both are printed from the admin (Guest feedback → QR code, Café → Menu QR code).
-- To serve the questionnaire on its own address (for example `feedback.esetcoffee.com`), point that host at this app and add it to `FEEDBACK_HOSTS`: its `/` then opens the form.
-
-**Admin (`/admin`)**
-- **Overview, Inquiries** (buyer requests), **Approvals** (website changes wait for a second person).
-- **Website:** coffees, origins, journal, team, page text in four languages, photos, brand, settings.
-- **Email:** campaigns (write, test, approve, send) and subscribers.
-- **Guest feedback:** insights, responses, categories, QR code.
-- **Café:** menu sections and items (prices, sizes, labels, photos, sold out, hidden), menu QR code.
-- **Access:** staff accounts and invites, roles, permissions, and an audit log of every sign-in and change.
+Every API operation is listed in [`apps/api/src/rpc/registry.ts`](apps/api/src/rpc/registry.ts) and marked public or staff-only. Nothing else is reachable. The admin and website wrappers have the same names and paths as the API functions they call (for example, `apps/admin/src/lib/data/menu.ts` calls `lib/data/menu#getMenu`). Their types come from the API code, so a change on one side is a type error on the other.
 
 ## Getting started
 
 ```bash
 pnpm install
-cp .env.example .env.local   # then fill in the values
+cp apps/api/.env.example apps/api/.env.local       # fill in DATABASE_URL, secrets
+cp apps/web/.env.example apps/web/.env.local       # same INTERNAL_API_KEY and REVALIDATE_SECRET
+cp apps/admin/.env.example apps/admin/.env.local   # same INTERNAL_API_KEY and SESSION_SECRET
 docker run -d --name guest-feedback-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=guest_feedback -p 54329:5432 postgres:17-alpine
-pnpm dev
+pnpm dev                                           # API :4000, website :3000, admin :3001
 ```
 
-- Website: http://localhost:3000
-- Guest pages: http://localhost:3000/feedback and http://localhost:3000/menu
-- Admin: http://localhost:3000/admin. The first time, open `/admin/setup` and use `ADMIN_PASSWORD` as the setup key to create the first owner; everyone else is invited from Access → Staff.
+- Website: http://localhost:3000. Guest pages: http://localhost:3000/feedback and http://localhost:3000/menu.
+- Admin: http://localhost:3001. The first time, open `/admin/setup` and use `ADMIN_PASSWORD` (on the API) as the setup key to create the first owner. Everyone else is invited from Access → Staff.
+- Sample data: `pnpm --filter @eset/api db:seed-content` and `pnpm --filter @eset/api db:seed-demo 60`.
 
-Tables are created on first start while `DB_SYNCHRONIZE` is not `false`.
-
-Optional data: `pnpm db:seed-content` (website content), `pnpm db:seed-demo 60` (60 sample feedback responses).
+The website is built from API data, so start the API before `pnpm --filter @eset/web build`.
 
 ## Checks
 
 ```bash
-pnpm lint
 pnpm typecheck
+pnpm lint
 pnpm build
-pnpm test:mail
+pnpm test        # API mail tests
 ```
 
-## Environment and deploy
+## Deploy
 
-Every variable is described in [`.env.example`](.env.example).
-
-- Deploy: [docs/deploy-render.md](docs/deploy-render.md)
-- Email through Gmail: [docs/email-gmail.md](docs/email-gmail.md)
-- Hero imagery and 3D credits: [docs/hero-imagery.md](docs/hero-imagery.md), [docs/3d-credits.md](docs/3d-credits.md)
-
-Before going live: set `DB_SYNCHRONIZE=false` once migrations are in place, use a long random `ADMIN_PASSWORD` and `SESSION_SECRET`, and remove any demo staff accounts.
+See [docs/deploy.md](docs/deploy.md). Email setup is in [docs/email-gmail.md](docs/email-gmail.md).
 
 ## Project structure
 
 ```
-src/
-  app/
-    (site)/[lang]/     website pages
-    (app)/feedback/    guest questionnaire (QR)
-    (app)/menu/        café menu (QR)
-    (app)/admin/       admin: sign-in, setup, invites, and (dashboard)/ for every admin page
-    api/               health, admin CSV/email exports, email tracking and unsubscribe, cron
-  components/
-    site/              website UI (bag/ is the 3D section)
-    feedback/          guest questionnaire UI
-    admin/             dashboard UI
-    ui/                shadcn/ui
-  server/              server actions (every one checks the signed-in staff member's permission)
-  lib/
-    access/            permissions, roles, staff sessions, audit log
-    db/                TypeORM data source and entities
-    data/              queries for pages
-    email/             mail transports, queue, campaigns
-    i18n/              website languages and dictionaries
-  proxy.ts             language redirects for the website; admin sign-in gate
-scripts/               seed data, Gmail token, hero image pipeline
-docs/                  deploy and setup guides
-tests/                 mail transport and queue tests
+apps/
+  api/src/
+    index.ts, server.ts   start-up, HTTP routes (rpc, health, cron, email links)
+    rpc/                  the operation list and the dispatcher
+    core/                 request context, errors, cache + website refresh
+    ops/                  actions (save a coffee, invite staff, submit feedback, …)
+    lib/                  database entities, reads, permissions, email, approvals
+  web/src/
+    app/(site)/[lang]/    website pages
+    app/(app)/feedback/   guest questionnaire (QR)
+    app/(app)/menu/       café menu (QR)
+    lib/api.ts            the API client; lib/data, lib/content: cached reads
+  admin/src/
+    app/admin/            sign-in, setup, invites, and (dashboard)/ for every admin page
+    lib/api.ts            the API client; lib/**: wrappers with the API's names
+    server/               server actions → API
+packages/shared/src/      types, permissions, questionnaire, translations, email rendering, codec
 ```
