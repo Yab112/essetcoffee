@@ -200,7 +200,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* ---------- What's in the bag: pinned 3D, export sack and retail pouch ---------- */}
-      <BagSection t={t} locale={locale} index={3} labelFront={m["home.bagLabelFront"] || undefined} labelBack={m["home.bagLabelBack"] || undefined} />
+      <BagSection t={t} locale={locale} index={3} />
 
       {/* ---------- Origins: pinned region explorer ---------- */}
       <RegionExplorer origins={origins} lotsByOrigin={lotsByOrigin} locale={locale} t={t} />

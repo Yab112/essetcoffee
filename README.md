@@ -14,7 +14,7 @@ Three apps, deployed separately, in one repository, plus the packages they share
 - The website has no admin code at all: essetcoffee.com/admin is a 404.
 - The guest pages are not linked from the website and are hidden from search engines. They are reached from the QR codes printed in the admin.
 
-**Stack:** Next.js 16 (website, admin) · Fastify 5 + TypeORM + Postgres (API) · Tailwind CSS v4 · shadcn/ui · Zod · Three.js (the bag section)
+**Stack:** Next.js 16 (website, admin) · Fastify 5 + TypeORM + Postgres (API) · Tailwind CSS v4 · shadcn/ui · Zod
 
 ## How a request flows
 

@@ -13,7 +13,7 @@ export const COPY_TAG = "copy";
 /** Sections of text shown in the admin, in order, with what each covers. */
 export const COPY_SECTIONS: { key: string; label: string; am: string; hint: string }[] = [
   { key: "home", label: "Home page", am: "መነሻ ገጽ", hint: "Hero, intro, offer, regions, journey, calendar, markets, roastery, journal, call to action" },
-  { key: "bag", label: "Home: What’s in the bag (3D)", am: "በከረጢቱ ውስጥ", hint: "The 3D bag section on the home page: heading, the two switch labels, and each step’s title, text and callouts" },
+  { key: "bag", label: "Home: What’s in the bag", am: "በከረጢቱ ውስጥ", hint: "The bag section on the home page: heading, the two switch labels, and each step’s title, text and facts" },
   { key: "about", label: "About", am: "ስለ እኛ", hint: "Story, values, impact, team and office headings" },
   { key: "quality", label: "Quality & traceability", am: "ጥራት", hint: "Principles, grades, traceability, checks" },
   { key: "export", label: "How we export", am: "ኤክስፖርት", hint: "Key figures, route, steps, terms, documents, questions" },
