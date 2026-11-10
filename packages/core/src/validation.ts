@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { RATING_KEYS, type RatingKey } from "./questions";
+import { RATING_KEYS, VISIT_TYPES, type RatingKey } from "./questions";
+import { TABLE_CODE_RE } from "./locations";
 
 const rating = z.coerce.number().int().min(1).max(5);
 
@@ -26,6 +27,18 @@ export const feedbackSchema = z.object({
   guestName: optionalText(120),
   contact: optionalText(160),
   locale: z.enum(["am", "en"]).default("am"),
+  // Optional for the API (forms opened before the question existed); the form asks for it.
+  visitType: z.enum(VISIT_TYPES).nullish().transform((v) => v ?? null),
+  // The code from the table QR (/feedback?t=…). The API looks it up itself;
+  // a missing, malformed or unknown code just means "no table".
+  tableCode: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(TABLE_CODE_RE)
+    .nullish()
+    .catch(null)
+    .transform((v) => v ?? null),
   // Honeypot: real guests never see this field.
   website: z.string().max(0).optional(),
 });

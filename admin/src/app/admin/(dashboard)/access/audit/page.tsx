@@ -39,6 +39,21 @@ const ACTION_LABELS: Record<string, string> = {
   "menu.item_back": "Marked a menu item available",
   "menu.item_hidden": "Hid a menu item",
   "menu.item_shown": "Showed a menu item",
+  "feedback.exported": "Exported guest feedback",
+  "location.branch_saved": "Saved a branch",
+  "location.area_saved": "Saved a room",
+  "location.table_saved": "Saved a table",
+  "location.tables_added": "Added tables",
+  "location.branch_deleted": "Deleted a branch",
+  "location.area_deleted": "Deleted a room",
+  "location.table_deleted": "Deleted a table",
+  "location.branch_activated": "Switched a branch on",
+  "location.branch_deactivated": "Switched a branch off",
+  "location.area_activated": "Switched a room on",
+  "location.area_deactivated": "Switched a room off",
+  "location.table_activated": "Switched a table on",
+  "location.table_deactivated": "Switched a table off",
+  "location.reordered": "Reordered locations",
 };
 
 const WHAT = [
@@ -48,6 +63,7 @@ const WHAT = [
   ["staff.", "Staff"],
   ["role.", "Roles"],
   ["menu.", "Café menu"],
+  ["location.", "Feedback locations"],
   ["access.denied", "Refused actions"],
 ] as const;
 

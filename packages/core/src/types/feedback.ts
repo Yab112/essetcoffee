@@ -1,4 +1,5 @@
-import type { RatingKey, WouldRecommend, WouldReturn } from "../questions";
+import type { RatingKey, VisitType, WouldRecommend, WouldReturn } from "../questions";
+import type { Branch, BranchArea, BranchTable } from "./locations";
 import type { FeedbackStatus, Sentiment } from "../validation";
 
 // EntitySchema (instead of decorators) keeps TypeORM working with Next's SWC
@@ -30,6 +31,20 @@ export type Feedback = Record<RatingKey, number> & {
   adminNote: string | null;
   categoryId: string | null;
   category?: Category | null;
+  /** Null for answers from before the question existed. */
+  visitType: VisitType | null;
+  // Where the guest scanned the QR code. The API sets these from the table
+  // code; the names are copied too, so the response keeps them if the
+  // branch, room or table is renamed or deleted later.
+  branchId: string | null;
+  areaId: string | null;
+  tableId: string | null;
+  branchName: string | null;
+  areaName: string | null;
+  tableLabel: string | null;
+  branch?: Branch | null;
+  area?: BranchArea | null;
+  table?: BranchTable | null;
   createdAt: Date;
   updatedAt: Date;
 };
