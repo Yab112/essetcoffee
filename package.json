@@ -1,0 +1,15 @@
+{
+  "name": "eset-coffee",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @eset/api --filter @eset/web --filter @eset/admin dev",
+    "dev:api": "pnpm --filter @eset/api dev",
+    "dev:web": "pnpm --filter @eset/web dev",
+    "dev:admin": "pnpm --filter @eset/admin dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  }
+}

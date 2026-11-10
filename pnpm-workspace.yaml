@@ -1,0 +1,10 @@
+packages:
+  - web
+  - admin
+  - api
+  - packages/*
+
+allowBuilds:
+  esbuild: true
+  sharp: false
+  unrs-resolver: false
