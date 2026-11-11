@@ -97,6 +97,15 @@ export async function requireStaff(perm?: string): Promise<Staff> {
   return staff;
 }
 
+/** Like requireStaff, for work that any one of several permissions allows. */
+export async function requireAnyStaff(...perms: string[]): Promise<Staff> {
+  const staff = await currentStaff();
+  if (!staff) throw signedOut();
+  if (perms.some((p) => can(staff, p))) return staff;
+  await audit(staff, "access.denied", null, { permission: perms.join(" or ") });
+  throw new AccessError(`You need the “${perms[0]}” permission for this.`);
+}
+
 // ---------- Sessions ----------
 
 async function requestMeta() {
