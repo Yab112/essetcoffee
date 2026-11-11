@@ -133,7 +133,8 @@ describe("public guest menu", () => {
     });
     const ended = item({ name: "Ended offer", promoPrice: 40, promoTo: "2026-11-01" });
     const draftOrigin = item({ name: "Draft origin", originId: origins[1].id });
-    const out = toPublicMenu({ sections: [section()], items: [coffee, cake, hidden, ended, draftOrigin], groups: [milk], origins, today: "2026-11-11" });
+    const notLower = item({ name: "Offer not lower", promoPrice: 999 });
+    const out = toPublicMenu({ sections: [section()], items: [coffee, cake, hidden, ended, draftOrigin, notLower], groups: [milk], origins, today: "2026-11-11" });
     const got = out[0].items;
     const c = got.find((i) => i.id === coffee.id)!;
     assert.deepEqual(c.optionGroups.map((g) => g.name), ["Milk"]);
@@ -144,6 +145,7 @@ describe("public guest menu", () => {
     // the old single photo still works
     assert.deepEqual(c.photos, ["https://res.cloudinary.com/x/image/upload/v1/old.jpg"]);
     assert.equal(got.find((i) => i.name === "Ended offer")!.promoPrice, null);
+    assert.equal(got.find((i) => i.name === "Offer not lower")!.promoPrice, null);
     assert.equal(got.find((i) => i.name === "Draft origin")!.origin, null);
   });
 });

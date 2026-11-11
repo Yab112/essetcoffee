@@ -51,7 +51,7 @@ export function toPublicMenu(input: { sections: MenuSection[]; items: MenuItem[]
 
   const item = (i: MenuItem): PublicMenuItem => {
     const photos = itemPhotos(i);
-    const promo = i.promoPrice != null && i.price != null && !i.variants?.length && (!i.promoTo || i.promoTo >= today);
+    const promo = i.promoPrice != null && i.price != null && i.promoPrice < i.price && !i.variants?.length && (!i.promoTo || i.promoTo >= today);
     return {
       id: i.id,
       sectionId: i.sectionId,

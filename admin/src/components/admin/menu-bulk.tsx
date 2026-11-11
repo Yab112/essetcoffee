@@ -69,7 +69,7 @@ export function PriceChangeDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Change prices</DialogTitle>
-          <DialogDescription>New prices are rounded to whole birr. Offer prices and cost prices stay as they are.</DialogDescription>
+          <DialogDescription>New prices are rounded to whole birr. Offer prices and cost prices stay as they are; an offer that is no longer below the new price is removed.</DialogDescription>
         </DialogHeader>
 
         {!preview ? (

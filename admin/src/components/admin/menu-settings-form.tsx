@@ -9,9 +9,11 @@ import { Textarea } from "@eset/ui/textarea";
 import type { MenuSettings } from "@eset/core/types/menu";
 import { saveMenuSettings } from "@/server/menu-actions";
 import { Notice, Panel } from "./kit";
+import { useKeepSubmit } from "./menu-fields";
 
 export function MenuSettingsForm({ settings, canManage }: { settings: MenuSettings; canManage: boolean }) {
   const [state, action, pending] = useActionState(saveMenuSettings, undefined);
+  const submit = useKeepSubmit(action);
   const handled = useRef<typeof state>(undefined);
   useEffect(() => {
     if (!state?.ok || handled.current === state) return;
@@ -19,7 +21,7 @@ export function MenuSettingsForm({ settings, canManage }: { settings: MenuSettin
     toast.success("Menu settings saved");
   }, [state]);
   return (
-    <form action={action} className="max-w-2xl space-y-6">
+    <form onSubmit={submit} className="max-w-2xl space-y-6">
       {!canManage && <Notice>You can look at these settings. To change them, you need the “Manage the café menu” permission.</Notice>}
       <fieldset disabled={!canManage} className="space-y-6">
         <Panel title="Footer note" description="Shown at the bottom of the guest menu, only when you write something. For example a note about VAT or service charge.">

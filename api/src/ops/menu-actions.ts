@@ -463,13 +463,17 @@ async function scopeItems(scope: PriceScope): Promise<MenuItem[]> {
   return repo.find({ order });
 }
 
-/** New prices, rounded to whole birr. Offer and cost prices stay as they are. */
+/**
+ * New prices, rounded to whole birr. Offer and cost prices stay as they are,
+ * except an offer that is no longer below the new price: that one is removed.
+ */
 function bump(i: MenuItem, percent: number) {
   const f = (p: number) => Math.max(0, Math.round(p * (1 + percent / 100)));
   const price = i.price == null ? null : f(i.price);
   const variants = i.variants.map((v) => ({ ...v, price: f(v.price) }));
   const changed = price !== i.price || variants.some((v, k) => v.price !== i.variants[k].price);
-  return { price, variants, changed };
+  const dropPromo = i.promoPrice != null && price != null && i.promoPrice >= price;
+  return { price, variants, changed, dropPromo };
 }
 
 const priceLine = (p: { price: number | null; variants: MenuVariant[] }) =>
@@ -498,7 +502,7 @@ export async function applyPriceChange(scope: PriceScope, percent: number, expec
   const changes = items.map((i) => ({ i, b: bump(i, pct.data) })).filter((x) => x.b.changed);
   if (changes.length !== expected) return { error: "The menu changed since the preview. Check the numbers again." };
   await (await getDb()).transaction(async (m) => {
-    for (const { i, b } of changes) await m.getRepository<MenuItem>("MenuItem").update({ id: i.id }, { price: b.price, variants: b.variants });
+    for (const { i, b } of changes) await m.getRepository<MenuItem>("MenuItem").update({ id: i.id }, { price: b.price, variants: b.variants, ...(b.dropPromo ? { promoPrice: null, promoFrom: null, promoTo: null } : {}) });
   });
   await audit(staff, "menu.prices_changed", scope.kind === "section" ? `section ${scope.id}` : scope.kind, { percent: pct.data, items: changes.length });
   done();

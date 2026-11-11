@@ -29,7 +29,7 @@ import { Thumb } from "./content-bits";
 import { ImagesField, SwitchField } from "./form-kit";
 import { EmptyState, Notice, StatusBadge } from "./kit";
 import { PriceChangeDialog } from "./menu-bulk";
-import { HoursField } from "./menu-fields";
+import { HoursField, useKeepSubmit } from "./menu-fields";
 import { ItemEditor, type MenuOrigin } from "./menu-item-editor";
 
 type Section = MenuSectionWithItems;
@@ -435,6 +435,7 @@ function ItemRow({
 
 function SectionForm({ section, uploads, onDone }: { section: Section | null; uploads: boolean; onDone: () => void }) {
   const [state, action, pending] = useActionState(saveMenuSection, undefined);
+  const submit = useKeepSubmit(action);
   const handled = useRef<typeof state>(undefined);
   useEffect(() => {
     if (!state?.ok || handled.current === state) return;
@@ -444,7 +445,7 @@ function SectionForm({ section, uploads, onDone }: { section: Section | null; up
   }, [state, section, onDone]);
   return (
     <DialogContent className="max-h-[94dvh] overflow-y-auto sm:max-w-xl">
-      <form action={action} className="space-y-5">
+      <form onSubmit={submit} className="space-y-5">
         <DialogHeader>
           <DialogTitle>{section ? "Edit section" : "New section"}</DialogTitle>
           <DialogDescription>A heading on the menu, such as “Hot drinks” or “Breakfast”.</DialogDescription>

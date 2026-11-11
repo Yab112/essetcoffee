@@ -23,7 +23,7 @@ import { birrDelta } from "@eset/core/menu-format";
 import type { OptionGroupRow } from "@/lib/data/menu";
 import { deleteOptionGroup, moveOptionGroup, saveOptionGroup } from "@/server/menu-actions";
 import { EmptyState, Notice, StatusBadge } from "./kit";
-import { RowsField } from "./menu-fields";
+import { RowsField, useKeepSubmit } from "./menu-fields";
 
 /** Café → Option groups: reusable choices ("Milk", "Extra shot") that items point to. */
 export function OptionGroupsManager({ groups, canManage }: { groups: OptionGroupRow[]; canManage: boolean }) {
@@ -124,6 +124,7 @@ function GroupRow({ group: g, first, last, canManage, onEdit }: { group: OptionG
 
 function GroupForm({ group, onDone }: { group: OptionGroupRow | null; onDone: () => void }) {
   const [state, action, pending] = useActionState(saveOptionGroup, undefined);
+  const submit = useKeepSubmit(action);
   const [required, setRequired] = useState(group?.required ?? false);
   const [count, setCount] = useState(group?.choices.length || 1);
   const handled = useRef<typeof state>(undefined);
@@ -136,7 +137,7 @@ function GroupForm({ group, onDone }: { group: OptionGroupRow | null; onDone: ()
   const choices = (group?.choices ?? []).map((c) => ({ label: c.label, labelAm: c.labelAm ?? "", priceDelta: c.priceDelta ? String(c.priceDelta) : "" }));
   return (
     <DialogContent className="max-h-[94dvh] overflow-y-auto sm:max-w-2xl">
-      <form action={action} className="space-y-5">
+      <form onSubmit={submit} className="space-y-5">
         <DialogHeader>
           <DialogTitle>{group ? `Edit ${group.name}` : "New option group"}</DialogTitle>
           <DialogDescription>Guests see the choices and their prices when they open an item. The menu only shows them; there is no ordering.</DialogDescription>

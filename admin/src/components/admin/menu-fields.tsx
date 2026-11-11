@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { Button } from "@eset/ui/button";
 import { Input } from "@eset/ui/input";
@@ -10,6 +10,19 @@ import type { MenuHours } from "@eset/core/types/menu";
 
 // Form pieces for the café menu editors. Each one posts plain named fields,
 // so a whole editor still submits as one FormData.
+
+/**
+ * For `<form onSubmit>`: sends the form to a `useActionState` action without
+ * React clearing the fields afterwards, so a refused save keeps what was typed.
+ */
+export function useKeepSubmit(action: (f: FormData) => void) {
+  const [, start] = useTransition();
+  return (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    start(() => action(f));
+  };
+}
 
 /** Monday first, as on a café wall. Values are JS weekdays (0 = Sunday). */
 const WEEK = [

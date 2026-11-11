@@ -27,7 +27,7 @@ import type { MenuSectionWithItems, OptionGroupRow } from "@/lib/data/menu";
 import { saveMenuItem } from "@/server/menu-actions";
 import { ImagesField, SwitchField } from "./form-kit";
 import { Notice, StatusBadge } from "./kit";
-import { CheckGroup, FormTabs, HoursField, RowsField, TabPanel } from "./menu-fields";
+import { CheckGroup, FormTabs, HoursField, RowsField, TabPanel, useKeepSubmit } from "./menu-fields";
 
 export type MenuOrigin = { id: string; slug: string; name: string; published: boolean };
 
@@ -73,6 +73,7 @@ export function ItemEditor({
   onDone: () => void;
 }) {
   const [state, action, pending] = useActionState(saveMenuItem, undefined);
+  const submit = useKeepSubmit(action);
   const [tab, setTab] = useState("basics");
   const [mode, setMode] = useState<"single" | "sizes">(item?.variants.length ? "sizes" : "single");
 
@@ -96,7 +97,7 @@ export function ItemEditor({
 
   return (
     <DialogContent className="flex max-h-[94dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl">
-      <form action={action} className="flex min-h-0 flex-1 flex-col" noValidate>
+      <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col" noValidate>
         <div className="border-b px-5 pt-5">
           <DialogHeader>
             <DialogTitle>{v ? `Edit ${v.name}` : "New item"}</DialogTitle>
