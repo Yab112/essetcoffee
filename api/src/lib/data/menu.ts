@@ -1,6 +1,6 @@
 import { TAGS } from "@eset/core/cache-tags";
 import { cafeNow } from "@eset/core/menu-time";
-import { requireAnyStaff } from "@api/lib/access/staff";
+import { can, requireAnyStaff, requireStaff } from "@api/lib/access/staff";
 import { menuItemRepo, menuOptionGroupRepo, menuSectionRepo, originRepo, settingRepo } from "@api/lib/db";
 import {
   DEFAULT_MENU_SETTINGS,
@@ -28,6 +28,17 @@ export async function getMenu({ publicOnly = false } = {}): Promise<MenuSectionW
   ]);
   const out = sections.map((s) => ({ ...s, items: items.filter((i) => i.sectionId === s.id) }));
   return publicOnly ? out.filter((s) => s.items.length > 0) : out;
+}
+
+/**
+ * The menu for the admin. Cost prices and internal codes only go to people
+ * who can manage the menu; baristas with "Mark items sold out" don't see them.
+ */
+export async function getStaffMenu(): Promise<MenuSectionWithItems[]> {
+  const staff = await requireStaff("menu.view");
+  const menu = await getMenu();
+  if (can(staff, "menu.manage")) return menu;
+  return menu.map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, code: null, costPrice: null })) }));
 }
 
 export const MENU_TAG = TAGS.menu;

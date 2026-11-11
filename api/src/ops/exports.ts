@@ -83,8 +83,9 @@ export async function subscribersCsv(filters: Omit<SubscriberFilters, "page">): 
 }
 
 /** The whole café menu, staff-only fields included (code, cost price). Needs "See the café menu"; written to the audit log. */
+/** The menu as a spreadsheet, with cost prices and codes, so it needs "Manage the café menu". */
 export async function menuCsv(): Promise<CsvFile> {
-  const staff = await requireStaff("menu.view");
+  const staff = await requireStaff("menu.manage");
   const [menu, groups, origins] = await Promise.all([getMenu(), listOptionGroups(), listMenuOrigins()]);
   const items = menu.flatMap((s) => s.items.map((i) => ({ s, i })));
   await audit(staff, "menu.exported", null, { count: items.length });

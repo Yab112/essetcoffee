@@ -33,11 +33,6 @@ export default function MenuPage() {
           <Link href="/admin/menu/settings">Settings</Link>
         </Button>
         <Button variant="outline" size="sm" asChild>
-          <a href="/api/admin/menu/export" download>
-            <Download /> Export CSV
-          </a>
-        </Button>
-        <Button variant="outline" size="sm" asChild>
           <Link href="/admin/menu/qr">QR code</Link>
         </Button>
       </PageHeader>
@@ -65,6 +60,16 @@ async function Menu() {
         <Stat label="Sold out" value={soldOut} attention={soldOut > 0} hint={soldOut ? "Marked unavailable for guests" : "Everything available"} />
         <Stat label="Hidden" value={hidden} hint="Not shown to guests" />
       </StatStrip>
+      {canManage && (
+        // Cost prices and codes are in the file, so only menu managers get it.
+        <div className="-mt-4 flex justify-end">
+          <Button variant="outline" size="sm" asChild>
+            <a href="/api/admin/menu/export" download>
+              <Download /> Export CSV
+            </a>
+          </Button>
+        </div>
+      )}
       <MenuManager
         menu={serializeMenu(menu)}
         groups={groups}

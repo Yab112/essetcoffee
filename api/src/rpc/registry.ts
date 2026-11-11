@@ -98,7 +98,7 @@ add(
 add("lib/data/email", dataEmail, ["adminGetCampaign", "adminListCampaigns", "adminListSubscribers", "campaignEditorData", "campaignFailures", "emailGroups", "subscriberOverview"], "staff");
 add("lib/data/feedback", dataFeedback, ["getDashboardStats", "getFeedback", "listCategories", "listFeedback"], "staff");
 add("lib/data/locations", dataLocations, ["listLocations"], "staff");
-add("lib/data/menu", dataMenu, ["getMenu", "getMenuSettings", "listMenuOrigins", "listOptionGroups"], "staff", "menu.view");
+add("lib/data/menu", dataMenu, ["getStaffMenu", "getMenuSettings", "listMenuOrigins", "listOptionGroups"], "staff", "menu.view");
 // checks "Mark items sold out" or "Manage the café menu" itself
 add("lib/data/menu", dataMenu, ["getStockBoard"], "staff");
 add("lib/data/waiting", waiting, ["waitingChange", "waitingForList"], "staff");
