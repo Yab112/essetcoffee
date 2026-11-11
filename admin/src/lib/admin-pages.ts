@@ -12,3 +12,4 @@ export const mailInfo = op<typeof M.mailInfo>("ops/admin-pages#mailInfo");
 // Spreadsheet downloads (api/src/ops/exports.ts).
 export const feedbackCsv = op<typeof X.feedbackCsv>("ops/exports#feedbackCsv");
 export const subscribersCsv = op<typeof X.subscribersCsv>("ops/exports#subscribersCsv");
+export const menuCsv = op<typeof X.menuCsv>("ops/exports#menuCsv");
