@@ -122,28 +122,59 @@ function createDataSource() {
 // Cache the initialized connection across hot reloads and requests.
 const globalForDb = globalThis as unknown as { __db?: Promise<DataSource> };
 
+/**
+ * Creates missing tables and columns from the entities (unless DB_SYNCHRONIZE
+ * is "false"). One run at a time across processes, under an advisory lock:
+ * several starting processes would otherwise race to create the same tables
+ * ("duplicate key … pg_type_typname_nsp_index").
+ */
+async function syncSchema(ds: DataSource): Promise<boolean> {
+  if (process.env.DB_SYNCHRONIZE === "false") return false;
+  const runner = ds.createQueryRunner();
+  try {
+    await runner.connect();
+    await runner.query("SELECT pg_advisory_lock(714230981)");
+    await ds.synchronize();
+  } finally {
+    await runner.query("SELECT pg_advisory_unlock(714230981)").catch(() => {});
+    await runner.release();
+  }
+  return true;
+}
+
 async function init() {
   const ds = createDataSource();
   await ds.initialize();
-  if (process.env.DB_SYNCHRONIZE !== "false") {
-    // `next build` prerenders in several worker processes that all start at
-    // once; on a fresh database they would race to create the same tables
-    // ("duplicate key … pg_type_typname_nsp_index"). One at a time.
-    const runner = ds.createQueryRunner();
-    try {
-      await runner.connect();
-      await runner.query("SELECT pg_advisory_lock(714230981)");
-      await ds.synchronize();
-    } finally {
-      await runner.query("SELECT pg_advisory_unlock(714230981)").catch(() => {});
-      await runner.release();
-    }
-  }
+  await syncSchema(ds);
   const categories = ds.getRepository<Category>("Category");
   if ((await categories.count()) === 0) {
     await categories.insert(DEFAULT_CATEGORIES);
   }
   return ds;
+}
+
+let repairing: Promise<boolean> | null = null;
+
+/**
+ * Puts back tables or columns that something else removed while the API was
+ * running (another app on the same database whose schema sync drops columns
+ * it doesn't know). Concurrent callers share one run. Returns false when
+ * schema sync is switched off.
+ */
+export function repairSchema(): Promise<boolean> {
+  repairing ??= getDb()
+    .then(syncSchema)
+    .finally(() => {
+      repairing = null;
+    });
+  return repairing;
+}
+
+/** Postgres "undefined column" / "undefined table". */
+export function isMissingSchema(err: unknown): boolean {
+  const e = err as { code?: string; driverError?: { code?: string } } | null;
+  const code = e?.code ?? e?.driverError?.code;
+  return code === "42703" || code === "42P01";
 }
 
 export function getDb(): Promise<DataSource> {
