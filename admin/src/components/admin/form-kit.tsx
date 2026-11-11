@@ -413,6 +413,7 @@ export function ImagesField({
   value,
   max = 10,
   uploads,
+  firstLabel = "Main",
 }: {
   label: string;
   hint?: string;
@@ -420,6 +421,8 @@ export function ImagesField({
   value: string[];
   max?: number;
   uploads: boolean;
+  /** Badge on the first photo when there can be several. */
+  firstLabel?: string;
 }) {
   const [urls, setUrlsState] = useState<string[]>(value);
   const markDirty = useMarkDirty();
@@ -479,7 +482,7 @@ export function ImagesField({
             <li key={u} className="group relative overflow-hidden border bg-muted">
               {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of arbitrary URLs */}
               <img src={u.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_480/")} alt="" className={cn("w-full object-cover", max === 1 ? "aspect-[16/9]" : "aspect-[4/3]")} />
-              {i === 0 && max > 1 && <span className="absolute start-2 top-2 bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">Main</span>}
+              {i === 0 && max > 1 && <span className="absolute start-2 top-2 bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">{firstLabel}</span>}
               <div className="absolute end-1.5 top-1.5 flex gap-1">
                 {max > 1 && (
                   <>

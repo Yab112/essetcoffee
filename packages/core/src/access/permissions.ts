@@ -40,7 +40,8 @@ export const PERMISSIONS: PermissionDef[] = [
   { key: "feedback.manage", area: "feedback", label: "Manage guest feedback", description: "Mark responses, edit categories and locations, export.", risk: "medium" },
 
   { key: "menu.view", area: "cafe", label: "See the café menu", description: "Menu sections, items, prices and the menu QR code.", risk: "low" },
-  { key: "menu.manage", area: "cafe", label: "Manage the café menu", description: "Add and edit items, prices, photos, mark items sold out. Changes show on the guest menu at once.", risk: "medium" },
+  { key: "menu.stock", area: "cafe", label: "Mark items sold out", description: "Switch items between sold out and available on the Sold out board. Nothing else.", risk: "low" },
+  { key: "menu.manage", area: "cafe", label: "Manage the café menu", description: "Add and edit items, prices, photos, option groups and menu settings, mark items sold out. Changes show on the guest menu at once.", risk: "medium" },
 
   { key: "settings.view", area: "settings", label: "See settings", description: "Contact details, offices, social links, company facts.", risk: "low" },
   { key: "settings.edit", area: "settings", label: "Propose settings changes", description: "Edit settings. Changes go live only after approval.", risk: "high" },
@@ -88,6 +89,7 @@ export const BUILTIN_ROLES: { key: string; name: string; description: string; pe
       "feedback.view",
       "feedback.manage",
       "menu.view",
+      "menu.stock",
       "menu.manage",
       "settings.view",
       "settings.edit",
@@ -113,7 +115,7 @@ export const BUILTIN_ROLES: { key: string; name: string; description: string; pe
     key: "feedback_staff",
     name: "Feedback staff",
     description: "Café staff: reads and manages guest feedback from the café QR code, and keeps the café menu up to date.",
-    permissions: ["overview.view", "feedback.view", "feedback.manage", "menu.view", "menu.manage"],
+    permissions: ["overview.view", "feedback.view", "feedback.manage", "menu.view", "menu.stock", "menu.manage"],
   },
   {
     key: "viewer",

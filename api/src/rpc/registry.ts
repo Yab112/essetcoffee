@@ -59,7 +59,7 @@ const authPublic = ["login", "logout", "setupOwner", "acceptInvite", "resetPassw
 
 // ---- public: website and guest pages
 add("lib/data/site", site, ["getCoffee", "getCoffees", "getOrigin", "getOrigins", "getPost", "getPosts", "getSettings", "getTeam"], "public");
-add("lib/data/menu", dataMenu, ["getPublicMenu"], "public");
+add("lib/data/menu", dataMenu, ["getPublicMenu", "getPublicMenuSettings"], "public");
 add("lib/data/locations", dataLocations, ["getTableByCode"], "public");
 add("lib/content/brand", brand, ["getBrand"], "public");
 add("lib/content/copy", copy, ["getCopyOverrides"], "public");
@@ -98,7 +98,9 @@ add(
 add("lib/data/email", dataEmail, ["adminGetCampaign", "adminListCampaigns", "adminListSubscribers", "campaignEditorData", "campaignFailures", "emailGroups", "subscriberOverview"], "staff");
 add("lib/data/feedback", dataFeedback, ["getDashboardStats", "getFeedback", "listCategories", "listFeedback"], "staff");
 add("lib/data/locations", dataLocations, ["listLocations"], "staff");
-add("lib/data/menu", dataMenu, ["getMenu"], "staff", "menu.view");
+add("lib/data/menu", dataMenu, ["getStaffMenu", "getMenuSettings", "listMenuOrigins", "listOptionGroups"], "staff", "menu.view");
+// checks "Mark items sold out" or "Manage the café menu" itself
+add("lib/data/menu", dataMenu, ["getStockBoard"], "staff");
 add("lib/data/waiting", waiting, ["waitingChange", "waitingForList"], "staff");
 add("lib/email/context", emailContext, ["baseContext"], "staff", "email.view");
 add("lib/email/queue", queue, ["sendingProgress"], "staff", "email.view");

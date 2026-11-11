@@ -6,7 +6,8 @@ export interface AdminNavItem {
   title: string;
   am: string;
   url: string;
-  perm?: string;
+  /** The permission it needs; with a list, any one of them. */
+  perm?: string | string[];
   /** Match only the exact path. */
   exact?: boolean;
   hint?: string;
@@ -67,7 +68,10 @@ export const GROUPS: AdminNavGroup[] = [
     am: "ካፌ",
     hint: "The café menu guests see from the table QR code.",
     items: [
-      { title: "Menu", am: "ሜኑ", url: "/admin/menu", perm: "menu.view", exact: true, hint: "Sections, items, prices, sold out" },
+      { title: "Menu", am: "ሜኑ", url: "/admin/menu", perm: "menu.view", exact: true, hint: "Sections, items, prices, bulk changes" },
+      { title: "Sold out", am: "ያለቁ", url: "/admin/menu/stock", perm: ["menu.stock", "menu.manage"], hint: "Switch items sold out or back, from a phone" },
+      { title: "Option groups", am: "አማራጮች", url: "/admin/menu/options", perm: "menu.view", hint: "Milk, extra shot, sugar: choices items share" },
+      { title: "Menu settings", am: "የሜኑ ቅንብሮች", url: "/admin/menu/settings", perm: "menu.view", hint: "Footer note, daily sold-out reset" },
       { title: "Menu QR code", am: "የሜኑ QR", url: "/admin/menu/qr", perm: "menu.view", hint: "Print for the tables" },
     ],
   },
@@ -83,6 +87,10 @@ export const GROUPS: AdminNavGroup[] = [
     ],
   },
 ];
+
+/** True when someone with `permissions` may open the item. */
+export const navAllowed = (item: Pick<AdminNavItem, "perm">, permissions: string[]) =>
+  !item.perm || (Array.isArray(item.perm) ? item.perm.some((p) => permissions.includes(p)) : permissions.includes(item.perm));
 
 export const isActive = (item: Pick<AdminNavItem, "url" | "exact">, path: string) =>
   item.exact ? path === item.url : path === item.url || path.startsWith(`${item.url}/`);

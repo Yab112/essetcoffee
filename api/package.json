@@ -11,7 +11,7 @@
     "db:seed-demo": "tsx --env-file-if-exists=.env.local scripts/seed-demo.ts",
     "db:seed-content": "tsx --env-file-if-exists=.env.local scripts/seed-content.ts",
     "gmail:token": "tsx --env-file-if-exists=.env.local scripts/gmail-token.ts",
-    "test": "tsx --test tests/mail-*.test.ts"
+    "test": "tsx --test tests/mail-*.test.ts tests/menu-*.test.ts"
   },
   "dependencies": {
     "@eset/core": "workspace:*",
