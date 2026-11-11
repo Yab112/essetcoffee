@@ -29,7 +29,7 @@ import {
 import { CategoryEntity, FeedbackEntity, type Category, type Feedback } from "@api/lib/db/entities";
 import { MailLogEntity } from "@api/lib/db/mail-entities";
 import { BranchAreaEntity, BranchEntity, BranchTableEntity, type Branch, type BranchArea, type BranchTable } from "@api/lib/db/location-entities";
-import { MenuItemEntity, MenuSectionEntity, type MenuItem, type MenuSection } from "@api/lib/db/menu-entities";
+import { MenuItemEntity, MenuOptionGroupEntity, MenuSectionEntity, type MenuItem, type MenuOptionGroup, type MenuSection } from "@api/lib/db/menu-entities";
 import {
   ApprovalRequestEntity,
   AuditEntryEntity,
@@ -93,6 +93,7 @@ function createDataSource() {
       MailLogEntity,
       MenuSectionEntity,
       MenuItemEntity,
+      MenuOptionGroupEntity,
       BranchEntity,
       BranchAreaEntity,
       BranchTableEntity,
@@ -191,6 +192,7 @@ export const emailGroupRepo = () => repo<EmailGroup>("EmailGroup");
 
 export const menuSectionRepo = () => repo<MenuSection>("MenuSection");
 export const menuItemRepo = () => repo<MenuItem>("MenuItem");
+export const menuOptionGroupRepo = () => repo<MenuOptionGroup>("MenuOptionGroup");
 
 export const branchRepo = () => repo<Branch>("Branch");
 export const areaRepo = () => repo<BranchArea>("BranchArea");

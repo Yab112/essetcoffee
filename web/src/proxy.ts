@@ -23,11 +23,31 @@ function preferredLocale(request: NextRequest): Locale {
   return DEFAULT_LOCALE;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * /menu?lang=am&item=<id> is served by a page that has the language and the
+ * open item in its path (app/(app)/menu/v/[lang]/[item]), so each one is a
+ * cached, complete page: it shows without waiting for JavaScript.
+ */
+function menu(request: NextRequest) {
+  const q = request.nextUrl.searchParams;
+  const lang = q.get("lang") === "am" ? "am" : "en";
+  const item = q.get("item");
+  const id = item && UUID.test(item) ? item.toLowerCase() : null;
+  if (lang === "en" && !id) return NextResponse.next();
+  const url = request.nextUrl.clone();
+  url.pathname = `/menu/v/${lang}/${id ?? "-"}`;
+  url.search = "";
+  return NextResponse.rewrite(url);
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // The guest feedback form and the café menu (both opened from table QR codes) live outside /{locale}.
-  if (pathname.startsWith("/feedback") || pathname === "/menu" || pathname.startsWith("/api")) return NextResponse.next();
+  if (pathname === "/menu") return menu(request);
+  if (pathname.startsWith("/feedback") || pathname.startsWith("/menu/") || pathname.startsWith("/api")) return NextResponse.next();
 
   const host = (request.headers.get("host") ?? "").toLowerCase();
   if (pathname === "/" && FEEDBACK_HOSTS.includes(host)) {

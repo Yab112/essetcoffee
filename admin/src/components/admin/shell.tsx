@@ -8,7 +8,7 @@ import { BrandLogo } from "@eset/ui/brand";
 import { BrandLogoView, type AdminBrand } from "./brand-view";
 import { PermissionsProvider } from "./staff-context";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@eset/ui/dropdown-menu";
-import { DAILY, GROUPS, isActive, type AdminNavItem } from "@/lib/admin-nav";
+import { DAILY, GROUPS, isActive, navAllowed, type AdminNavItem } from "@/lib/admin-nav";
 import { cn } from "@eset/ui/utils";
 import { logout } from "@/server/auth-actions";
 import { SITE_URL } from "@/lib/site-url";
@@ -37,7 +37,7 @@ export function AdminShell({
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const allowed = (i: AdminNavItem) => !i.perm || staff.permissions.includes(i.perm);
+  const allowed = (i: AdminNavItem) => navAllowed(i, staff.permissions);
   const daily = DAILY.filter(allowed);
   const groups = GROUPS.map((g) => ({ ...g, items: g.items.filter(allowed) })).filter((g) => g.items.length);
 

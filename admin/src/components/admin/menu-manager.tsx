@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
-import { ArrowDown, ArrowUp, EyeOff, Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { ArrowDown, ArrowUp, CalendarRange, Clock, Copy, EyeOff, Loader2, Pencil, Percent, Plus, Search, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -19,25 +19,49 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@eset/ui/input";
 import { Label } from "@eset/ui/label";
 import { Switch } from "@eset/ui/switch";
-import { Textarea } from "@eset/ui/textarea";
 import type { MenuItem } from "@eset/core/types/menu";
-import { MENU_TAGS, priceText } from "@eset/core/menu-format";
-import type { MenuSectionWithItems } from "@/lib/data/menu";
+import { birr, itemPhotos, MENU_TAGS, priceText } from "@eset/core/menu-format";
+import { hoursText } from "@eset/core/menu-time";
+import type { MenuSectionWithItems, OptionGroupRow } from "@/lib/data/menu";
 import { cn } from "@eset/ui/utils";
-import { deleteMenuItem, deleteMenuSection, moveMenuEntry, saveMenuItem, saveMenuSection, setMenuItemFlag } from "@/server/menu-actions";
+import { deleteMenuItem, deleteMenuSection, duplicateMenuItem, moveMenuEntry, saveMenuSection, setMenuItemFlag } from "@/server/menu-actions";
 import { Thumb } from "./content-bits";
 import { ImagesField, SwitchField } from "./form-kit";
 import { EmptyState, Notice, StatusBadge } from "./kit";
+import { PriceChangeDialog } from "./menu-bulk";
+import { HoursField, useKeepSubmit } from "./menu-fields";
+import { ItemEditor, type MenuOrigin } from "./menu-item-editor";
 
 type Section = MenuSectionWithItems;
 
 type Editing = { kind: "section"; section: Section | null } | { kind: "item"; item: MenuItem | null; sectionId: string } | null;
 
-export function MenuManager({ menu, canManage, uploads }: { menu: Section[]; canManage: boolean; uploads: boolean }) {
+export function MenuManager({
+  menu,
+  groups,
+  origins,
+  canManage,
+  canStock,
+  uploads,
+}: {
+  menu: Section[];
+  groups: OptionGroupRow[];
+  origins: MenuOrigin[];
+  canManage: boolean;
+  /** May switch items sold out (menu.stock or menu.manage). */
+  canStock: boolean;
+  uploads: boolean;
+}) {
   const [editing, setEditing] = useState<Editing>(null);
   const [q, setQ] = useState("");
   const [onlySoldOut, setOnlySoldOut] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [pricing, setPricing] = useState(false);
   const query = q.trim().toLowerCase();
+
+  // drop selections of items that no longer exist
+  const allIds = useMemo(() => new Set(menu.flatMap((s) => s.items.map((i) => i.id))), [menu]);
+  const picked = selected.filter((id) => allIds.has(id));
 
   const shown = useMemo(
     () =>
@@ -46,32 +70,54 @@ export function MenuManager({ menu, canManage, uploads }: { menu: Section[]; can
         items: s.items.filter(
           (i) =>
             (!onlySoldOut || !i.available) &&
-            (!query || [i.name, i.nameAm, i.description, i.descriptionAm].some((t) => t?.toLowerCase().includes(query))),
+            (!query || [i.name, i.nameAm, i.description, i.descriptionAm, i.code].some((t) => t?.toLowerCase().includes(query))),
         ),
       })),
     [menu, query, onlySoldOut],
   );
   const filtering = !!query || onlySoldOut;
+  const toggle = (id: string, on: boolean) => setSelected((p) => (on ? [...new Set([...p, id])] : p.filter((x) => x !== id)));
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative w-full max-w-xs">
           <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find an item" className="ps-8" aria-label="Find an item" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find an item or code" className="ps-8" aria-label="Find an item" />
         </div>
         <label className="flex items-center gap-2 text-sm">
           <Switch checked={onlySoldOut} onCheckedChange={setOnlySoldOut} size="sm" />
           Only sold out
         </label>
         {canManage && (
-          <Button size="sm" className="ms-auto" onClick={() => setEditing({ kind: "section", section: null })}>
-            <Plus /> New section
-          </Button>
+          <div className="ms-auto flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={() => setPricing(true)} disabled={!allIds.size}>
+              <Percent /> Change prices
+            </Button>
+            <Button size="sm" onClick={() => setEditing({ kind: "section", section: null })}>
+              <Plus /> New section
+            </Button>
+          </div>
         )}
       </div>
 
-      {!canManage && <Notice>You can look at the menu. To change it, you need the “Manage the café menu” permission.</Notice>}
+      {canManage && picked.length > 0 && (
+        <div className="sticky top-12 z-10 flex flex-wrap items-center gap-3 border bg-card px-3 py-2 text-sm shadow-sm">
+          <span className="font-medium tabular-nums">{picked.length} selected</span>
+          <Button size="sm" variant="outline" onClick={() => setPricing(true)}>
+            <Percent /> Change their prices
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setSelected([])}>
+            <X /> Clear
+          </Button>
+        </div>
+      )}
+
+      {!canManage && (
+        <Notice>
+          You can look at the menu{canStock ? " and switch items sold out" : ""}. To change anything else, you need the “Manage the café menu” permission.
+        </Notice>
+      )}
 
       {menu.length === 0 ? (
         <EmptyState title="No menu yet">
@@ -86,8 +132,11 @@ export function MenuManager({ menu, canManage, uploads }: { menu: Section[]; can
               total={menu.find((m) => m.id === s.id)!.items.length}
               first={si === 0}
               last={si === shown.length - 1}
-              canManage={canManage && !filtering}
-              canEdit={canManage}
+              canMove={canManage && !filtering}
+              canManage={canManage}
+              canStock={canStock}
+              selected={picked}
+              onSelect={toggle}
               onEdit={() => setEditing({ kind: "section", section: s })}
               onAdd={() => setEditing({ kind: "item", item: null, sectionId: s.id })}
               onEditItem={(item) => setEditing({ kind: "item", item, sectionId: s.id })}
@@ -97,11 +146,22 @@ export function MenuManager({ menu, canManage, uploads }: { menu: Section[]; can
       )}
 
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
-        {editing?.kind === "section" && <SectionForm key={editing.section?.id ?? "new"} section={editing.section} onDone={() => setEditing(null)} />}
+        {editing?.kind === "section" && <SectionForm key={editing.section?.id ?? "new"} section={editing.section} uploads={uploads} onDone={() => setEditing(null)} />}
         {editing?.kind === "item" && (
-          <ItemForm key={editing.item?.id ?? "new"} item={editing.item} sectionId={editing.sectionId} sections={menu} uploads={uploads} onDone={() => setEditing(null)} />
+          <ItemEditor
+            key={editing.item?.id ?? "new"}
+            item={editing.item}
+            sectionId={editing.sectionId}
+            sections={menu}
+            groups={groups}
+            origins={origins}
+            uploads={uploads}
+            onDone={() => setEditing(null)}
+          />
         )}
       </Dialog>
+
+      {canManage && <PriceChangeDialog key={pricing ? "open" : "closed"} open={pricing} onOpenChange={setPricing} sections={menu} selected={picked} onDone={() => setSelected([])} />}
     </div>
   );
 }
@@ -111,8 +171,11 @@ function SectionBlock({
   total,
   first,
   last,
+  canMove,
   canManage,
-  canEdit,
+  canStock,
+  selected,
+  onSelect,
   onEdit,
   onAdd,
   onEditItem,
@@ -121,17 +184,22 @@ function SectionBlock({
   total: number;
   first: boolean;
   last: boolean;
+  canMove: boolean;
   canManage: boolean;
-  canEdit: boolean;
+  canStock: boolean;
+  selected: string[];
+  onSelect: (id: string, on: boolean) => void;
   onEdit: () => void;
   onAdd: () => void;
   onEditItem: (i: MenuItem) => void;
 }) {
   const [pending, start] = useTransition();
   const move = (dir: -1 | 1) => start(async () => void (await moveMenuEntry("section", s.id, dir)));
+  const allPicked = s.items.length > 0 && s.items.every((i) => selected.includes(i.id));
   return (
     <section className="border bg-card" aria-labelledby={`menu-s-${s.id}`}>
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-3">
+        {s.photo && <Thumb src={s.photo} className="size-10" />}
         <div className="min-w-0">
           <h2 id={`menu-s-${s.id}`} className="flex flex-wrap items-baseline gap-x-2 text-base font-semibold">
             {s.name}
@@ -145,15 +213,20 @@ function SectionBlock({
                 <EyeOff className="size-3" /> Hidden
               </StatusBadge>
             )}
+            {s.hours && (
+              <StatusBadge tone="info">
+                <Clock className="size-3" /> {hoursText(s.hours)}
+              </StatusBadge>
+            )}
           </h2>
           {s.note && <p className="text-xs text-muted-foreground">{s.note}</p>}
         </div>
         <span className="text-xs text-muted-foreground tabular-nums">
           {total} {total === 1 ? "item" : "items"}
         </span>
-        {canEdit && (
+        {canManage && (
           <div className="ms-auto flex items-center gap-0.5">
-            {canManage && (
+            {canMove && (
               <>
                 <Button variant="ghost" size="icon-sm" aria-label={`Move ${s.name} up`} disabled={first || pending} onClick={() => move(-1)}>
                   <ArrowUp />
@@ -181,11 +254,22 @@ function SectionBlock({
           <table className="admin-table">
             <thead>
               <tr>
-                <th>Item</th>
+                {canManage && (
+                  <th className="w-10 ps-4">
+                    <input
+                      type="checkbox"
+                      checked={allPicked}
+                      onChange={(e) => s.items.forEach((i) => onSelect(i.id, e.target.checked))}
+                      aria-label={`Select every item in ${s.name}`}
+                      className="size-4 accent-primary"
+                    />
+                  </th>
+                )}
+                <th className={cn(!canManage && "ps-4")}>Item</th>
                 <th className="w-56">Price</th>
                 <th className="w-28">Available</th>
                 <th className="w-28">On menu</th>
-                {canEdit && <th className="w-32" />}
+                {canManage && <th className="w-40" />}
               </tr>
             </thead>
             <tbody>
@@ -196,8 +280,11 @@ function SectionBlock({
                   item={i}
                   first={k === 0}
                   last={k === s.items.length - 1}
+                  canMove={canMove}
                   canManage={canManage}
-                  canEdit={canEdit}
+                  canStock={canStock}
+                  picked={selected.includes(i.id)}
+                  onPick={(on) => onSelect(i.id, on)}
                   onEdit={() => onEditItem(i)}
                 />
               ))}
@@ -209,7 +296,27 @@ function SectionBlock({
   );
 }
 
-function ItemRow({ item: i, first, last, canManage, canEdit, onEdit }: { item: MenuItem; first: boolean; last: boolean; canManage: boolean; canEdit: boolean; onEdit: () => void }) {
+function ItemRow({
+  item: i,
+  first,
+  last,
+  canMove,
+  canManage,
+  canStock,
+  picked,
+  onPick,
+  onEdit,
+}: {
+  item: MenuItem;
+  first: boolean;
+  last: boolean;
+  canMove: boolean;
+  canManage: boolean;
+  canStock: boolean;
+  picked: boolean;
+  onPick: (on: boolean) => void;
+  onEdit: () => void;
+}) {
   const [pending, start] = useTransition();
   // optimistic switches: flip at once, roll back if the server says no
   const [available, setAvailable] = useState(i.available);
@@ -226,51 +333,83 @@ function ItemRow({ item: i, first, last, canManage, canEdit, onEdit }: { item: M
     });
   };
   const move = (dir: -1 | 1) => start(async () => void (await moveMenuEntry("item", i.id, dir)));
+  const duplicate = () =>
+    start(async () => {
+      const r = await duplicateMenuItem(i.id).catch((e: Error) => ({ error: e.message }));
+      if (r?.error) toast.error(r.error);
+      else toast.success(`Copied ${i.name}. The copy is hidden from guests until you switch it on.`);
+    });
+  const labels = i.tags.filter((t) => t !== "spicy");
 
   return (
     <tr className={cn(!visible && "opacity-60")}>
-      <td>
+      {canManage && (
+        <td className="ps-4">
+          <input type="checkbox" checked={picked} onChange={(e) => onPick(e.target.checked)} aria-label={`Select ${i.name}`} className="size-4 accent-primary" />
+        </td>
+      )}
+      <td className={cn(!canManage && "ps-4")}>
         <div className="flex items-center gap-3">
-          <Thumb src={i.photo} className="size-11" />
+          <Thumb src={itemPhotos(i)[0]} className="size-11" />
           <div className="min-w-0">
             <p className="font-medium">
+              {i.featured && <Star aria-label="Featured" className="me-1 inline size-3.5 fill-amber-400 text-amber-500" />}
               {i.name}
               {i.nameAm && (
                 <span lang="am" className="ms-2 font-normal text-muted-foreground">
                   {i.nameAm}
                 </span>
               )}
+              {i.code && <span className="ms-2 font-mono text-[11px] text-muted-foreground">{i.code}</span>}
             </p>
             {i.description && <p className="line-clamp-1 max-w-md text-xs text-muted-foreground">{i.description}</p>}
-            {i.tags.length > 0 && (
+            {(labels.length > 0 || i.hours || i.availableFrom || i.availableTo) && (
               <p className="mt-1 flex flex-wrap gap-1">
-                {i.tags.map((t) => (
+                {labels.map((t) => (
                   <span key={t} className="border px-1.5 py-px text-[11px] text-muted-foreground">
                     {MENU_TAGS.find((m) => m.key === t)?.label ?? t}
                   </span>
                 ))}
+                {i.hours && (
+                  <span className="inline-flex items-center gap-1 border px-1.5 py-px text-[11px] text-muted-foreground">
+                    <Clock className="size-3" /> {hoursText(i.hours)}
+                  </span>
+                )}
+                {(i.availableFrom || i.availableTo) && (
+                  <span className="inline-flex items-center gap-1 border px-1.5 py-px text-[11px] text-muted-foreground">
+                    <CalendarRange className="size-3" /> {i.availableFrom ?? "…"} → {i.availableTo ?? "…"}
+                  </span>
+                )}
               </p>
             )}
           </div>
         </div>
       </td>
-      <td className="whitespace-nowrap tabular-nums">{priceText(i)}</td>
+      <td className="whitespace-nowrap tabular-nums">
+        {priceText(i)}
+        {i.promoPrice != null && (
+          <span className="mt-0.5 block text-[11px] text-emerald-700 dark:text-emerald-300">
+            Offer {birr(i.promoPrice)}
+            {i.promoTo ? ` until ${i.promoTo}` : ""}
+          </span>
+        )}
+      </td>
       <td>
         <label className="flex items-center gap-2 text-xs">
-          <Switch checked={available} onCheckedChange={(v) => flag("available", v)} disabled={!canEdit} size="sm" aria-label={`${i.name} available`} />
+          <Switch checked={available} onCheckedChange={(v) => flag("available", v)} disabled={!canStock} size="sm" aria-label={`${i.name} available`} />
           <span className={cn(!available && "font-semibold text-destructive")}>{available ? "Yes" : "Sold out"}</span>
         </label>
       </td>
       <td>
         <label className="flex items-center gap-2 text-xs">
-          <Switch checked={visible} onCheckedChange={(v) => flag("visible", v)} disabled={!canEdit} size="sm" aria-label={`${i.name} on the guest menu`} />
+          <Switch checked={visible} onCheckedChange={(v) => flag("visible", v)} disabled={!canManage} size="sm" aria-label={`${i.name} on the guest menu`} />
           {visible ? "Shown" : "Hidden"}
         </label>
       </td>
-      {canEdit && (
+      {canManage && (
         <td>
           <div className="-my-1 flex justify-end gap-0.5">
-            {canManage && (
+            {canMove && (
               <>
                 <Button variant="ghost" size="icon-sm" aria-label={`Move ${i.name} up`} disabled={first || pending} onClick={() => move(-1)}>
                   <ArrowUp />
@@ -283,6 +422,9 @@ function ItemRow({ item: i, first, last, canManage, canEdit, onEdit }: { item: M
             <Button variant="ghost" size="icon-sm" aria-label={`Edit ${i.name}`} onClick={onEdit}>
               <Pencil />
             </Button>
+            <Button variant="ghost" size="icon-sm" aria-label={`Duplicate ${i.name}`} title="Duplicate" disabled={pending} onClick={duplicate}>
+              <Copy />
+            </Button>
             <DeleteItem item={i} />
           </div>
         </td>
@@ -291,21 +433,19 @@ function ItemRow({ item: i, first, last, canManage, canEdit, onEdit }: { item: M
   );
 }
 
-function useDone(state: { ok?: boolean } | undefined, msg: string, onDone: () => void) {
-  useEffect(() => {
-    if (state?.ok) {
-      toast.success(msg);
-      onDone();
-    }
-  }, [state, msg, onDone]);
-}
-
-function SectionForm({ section, onDone }: { section: Section | null; onDone: () => void }) {
+function SectionForm({ section, uploads, onDone }: { section: Section | null; uploads: boolean; onDone: () => void }) {
   const [state, action, pending] = useActionState(saveMenuSection, undefined);
-  useDone(state, section ? "Section updated" : "Section added", onDone);
+  const submit = useKeepSubmit(action);
+  const handled = useRef<typeof state>(undefined);
+  useEffect(() => {
+    if (!state?.ok || handled.current === state) return;
+    handled.current = state;
+    toast.success(section ? "Section updated" : "Section added");
+    onDone();
+  }, [state, section, onDone]);
   return (
-    <DialogContent className="sm:max-w-md">
-      <form action={action} className="space-y-5">
+    <DialogContent className="max-h-[94dvh] overflow-y-auto sm:max-w-xl">
+      <form onSubmit={submit} className="space-y-5">
         <DialogHeader>
           <DialogTitle>{section ? "Edit section" : "New section"}</DialogTitle>
           <DialogDescription>A heading on the menu, such as “Hot drinks” or “Breakfast”.</DialogDescription>
@@ -320,102 +460,18 @@ function SectionForm({ section, onDone }: { section: Section | null; onDone: () 
             <Label htmlFor="ms-am">Name (Amharic)</Label>
             <Input id="ms-am" name="nameAm" lang="am" defaultValue={section?.nameAm ?? ""} maxLength={80} placeholder="ትኩስ መጠጦች" />
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="ms-note">Note (English, optional)</Label>
+            <Input id="ms-note" name="note" defaultValue={section?.note ?? ""} maxLength={200} placeholder="All drinks can be made with oat milk" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="ms-note-am">Note (Amharic, optional)</Label>
+            <Input id="ms-note-am" name="noteAm" lang="am" defaultValue={section?.noteAm ?? ""} maxLength={200} />
+          </div>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="ms-note">Note (optional)</Label>
-          <Input id="ms-note" name="note" defaultValue={section?.note ?? ""} maxLength={200} placeholder="Served 7:00–11:00" />
-        </div>
+        <ImagesField name="photo" label="Cover photo (optional)" value={section?.photo ? [section.photo] : []} max={1} uploads={uploads} />
+        <HoursField value={section?.hours} label="Served at certain times only" hint="Guests see “Served 7:00–11:00”. Outside those hours the section is dimmed." />
         <SwitchField name="visible" label="Show on the guest menu" defaultChecked={section?.visible ?? true} />
-        {state?.error && <Notice tone="critical">{state.error}</Notice>}
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={onDone}>
-            Cancel
-          </Button>
-          <Button type="submit" disabled={pending}>
-            {pending && <Loader2 className="animate-spin" />}
-            Save
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  );
-}
-
-function ItemForm({ item, sectionId, sections, uploads, onDone }: { item: MenuItem | null; sectionId: string; sections: Section[]; uploads: boolean; onDone: () => void }) {
-  const [state, action, pending] = useActionState(saveMenuItem, undefined);
-  useDone(state, item ? "Item updated" : "Item added", onDone);
-  const variants = item?.variants.map((v) => `${v.label} = ${v.price}`).join("\n") ?? "";
-  return (
-    <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
-      <form action={action} className="space-y-5">
-        <DialogHeader>
-          <DialogTitle>{item ? `Edit ${item.name}` : "New item"}</DialogTitle>
-          <DialogDescription>Changes show on the guest menu as soon as you save.</DialogDescription>
-        </DialogHeader>
-        {item && <input type="hidden" name="id" value={item.id} />}
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="mi-name">Name (English)</Label>
-            <Input id="mi-name" name="name" defaultValue={item?.name} maxLength={120} required autoFocus placeholder="Macchiato" />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="mi-am">Name (Amharic)</Label>
-            <Input id="mi-am" name="nameAm" lang="am" defaultValue={item?.nameAm ?? ""} maxLength={120} placeholder="ማኪያቶ" />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="mi-desc">Description (English)</Label>
-            <Textarea id="mi-desc" name="description" defaultValue={item?.description ?? ""} maxLength={400} rows={3} placeholder="Espresso with a little steamed milk" />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="mi-desc-am">Description (Amharic)</Label>
-            <Textarea id="mi-desc-am" name="descriptionAm" lang="am" defaultValue={item?.descriptionAm ?? ""} maxLength={400} rows={3} />
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="mi-section">Section</Label>
-            <select id="mi-section" name="sectionId" defaultValue={item?.sectionId ?? sectionId} className="h-9 w-full border bg-background px-2 text-sm">
-              {sections.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="mi-price">Price (Birr)</Label>
-            <Input id="mi-price" name="price" inputMode="decimal" defaultValue={item?.price ?? ""} placeholder="85" />
-            <p className="text-xs text-muted-foreground">Leave empty if the item has sizes below.</p>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="mi-var">Sizes or options (optional)</Label>
-          <Textarea id="mi-var" name="variants" defaultValue={variants} rows={3} placeholder={"Small = 60\nLarge = 80"} className="font-mono text-sm" />
-          <p className="text-xs text-muted-foreground">One per line: name = price. Each shows with its own price.</p>
-        </div>
-
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">Labels</legend>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
-            {MENU_TAGS.map((t) => (
-              <label key={t.key} className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="tags" value={t.key} defaultChecked={item?.tags.includes(t.key)} className="size-4 accent-primary" />
-                {t.label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <ImagesField name="photo" label="Photo (optional)" value={item?.photo ? [item.photo] : []} max={1} uploads={uploads} />
-
-        <div className="grid gap-4 border-t pt-4 sm:grid-cols-2">
-          <SwitchField name="available" label="Available" hint="Off = sold out (still listed, marked unavailable)" defaultChecked={item?.available ?? true} />
-          <SwitchField name="visible" label="Show on the guest menu" hint="Off = hidden from guests" defaultChecked={item?.visible ?? true} />
-        </div>
-
         {state?.error && <Notice tone="critical">{state.error}</Notice>}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onDone}>
