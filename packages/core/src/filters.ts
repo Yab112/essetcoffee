@@ -8,6 +8,15 @@ import { isLocale } from "./i18n/config";
 
 export const PAGE_SIZE = 20;
 
+/** Rows per page the admin lists offer (the "Rows per page" control). */
+export const PER_PAGE_OPTIONS = [10, 20, 50, 100] as const;
+
+/** A rows-per-page value from the address bar, or `fallback` when it's missing or not one we offer. */
+export function parsePerPage(v: unknown, fallback: number): number {
+  const n = Number(Array.isArray(v) ? v[0] : v);
+  return (PER_PAGE_OPTIONS as readonly number[]).includes(n) ? n : fallback;
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -35,6 +44,8 @@ export type FeedbackFilters = {
   to?: string;
   sort?: (typeof FEEDBACK_SORTS)[number];
   page: number;
+  /** Rows per page (PER_PAGE_OPTIONS); PAGE_SIZE when left out. */
+  per?: number;
 };
 
 type RawParams = Record<string, string | string[] | undefined>;
@@ -83,6 +94,7 @@ export function parseFilters(params: RawParams): FeedbackFilters {
     to,
     sort: sort && FEEDBACK_SORTS.includes(sort) ? sort : "newest",
     page: Math.max(1, Number(one("page")) || 1),
+    per: parsePerPage(one("per"), PAGE_SIZE),
   };
 }
 
@@ -114,13 +126,14 @@ export function feedbackQuery(f: Partial<FeedbackFilters>, { page = false } = {}
   put("to", f.to);
   if (f.starred) qs.set("starred", "1");
   if (f.sort && f.sort !== "newest") qs.set("sort", f.sort);
+  if (f.per && f.per !== PAGE_SIZE) qs.set("per", String(f.per));
   if (page && f.page && f.page > 1) qs.set("page", String(f.page));
   return qs.toString();
 }
 
 export const SUBSCRIBER_PAGE_SIZE = 50;
 
-export type SubscriberFilters = { q?: string; status?: SubscriberStatus; tag?: string; locale?: string; page: number };
+export type SubscriberFilters = { q?: string; status?: SubscriberStatus; tag?: string; locale?: string; page: number; per?: number };
 
 export function parseSubscriberFilters(params: Record<string, string | string[] | undefined>): SubscriberFilters {
   const one = (k: string) => {
@@ -135,12 +148,17 @@ export function parseSubscriberFilters(params: Record<string, string | string[] 
     tag: one("tag")?.slice(0, 40),
     locale: isLocale(locale) ? locale : undefined,
     page: Math.max(1, Number(one("page")) || 1),
+    per: parsePerPage(one("per"), SUBSCRIBER_PAGE_SIZE),
   };
 }
 
-export const INQUIRY_PAGE_SIZE = 25;
+// One of PER_PAGE_OPTIONS, so the "Rows per page" control can show it.
+export const INQUIRY_PAGE_SIZE = 20;
 
-export type InquiryFilters = { q?: string; status?: InquiryStatus | "open" | "all"; kind?: InquiryKind; starred?: boolean; page: number };
+/** Audit log rows per page by default. */
+export const AUDIT_PAGE_SIZE = 50;
+
+export type InquiryFilters = { q?: string; status?: InquiryStatus | "open" | "all"; kind?: InquiryKind; starred?: boolean; page: number; per?: number };
 
 export function parseInquiryFilters(params: Record<string, string | string[] | undefined>): InquiryFilters {
   const one = (k: string) => {
@@ -156,5 +174,6 @@ export function parseInquiryFilters(params: Record<string, string | string[] | u
     kind: kind && (INQUIRY_KINDS as readonly string[]).includes(kind) ? (kind as InquiryKind) : undefined,
     starred: one("starred") === "1" || undefined,
     page: Math.max(1, Number(one("page")) || 1),
+    per: parsePerPage(one("per"), INQUIRY_PAGE_SIZE),
   };
 }

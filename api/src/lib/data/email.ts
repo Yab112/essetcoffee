@@ -6,7 +6,7 @@ import { pageUrl, type LinkOptions, type SitePage } from "@eset/core/email/links
 import { builtInDesigns, type EmailDesign, type EventPick, type LotPick, type PersonPick, type RegionPick } from "@eset/core/email/templates";
 import { SUBSCRIBER_STATUSES, type SubscriberStatus } from "@api/lib/db/email-entities";
 import { isLocale } from "@eset/core/i18n/config";
-import { SUBSCRIBER_PAGE_SIZE, parseSubscriberFilters, type SubscriberFilters } from "@eset/core/filters";
+import { SUBSCRIBER_PAGE_SIZE, parsePerPage, parseSubscriberFilters, type SubscriberFilters } from "@eset/core/filters";
 export { SUBSCRIBER_PAGE_SIZE, parseSubscriberFilters, type SubscriberFilters };
 
 // Admin reads for email marketing. Always fresh, always behind requireStaff().
@@ -36,10 +36,10 @@ export async function adminListSubscribers(f: SubscriberFilters) {
   const qb = await subscriberQuery(f);
   const [rows, total] = await qb
     .orderBy("s.createdAt", "DESC")
-    .skip((f.page - 1) * SUBSCRIBER_PAGE_SIZE)
-    .take(SUBSCRIBER_PAGE_SIZE)
+    .skip((f.page - 1) * parsePerPage(f.per, SUBSCRIBER_PAGE_SIZE))
+    .take(parsePerPage(f.per, SUBSCRIBER_PAGE_SIZE))
     .getManyAndCount();
-  return { rows: plain(rows), total, pages: Math.max(1, Math.ceil(total / SUBSCRIBER_PAGE_SIZE)) };
+  return { rows: plain(rows), total, pages: Math.max(1, Math.ceil(total / parsePerPage(f.per, SUBSCRIBER_PAGE_SIZE))) };
 }
 
 /** Everything matching the filters, for CSV export (checked by the caller). */

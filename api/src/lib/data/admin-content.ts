@@ -2,7 +2,7 @@ import { Brackets } from "typeorm";
 import { requireStaff } from "@api/lib/access/staff";
 import { coffeeRepo, feedbackRepo, inquiryRepo, originRepo, postRepo, settingRepo, teamRepo } from "@api/lib/db";
 import { INQUIRY_KINDS, INQUIRY_STATUSES, type InquiryKind, type InquiryStatus } from "@api/lib/db/content-entities";
-import { INQUIRY_PAGE_SIZE, parseInquiryFilters, type InquiryFilters } from "@eset/core/filters";
+import { INQUIRY_PAGE_SIZE, parseInquiryFilters, parsePerPage, type InquiryFilters } from "@eset/core/filters";
 export { INQUIRY_PAGE_SIZE, parseInquiryFilters, type InquiryFilters };
 
 // Admin reads. Always fresh (no cache) and always behind requireAdmin().
@@ -110,9 +110,10 @@ export async function adminListInquiries(f: InquiryFilters) {
       ),
     );
   }
-  qb.orderBy("i.createdAt", "DESC").skip((f.page - 1) * INQUIRY_PAGE_SIZE).take(INQUIRY_PAGE_SIZE);
+  const size = parsePerPage(f.per, INQUIRY_PAGE_SIZE);
+  qb.orderBy("i.createdAt", "DESC").skip((f.page - 1) * size).take(size);
   const [rows, total] = await qb.getManyAndCount();
-  return { rows: plain(rows), total, pages: Math.max(1, Math.ceil(total / INQUIRY_PAGE_SIZE)) };
+  return { rows: plain(rows), total, pages: Math.max(1, Math.ceil(total / size)) };
 }
 
 export async function adminGetInquiry(id: string) {

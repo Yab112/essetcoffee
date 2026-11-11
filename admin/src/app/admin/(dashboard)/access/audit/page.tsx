@@ -6,6 +6,8 @@ import { Input } from "@eset/ui/input";
 import { can, requireStaff } from "@/lib/access/staff";
 import { listAudit } from "@/lib/data/access";
 import { TableSkeleton } from "@/components/admin/skeletons";
+import { PerPage } from "@/components/admin/per-page";
+import { AUDIT_PAGE_SIZE, parsePerPage } from "@eset/core/filters";
 
 export const metadata = { title: "Audit log" };
 
@@ -90,9 +92,18 @@ async function Audit({ searchParams }: { searchParams: PageProps<"/admin/access/
   if (!can(staff, "audit.view")) return <PageBody><NoAccess permission="See the audit log" /></PageBody>;
   const sp = await searchParams;
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string).slice(0, 100) : undefined) || undefined;
-  const f = { who: one("who"), what: one("what"), target: one("target"), from: one("from"), to: one("to"), page: Math.max(1, Number(one("page")) || 1) };
+  const per = parsePerPage(one("per"), AUDIT_PAGE_SIZE);
+  const f = { who: one("who"), what: one("what"), target: one("target"), from: one("from"), to: one("to"), page: Math.max(1, Number(one("page")) || 1), per };
   const { rows, total, pages } = await listAudit(f);
-  const qs = (page: number) => `?${new URLSearchParams(Object.entries({ ...f, page: String(page) }).filter(([, v]) => v) as [string, string][])}`;
+  // The filters as a query, without the page (and without the default page size).
+  const current = new URLSearchParams(
+    Object.entries({ who: f.who, what: f.what, target: f.target, from: f.from, to: f.to, per: per === AUDIT_PAGE_SIZE ? undefined : String(per) }).filter(([, v]) => v) as [string, string][],
+  );
+  const qs = (page: number) => {
+    const q = new URLSearchParams(current);
+    if (page > 1) q.set("page", String(page));
+    return `?${q}`;
+  };
 
   return (
     <PageBody className="space-y-4">
@@ -157,7 +168,10 @@ async function Audit({ searchParams }: { searchParams: PageProps<"/admin/access/
       )}
 
       <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>{total.toLocaleString("en-US")} entries</span>
+        <span className="flex items-center gap-4">
+          <span>{total.toLocaleString("en-US")} entries</span>
+          <PerPage value={per} fallback={AUDIT_PAGE_SIZE} path="/admin/access/audit" query={current.toString()} />
+        </span>
         <span className="flex gap-3">
           {f.page > 1 && <Link href={qs(f.page - 1)} className="text-primary">Previous</Link>}
           <span>Page {f.page} of {pages}</span>

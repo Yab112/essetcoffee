@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
     loader: "custom",
     loaderFile: "./src/lib/image-loader.ts",
   },
+  // Addresses of the old website that search engines and old links may still use.
+  async redirects() {
+    return [
+      { source: "/product", destination: "/en/coffees", permanent: true },
+      { source: "/arrangemeeting", destination: "/en/meeting", permanent: true },
+    ];
+  },
   turbopack: {
     root: path.join(__dirname, ".."),
     rules: {

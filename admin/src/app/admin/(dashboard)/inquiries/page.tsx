@@ -11,6 +11,8 @@ import type { Inquiry } from "@eset/core/types/content";
 import { inquirySummary } from "@eset/core/inquiry/summary";
 import { cn } from "@eset/ui/utils";
 import { Bone, TableSkeleton } from "@/components/admin/skeletons";
+import { PerPage } from "@/components/admin/per-page";
+import { INQUIRY_PAGE_SIZE } from "@eset/core/filters";
 
 export const metadata = { title: "Inquiries" };
 
@@ -67,12 +69,13 @@ async function InquiryTable({ searchParams }: { searchParams: Promise<SP> }) {
     );
   }
 
+  const current = new URLSearchParams();
+  for (const [k, v] of Object.entries(sp)) {
+    const one = Array.isArray(v) ? v[0] : v;
+    if (one && k !== "page") current.set(k, one);
+  }
   const pageHref = (p: number) => {
-    const q = new URLSearchParams();
-    for (const [k, v] of Object.entries(sp)) {
-      const one = Array.isArray(v) ? v[0] : v;
-      if (one && k !== "page") q.set(k, one);
-    }
+    const q = new URLSearchParams(current);
     if (p > 1) q.set("page", String(p));
     const s = q.toString();
     return s ? `/admin/inquiries?${s}` : "/admin/inquiries";
@@ -109,16 +112,19 @@ async function InquiryTable({ searchParams }: { searchParams: Promise<SP> }) {
           </tbody>
         </table>
       </div>
-      {pages > 1 && (
-        <div className="flex items-center justify-end gap-2 border-t pt-3">
-          <Button variant="outline" size="sm" asChild={filters.page > 1} disabled={filters.page <= 1}>
-            {filters.page > 1 ? <Link href={pageHref(filters.page - 1)}>‹ Previous</Link> : <span>‹ Previous</span>}
-          </Button>
-          <Button variant="outline" size="sm" asChild={filters.page < pages} disabled={filters.page >= pages}>
-            {filters.page < pages ? <Link href={pageHref(filters.page + 1)}>Next ›</Link> : <span>Next ›</span>}
-          </Button>
-        </div>
-      )}
+      <div className="flex items-center justify-between gap-2 border-t pt-3">
+        <PerPage value={filters.per ?? INQUIRY_PAGE_SIZE} fallback={INQUIRY_PAGE_SIZE} path="/admin/inquiries" query={current.toString()} />
+        {pages > 1 && (
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" asChild={filters.page > 1} disabled={filters.page <= 1}>
+              {filters.page > 1 ? <Link href={pageHref(filters.page - 1)}>‹ Previous</Link> : <span>‹ Previous</span>}
+            </Button>
+            <Button variant="outline" size="sm" asChild={filters.page < pages} disabled={filters.page >= pages}>
+              {filters.page < pages ? <Link href={pageHref(filters.page + 1)}>Next ›</Link> : <span>Next ›</span>}
+            </Button>
+          </div>
+        )}
+      </div>
     </>
   );
 }
