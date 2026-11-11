@@ -2,7 +2,7 @@ import { Brackets, type Repository, type SelectQueryBuilder } from "typeorm";
 import { requireStaff } from "@api/lib/access/staff";
 import { categoryRepo, feedbackRepo, getDb, type Feedback } from "@api/lib/db";
 import { RATING_QUESTIONS, type RatingKey } from "@eset/core/questions";
-import { feedbackQuery, hasFeedbackFilters, PAGE_SIZE, parseFilters, type FeedbackFilters } from "@eset/core/filters";
+import { feedbackQuery, hasFeedbackFilters, PAGE_SIZE, parseFilters, parsePerPage, type FeedbackFilters } from "@eset/core/filters";
 export { PAGE_SIZE, parseFilters, type FeedbackFilters };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -83,14 +83,14 @@ export async function listFeedback(raw: FeedbackFilters) {
 
   const [[rows, total], inTab] = await Promise.all([
     filtered(repo, filters)
-      .skip((filters.page - 1) * PAGE_SIZE)
-      .take(PAGE_SIZE)
+      .skip((filters.page - 1) * parsePerPage(filters.per, PAGE_SIZE))
+      .take(parsePerPage(filters.per, PAGE_SIZE))
       .getManyAndCount(),
     // How many the status tab holds without the other filters ("12 of 340").
     narrowed ? byStatus(repo.createQueryBuilder("f"), filters.status).getCount() : null,
   ]);
 
-  return { rows, total, inTab: inTab ?? total, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+  return { rows, total, inTab: inTab ?? total, pages: Math.max(1, Math.ceil(total / parsePerPage(filters.per, PAGE_SIZE))) };
 }
 
 export async function getFeedback(id: string) {

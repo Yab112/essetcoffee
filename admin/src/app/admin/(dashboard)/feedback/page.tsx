@@ -11,6 +11,7 @@ import { can, currentStaff } from "@/lib/access/staff";
 import { listCategories, listFeedback, PAGE_SIZE, parseFilters } from "@/lib/data/feedback";
 import { listLocations } from "@/lib/data/locations";
 import { feedbackQuery, hasFeedbackFilters } from "@eset/core/filters";
+import { PerPage } from "@/components/admin/per-page";
 
 type SearchParams = PageProps<"/admin/feedback">["searchParams"];
 
@@ -62,8 +63,9 @@ async function FeedbackList({ searchParams }: { searchParams: SearchParams }) {
     return `/admin/feedback${qs ? `?${qs}` : ""}`;
   };
 
-  const from = total === 0 ? 0 : (filters.page - 1) * PAGE_SIZE + 1;
-  const to = Math.min(filters.page * PAGE_SIZE, total);
+  const per = filters.per ?? PAGE_SIZE;
+  const from = total === 0 ? 0 : (filters.page - 1) * per + 1;
+  const to = Math.min(filters.page * per, total);
 
   return (
     <>
@@ -71,9 +73,12 @@ async function FeedbackList({ searchParams }: { searchParams: SearchParams }) {
       <FeedbackTable key={JSON.stringify(filters)} rows={rows} categories={cats} />
       {total > 0 && (
         <div className="flex items-center justify-between gap-4 text-xs text-muted-foreground">
-          <span className="tabular-nums">
-            {from}–{to} of {total}
-          </span>
+          <div className="flex items-center gap-4">
+            <span className="tabular-nums">
+              {from}–{to} of {total}
+            </span>
+            <PerPage value={per} fallback={PAGE_SIZE} path="/admin/feedback" query={feedbackQuery(filters)} />
+          </div>
           <div className="flex items-center gap-1">
             <Button variant="outline" size="icon-sm" asChild={filters.page > 1} disabled={filters.page <= 1}>
               {filters.page > 1 ? (

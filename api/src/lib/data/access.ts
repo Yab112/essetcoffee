@@ -4,6 +4,7 @@ import { builtinRole } from "@eset/core/access/permissions";
 import { ensureBuiltinRoles, permissionsFor, requireStaff, rolePermissions } from "@api/lib/access/staff";
 import { approvalRepo, auditRepo, roleRepo, sessionRepo, staffRepo } from "@api/lib/db";
 import type { ApprovalStatus } from "@api/lib/db/staff-entities";
+import { AUDIT_PAGE_SIZE, parsePerPage } from "@eset/core/filters";
 
 // Reads for the Access pages. Always fresh, always permission-checked.
 
@@ -82,8 +83,8 @@ export async function listApprovals(box: ApprovalBox, status?: ApprovalStatus) {
   };
 }
 
-export type AuditFilters = { who?: string; what?: string; target?: string; from?: string; to?: string; page: number };
-export const AUDIT_PAGE = 50;
+export type AuditFilters = { who?: string; what?: string; target?: string; from?: string; to?: string; page: number; per?: number };
+export { AUDIT_PAGE_SIZE as AUDIT_PAGE };
 
 export async function listAudit(f: AuditFilters) {
   await requireStaff("audit.view");
@@ -93,7 +94,8 @@ export async function listAudit(f: AuditFilters) {
   if (f.target) qb.andWhere("a.target ILIKE :t", { t: `%${f.target}%` });
   if (f.from) qb.andWhere("a.createdAt >= :from", { from: f.from });
   if (f.to) qb.andWhere("a.createdAt < (:to::date + 1)", { to: f.to });
-  qb.orderBy("a.createdAt", "DESC").skip((f.page - 1) * AUDIT_PAGE).take(AUDIT_PAGE);
+  const size = parsePerPage(f.per, AUDIT_PAGE_SIZE);
+  qb.orderBy("a.createdAt", "DESC").skip((f.page - 1) * size).take(size);
   const [rows, total] = await qb.getManyAndCount();
-  return { rows: plain(rows), total, pages: Math.max(1, Math.ceil(total / AUDIT_PAGE)) };
+  return { rows: plain(rows), total, pages: Math.max(1, Math.ceil(total / size)) };
 }
